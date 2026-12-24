@@ -1,19 +1,20 @@
 {
-  "when": "2026-12-24T17:27:12.645Z",
+  "when": "2026-12-24T17:54:23.798Z",
   "appImage": {
     "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-    "bytes": 2051426231,
+    "bytes": 2051426339,
     "mib": 1956.4,
-    "sha256": "a1b74299ef7d3b89941a463e2f8774d37f7a6e7998ae8678d99917d8cb13822e"
+    "sha256": "3d3bb1277560daefe0aa072022ae6457d29070378d4e3c88488d24bfb2e6d397"
   },
-  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation (LINUX.md §8-§9)",
+  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation and per-trial log (LINUX.md §8-§9)",
   "codeChanges": [
     "worker shot analysis: app/site/local/aim-analysis-core.js + aim-shot-analysis.mjs wired via app/linux-main.cjs",
     "persistence/UI: app/aim-analysis.js + aim-analysis.css (Tools > Aim Analysis, results card, es-aim-analysis-v1)",
     "spare-excluded accuracy in worker summary, results up() and Sensitivity Finder scoreTrial",
     "export/copy IPC aim:analysis:export / aim:analysis:copy",
     "first-seen -> first-hit -> kill timing, per-target timing, true-aim separation from spray recoil/moving targets; surfaced in Finder trial metrics",
-    "moving-target lead/lag + cross-track decomposition per moving shot and moving-target miss summary; Finder recommendation anchored to blind-tested candidate with low-confidence coaching guidance"
+    "moving-target lead/lag + cross-track decomposition per moving shot and moving-target miss summary; Finder recommendation anchored to blind-tested candidate with low-confidence coaching guidance",
+    "Finder per-trial log/export with phase/code/task/sens/score/coaching metrics; keep-current primary action and blind-tested chip"
   ],
   "feelParity": "No changes to movement, weapon handling, recoil/spread, abilities, scenarios or rendering; worker only observes existing snapshots/events. Existing lives shape unchanged; shotAnalysis added alongside.",
   "cleanup": "Removed legacy third-party social, donation and supporter UI, old-owner branding/links, bundled docs/changelog and the old workshop backend URL; rebuilt and revalidated on the cleanup build.",
@@ -37,9 +38,9 @@
       "file": "benchmarks/linux-aim-analysis-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051426231,
+        "bytes": 2051426339,
         "mib": 1956.4,
-        "sha256": "a1b74299ef7d3b89941a463e2f8774d37f7a6e7998ae8678d99917d8cb13822e"
+        "sha256": "3d3bb1277560daefe0aa072022ae6457d29070378d4e3c88488d24bfb2e6d397"
       }
     },
     "finderE2E": {
@@ -49,9 +50,9 @@
       "file": "benchmarks/linux-finder-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051426231,
+        "bytes": 2051426339,
         "mib": 1956.4,
-        "sha256": "a1b74299ef7d3b89941a463e2f8774d37f7a6e7998ae8678d99917d8cb13822e"
+        "sha256": "3d3bb1277560daefe0aa072022ae6457d29070378d4e3c88488d24bfb2e6d397"
       }
     },
     "realDesktopFinderUiRecheck": {

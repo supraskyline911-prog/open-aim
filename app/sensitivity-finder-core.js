@@ -856,6 +856,26 @@
       blindGroups.set(key, g);
     }
     const blindKey = [...blindGroups.values()].map((g) => ({ ...g, meanScore: g.scoreCount ? round3(g.scoreSum / g.scoreCount) : null, scoreSum: undefined, scoreCount: undefined }));
+    // Complete per-trial record for coaching/trends and export (blind code kept; no hidden interpretation).
+    const trialMetricKeys = ["duration", "hits", "shots", "kills", "accuracyPct", "rawAccuracyPct", "effectiveShots", "spares", "spareAfterKill",
+      "avgKillTime", "avgTimeToFirstHitMs", "avgFirstHitToKillMs", "trueAimAccuracyPct", "trueAimShots", "trueAimMisses", "recoilHeavyMisses", "movingMisses",
+      "overshootPct", "undershootPct", "onTargetPct", "approaches", "pathEfficiencyPct", "consistencyPct", "firstShotHits", "firstShotMeasured",
+      "headshots", "humanoidHits", "coveragePct", "headSharePct", "smoothnessPct", "coveredMs", "trackPct", "frames"];
+    const compactTrialMetrics = (m) => {
+      if (!m || typeof m !== "object") return null;
+      const out = {};
+      for (const k of trialMetricKeys) if (m[k] !== undefined) out[k] = typeof m[k] === "number" ? round3(m[k]) : m[k];
+      return out;
+    };
+    const trials = s.trials.map((t) => ({
+      id: t.id, phase: t.phase, taskId: t.taskId,
+      sens: round3(t.sens), multiplier: Number.isFinite(t.multiplier) ? t.multiplier : null,
+      zoom: t.zoom === true, zoomKind: t.zoomKind ?? null,
+      blindCode: t.blindCode ?? null, candidateRole: t.candidateRole ?? null,
+      counted: t.counted === true, valid: t.valid !== false,
+      score: Number.isFinite(t.score) ? round3(t.score) : null,
+      metrics: compactTrialMetrics(t.metrics),
+    }));
     return {
       version: VERSION, sessionId: s.id, createdAt: s.createdAt, finishedAt: new Date().toISOString(), goal: s.goal, mode: s.mode,
       dpi: s.dpi, seed: s.seed, startSens: round3(s.startSens), currentAds: s.currentAds, currentScoped: s.currentScoped,
@@ -873,7 +893,7 @@
       ads: guidance.ads, scoped: guidance.scoped, guidance,
       curve: buildCurve(fit, obs.map((o) => ({ ...o, goal: s.goal })), s.currentSens, recSens),
       perTask, fit: fit ? { n: fit.n, r2: round3(fit.r2), sigma: round3(fit.sigma), peakLog: round3(fit.optimumLog), curvature: round3(fit.a2), flat: !!fit.flat, amplitude: round3(fit.amplitude), taskBias: Object.fromEntries(Object.entries(fit.taskBias).map(([k, v]) => [k, round3(v)])) } : null,
-      trialCount: s.trials.length, countedTrials: obs.length, blindKey,
+      trialCount: s.trials.length, countedTrials: obs.length, blindKey, trials,
     };
   }
 

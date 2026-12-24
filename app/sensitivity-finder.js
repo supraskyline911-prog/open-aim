@@ -1263,6 +1263,15 @@
 
   function detailsHtml(r) {
     const key = (r.blindKey || []).map((g) => `<tr><td>${esc(g.phase)}</td><td><span class="sf-mini-code">${esc(g.blindCode)}</span></td><td>${fmtSens(g.sens)}</td><td>${g.multiplier != null ? "×" + Number(g.multiplier).toFixed(2) : "–"}</td><td>${esc((g.tasks || []).map((t) => core.TASKS[t]?.short || t).join(", "))}</td><td>${g.trials}</td><td>${fmtScore(g.meanScore)}</td></tr>`).join("");
+    const trialRows = (r.trials || []).map((t) => {
+      const m = t.metrics || {};
+      const task = core.TASKS[t.taskId]?.label || t.taskId || "Trial";
+      const metric = t.taskId === "tracking"
+        ? `Cov ${m.coveragePct == null ? "–" : Number(m.coveragePct).toFixed(0) + "%"} · Smooth ${m.smoothnessPct == null ? "–" : Number(m.smoothnessPct).toFixed(0) + "%"}`
+        : `Acc ${m.accuracyPct == null ? "–" : Number(m.accuracyPct).toFixed(0) + "%"}${m.avgKillTime != null ? ` · Kill ${Number(m.avgKillTime).toFixed(2)}s` : ""}${m.avgTimeToFirstHitMs != null ? ` · 1st hit ${Number(m.avgTimeToFirstHitMs).toFixed(0)}ms` : ""}${m.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(m.avgFirstHitToKillMs).toFixed(0)}ms` : ""}${m.trueAimAccuracyPct != null ? ` · True aim ${Number(m.trueAimAccuracyPct).toFixed(0)}%` : ""}`;
+      const mult = t.multiplier != null ? ` ×${Number(t.multiplier).toFixed(2)}` : "";
+      return `<tr><td>${esc(t.phase || "–")}</td><td><span class="sf-mini-code">${esc(t.blindCode || "–")}</span></td><td>${esc(task)}</td><td>${fmtSens(t.sens)}${esc(mult)}</td><td>${fmtScore(t.score)}</td><td>${t.counted ? "counted" : "not counted"}</td><td>${esc(metric)}</td></tr>`;
+    }).join("");
     const conf = r.confirmation ? `<p><b>Blind confirmation:</b> recommended ${fmtSens(r.confirmation.recSens)} scored ${fmtScore(r.confirmation.recScore)} vs ${fmtSens(r.confirmation.challengerSens)}${r.confirmation.challengerIsCurrent ? " (current)" : ""} at ${fmtScore(r.confirmation.challengerScore)} · Δ ${signed(r.confirmation.delta)} pts on ${esc((r.confirmation.tasks || []).map((t) => core.TASKS[t]?.label || t).join(" + "))}.</p>` : "";
     const fit = r.fit ? `<p><b>Fit:</b> ${r.fit.n} hipfire trials · R² ${Number(r.fit.r2).toFixed(3)} · residual σ ${Number(r.fit.sigma).toFixed(2)} pts · peak at log-sens ${Number(r.fit.peakLog).toFixed(3)} · local curvature ${Number(r.fit.curvature).toFixed(1)}.</p>` : "";
     return `<details class="sf-card sf-details">
@@ -1273,6 +1282,10 @@
         <div class="sf-table-wrap"><table class="sf-key-table">
           <thead><tr><th scope="col">Phase</th><th scope="col">Code</th><th scope="col">Sensitivity</th><th scope="col">Multiplier</th><th scope="col">Tasks</th><th scope="col">Trials</th><th scope="col">Mean</th></tr></thead>
           <tbody>${key || `<tr><td colspan="7">No blind key saved in this older result.</td></tr>`}</tbody></table></div>
+        <p><b>Per-trial log (${(r.trials || []).length} trials)</b> — phase, blind code, task, sensitivity, score and coaching metrics (accuracy, kill time, first-hit timing, true aim).</p>
+        <div class="sf-table-wrap"><table class="sf-key-table sf-trial-table">
+          <thead><tr><th scope="col">Phase</th><th scope="col">Code</th><th scope="col">Task</th><th scope="col">Sens</th><th scope="col">Score</th><th scope="col">Counted</th><th scope="col">Metrics</th></tr></thead>
+          <tbody>${trialRows || `<tr><td colspan="7">No per-trial metrics saved in this older result.</td></tr>`}</tbody></table></div>
       </div>
     </details>`;
   }
@@ -1318,12 +1331,13 @@
       </header>
       <section class="sf-card sf-res-hero ${r.choseCurrent ? "is-keep" : ""}">
         <div class="sf-rec-main">
-          <span class="sf-label">Recommended VALORANT hipfire sensitivity</span>
+          <span class="sf-label">${r.choseCurrent ? "Recommended: keep your current sensitivity" : "Recommended VALORANT hipfire sensitivity"}</span>
           <div class="sf-rec-number">${fmtSens(r.recSens)}</div>
           <div class="sf-rec-sub">
             <span class="sf-conf sf-conf-${esc(label.toLowerCase())}">${esc(label)} confidence · ${r.confidence}%</span>
             <span class="sf-chip">was ${fmtSens(r.currentSens)}</span>
             ${r.choseCurrent ? `<span class="sf-chip">current kept</span>` : ""}
+            ${!r.choseCurrent && r.recommendationSource === "confirmation" ? `<span class="sf-chip sf-chip-hot">blind-tested</span>` : ""}
             ${applied ? `<span class="sf-chip sf-chip-hot">Applied</span>` : kept ? `<span class="sf-chip">Kept current</span>` : ""}
           </div>
         </div>
@@ -1334,8 +1348,8 @@
           <div><span>90% range</span><b>${fmtSens(r.uncertainty?.lowSens)}–${fmtSens(r.uncertainty?.highSens)}</b></div>
         </div>
         <div class="sf-rec-actions sf-clickable">
-          <button type="button" class="sf-btn sf-btn-primary sf-btn-lg" data-action="apply" ${applied ? "disabled" : ""}>${applied ? "Applied ✓" : "Apply " + (r.mode === "adsScope" ? "hipfire + ADS/scope" : "sensitivity")}</button>
-          <button type="button" class="sf-btn" data-action="keep">${applied ? "Keep current (revert)" : "Keep current"}</button>
+          <button type="button" class="sf-btn${r.choseCurrent ? "" : " sf-btn-primary sf-btn-lg"}" data-action="apply" ${applied ? "disabled" : ""}>${applied ? "Applied ✓" : "Apply " + (r.mode === "adsScope" ? "hipfire + ADS/scope" : "sensitivity")}</button>
+          <button type="button" class="sf-btn${r.choseCurrent ? " sf-btn-primary sf-btn-lg" : ""}" data-action="keep">${applied ? "Keep current (revert)" : "Keep current"}</button>
           ${applied ? `<button type="button" class="sf-btn sf-btn-ghost" data-action="undo-apply">Undo apply</button>` : ""}
           <button type="button" class="sf-btn" data-action="retest">Retest</button>
           <span class="sf-spacer"></span>

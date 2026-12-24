@@ -456,6 +456,14 @@ test("FinderEngine resumes exactly from serialized state and builds a complete s
   assert.ok(recB.uncertainty.lowSens <= recB.recSens && recB.recSens <= recB.uncertainty.highSens);
   assert.ok(Number.isFinite(recB.improvement.points) && Number.isFinite(recB.improvement.percent));
   assert.ok(Number.isFinite(recB.counts360) && recB.counts360 > 0);
+  // Complete per-trial record for coaching/trends and export.
+  assert.ok(Array.isArray(recB.trials) && recB.trials.length === recB.trialCount);
+  const confirmRows = recB.trials.filter((t) => t.phase === "confirm");
+  assert.equal(confirmRows.length, 4);
+  assert.ok(confirmRows.every((t) => t.blindCode && t.taskId && Number.isFinite(t.score) && t.counted === true));
+  // Synthetic submissions carry no metrics; real engine trials do (checked through scoreTrial tests).
+  assert.ok(recB.trials.every((t) => "metrics" in t));
+  assert.ok(recB.trials.every((t) => t.taskId && Number.isFinite(t.sens) && Number.isFinite(t.score)));
   JSON.stringify(recB); // serializable for localStorage history
   const text = core.formatShareText(recB);
   assert.match(text, /openVaim Sensitivity Finder/);
