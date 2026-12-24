@@ -130,9 +130,9 @@ test("core: round summary separates spares, miss directions, noise and kill path
   const shots = [
     { kind: "hit", tick: 10, h: 0.1, v: 0.1, total: 0.14, aimH: 0.1, aimV: 0.1, aimTotal: 0.14, direction: "hit", aimDirection: "above-right", targetId: 1, targetBorn: 1, isFirstShot: true, isFirstHit: true, targetSeenTick: 0, targetMoving: false, recoilSpreadDeg: 0.2, spreadDeg: 0.25, hitPart: "body", killShot: true },
     { kind: "miss", tick: 20, h: 1.2, v: 0.1, total: 1.204, direction: "right", aimH: 1.3, aimV: 0.0, aimTotal: 1.3, aimDirection: "right", targetId: 2, targetBorn: 2, isFirstShot: true, targetSeenTick: 12, targetMoving: false, recoilSpreadDeg: 0.1, spreadDeg: 0.25 },
-    { kind: "miss", tick: 25, h: 0.1, v: 2.0, total: 2.002, direction: "above", aimH: 0.0, aimV: 1.9, aimTotal: 1.9, aimDirection: "above", targetId: 2, targetBorn: 2, isFirstShot: false, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.2, recoilSpreadDeg: 2.4, spreadDeg: 1.0 },
-    { kind: "miss", tick: 30, h: -1.0, v: -1.0, total: 1.414, direction: "below-left", aimH: -0.9, aimV: -0.8, aimTotal: 1.2, aimDirection: "below-left", targetId: 2, targetBorn: 2, isFirstShot: false, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.1, recoilSpreadDeg: 0.4, spreadDeg: 0.25 },
-    { kind: "hit", tick: 40, h: 0.2, v: -0.1, total: 0.22, aimH: 0.2, aimV: -0.1, aimTotal: 0.22, direction: "hit", aimDirection: "below-right", targetId: 2, targetBorn: 2, isFirstShot: false, isFirstHit: true, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.0, recoilSpreadDeg: 1.5, spreadDeg: 1.0, hitPart: "head", killShot: true },
+    { kind: "miss", tick: 25, h: 0.1, v: 2.0, total: 2.002, direction: "above", aimH: 0.0, aimV: 1.9, aimTotal: 1.9, aimDirection: "above", targetId: 2, targetBorn: 2, isFirstShot: false, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.2, targetAngularSpeedDegPerSec: 12, leadLagDeg: 0.4, crossTrackDeg: 1.9, motionClass: "crossing", recoilSpreadDeg: 2.4, spreadDeg: 1.0 },
+    { kind: "miss", tick: 30, h: -1.0, v: -1.0, total: 1.414, direction: "below-left", aimH: -0.9, aimV: -0.8, aimTotal: 1.2, aimDirection: "below-left", targetId: 2, targetBorn: 2, isFirstShot: false, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.1, targetAngularSpeedDegPerSec: 11, leadLagDeg: -1.2, crossTrackDeg: -0.8, motionClass: "behind", recoilSpreadDeg: 0.4, spreadDeg: 0.25 },
+    { kind: "hit", tick: 40, h: 0.2, v: -0.1, total: 0.22, aimH: 0.2, aimV: -0.1, aimTotal: 0.22, direction: "hit", aimDirection: "below-right", targetId: 2, targetBorn: 2, isFirstShot: false, isFirstHit: true, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.0, targetAngularSpeedDegPerSec: 10, leadLagDeg: 0.3, crossTrackDeg: 0.1, motionClass: "ahead", recoilSpreadDeg: 1.5, spreadDeg: 1.0, hitPart: "head", killShot: true },
     { kind: "spare", tick: 50, spareReason: "after-kill", h: 0.1, v: 0.1, total: 0.14, aimH: 0.1, aimV: 0.1, aimTotal: 0.14, direction: "above-right", aimDirection: "above-right", targetId: 1, targetBorn: 1, isFirstShot: false, targetMoving: false },
     { kind: "spare", tick: 60, spareReason: "no-target", targetId: null, isFirstShot: false, targetMoving: null },
   ];
@@ -177,6 +177,19 @@ test("core: round summary separates spares, miss directions, noise and kill path
   assert.equal(sum.noise.trueAimMisses, 1);
   assert.equal(sum.noise.recoilHeavyMisses, 1);
   assert.equal(sum.noise.movingTargetMisses, 2);
+  // Moving-target lead/lag decomposition: behind/ahead/cross-track instead of static aim error.
+  assert.equal(sum.moving.shots, 3);
+  assert.equal(sum.moving.hits, 1);
+  assert.equal(sum.moving.misses, 2);
+  assert.equal(sum.moving.behind, 1);
+  assert.equal(sum.moving.ahead, 0);
+  assert.equal(sum.moving.crossing, 1);
+  close(sum.moving.meanLeadLagDeg, -0.4, 0.001);
+  close(sum.moving.meanAbsLeadLagDeg, 0.8, 0.001);
+  close(sum.moving.meanCrossTrackDeg, 0.55, 0.001);
+  close(sum.moving.meanAbsCrossTrackDeg, 1.35, 0.001);
+  close(sum.moving.hitMeanAbsLeadLagDeg, 0.3, 0.001);
+  close(sum.moving.meanTargetAngularSpeedDegPerSec, 11, 0.001);
   assert.equal(sum.shots.movingMisses, 2);
   assert.equal(sum.shots.stillMisses, 1);
   assert.equal(sum.byTarget.length, 2);
@@ -442,16 +455,21 @@ test("worker tracker: spray recoil and moving targets are excluded from true-aim
     { kind: "shot", tick: 12, origin: eye, direction: dirCenterA, spreadDeg: 0, hitActorId: 3, hitPart: "body" },
     { kind: "kill", tick: 12, actorId: 3 },
   ]);
-  // B: strafing target (moving > 0.35 m/s). Seen at tick 20; first hit tick 26; kill tick 28.
-  const bAt = (tick) => actor(4, 20, (tick - 20) * 0.01, -12);
-  tracker.observe(snap(20, [bAt(20)], yawPitchTo(ms(bAt(20)))), [{ kind: "spawn", tick: 20 }]);
-  tracker.markSeen(4, 20, 20);
-  for (let t = 21; t <= 28; t++) {
+  // B: strafing target (moving > 0.35 m/s), spawned after A's spare window expired.
+  // Seen at BT; behind/ahead misses at BT+2/BT+3; first hit BT+6; kill BT+8.
+  const BT = 80;
+  const bAt = (tick) => actor(4, BT, (tick - BT) * 0.01, -12);
+  tracker.observe(snap(BT, [bAt(BT)], yawPitchTo(ms(bAt(BT)))), [{ kind: "spawn", tick: BT }]);
+  tracker.markSeen(4, BT, BT);
+  for (let t = BT + 1; t <= BT + 8; t++) {
     const b = bAt(t), look = yawPitchTo(ms(b));
     const events = [];
-    if (t === 26) { const d = core.directionFromYawPitch(look.yaw, look.pitch); events.push({ kind: "shot", tick: t, origin: eye, direction: d, spreadDeg: 0, hitActorId: 4, hitPart: "body" }); }
-    if (t === 28) { const d = core.directionFromYawPitch(look.yaw, look.pitch); events.push({ kind: "shot", tick: t, origin: eye, direction: d, spreadDeg: 0, hitActorId: 4, hitPart: "body" }, { kind: "kill", tick: t, actorId: 4 }); }
-    tracker.observe(snap(t, [b], look), events);
+    let aimLook = look;
+    if (t === BT + 2) { aimLook = yawPitchTo({ x: b.position.x - 0.4, y: 1.6, z: b.position.z }); const d = core.directionFromYawPitch(aimLook.yaw, aimLook.pitch); events.push({ kind: "shot", tick: t, origin: eye, direction: d, spreadDeg: 0, hitActorId: null }); }
+    if (t === BT + 3) { aimLook = yawPitchTo({ x: b.position.x + 0.4, y: 1.6, z: b.position.z }); const d = core.directionFromYawPitch(aimLook.yaw, aimLook.pitch); events.push({ kind: "shot", tick: t, origin: eye, direction: d, spreadDeg: 0, hitActorId: null }); }
+    if (t === BT + 6) { const d = core.directionFromYawPitch(look.yaw, look.pitch); events.push({ kind: "shot", tick: t, origin: eye, direction: d, spreadDeg: 0, hitActorId: 4, hitPart: "body" }); }
+    if (t === BT + 8) { const d = core.directionFromYawPitch(look.yaw, look.pitch); events.push({ kind: "shot", tick: t, origin: eye, direction: d, spreadDeg: 0, hitActorId: 4, hitPart: "body" }, { kind: "kill", tick: t, actorId: 4 }); }
+    tracker.observe(snap(t, [b], aimLook), events);
   }
   const res = tracker.result();
   assert.equal(res.error, undefined, res.error);
@@ -469,10 +487,19 @@ test("worker tracker: spray recoil and moving targets are excluded from true-aim
   assert.equal(killA.targetMoving, false);
   assert.equal(killB.targetMoving, true);
   assert.equal(killB.trueAimEligible, false);
-  assert.equal(killB.firstSeenTick, 20);
-  assert.equal(killB.firstHitTick, 26);
+  assert.equal(killB.firstSeenTick, BT);
+  assert.equal(killB.firstShotTick, BT + 2);
+  assert.equal(killB.firstHitTick, BT + 6);
   close(killB.timeToFirstHitMs, 6 * TS * 1000, 0.1);
+  close(killB.firstShotToFirstHitMs, 4 * TS * 1000, 0.1);
   close(killB.firstHitToKillMs, 2 * TS * 1000, 0.1);
+  // Moving-target misses decompose into behind/ahead of the strafing target, not static aim error.
+  const bMisses = res.shots.filter((s) => s.kind === "miss" && s.targetId === 4);
+  assert.equal(bMisses.length, 2);
+  assert.deepEqual(bMisses.map((s) => s.motionClass), ["behind", "ahead"]);
+  assert.ok(bMisses[0].leadLagDeg < -0.5 && bMisses[0].crossTrackDeg != null);
+  assert.ok(bMisses[1].leadLagDeg > 0.5);
+  assert.ok(bMisses.every((s) => s.targetMoving === true && s.trueAim === false && s.targetAngularSpeedDegPerSec > 1));
   // The only miss is the 1.5 deg spray shot on A: never true aim.
   const miss = res.shots.find((s) => s.kind === "miss");
   assert.equal(miss.recoilHeavy, true);
@@ -481,11 +508,20 @@ test("worker tracker: spray recoil and moving targets are excluded from true-aim
   assert.equal(res.summary.shots.trueAimMisses, 0);
   assert.equal(res.summary.trueAimDirections.count, 0);
   assert.equal(res.summary.shots.trueAimShots, 2); // the two clean hits on the still target
-  assert.equal(res.summary.shots.movingShots, 2); // both hits on the moving target
+  assert.equal(res.summary.shots.movingShots, 4); // two misses + two hits on the moving target
+  assert.equal(res.summary.shots.movingMisses, 2);
+  assert.equal(res.summary.moving.shots, 4);
+  assert.equal(res.summary.moving.misses, 2);
+  assert.equal(res.summary.moving.hits, 2);
+  assert.equal(res.summary.moving.behind, 1);
+  assert.equal(res.summary.moving.ahead, 1);
+  assert.equal(res.summary.moving.crossing, 0);
+  assert.ok(res.summary.moving.meanAbsLeadLagDeg > 1);
   assert.equal(res.summary.kills.trueAim.count, 0);
   assert.equal(res.summary.kills.excludedMoving, 1);
   assert.equal(res.summary.kills.excludedRecoilHeavy, 1);
   const targetA = res.targets.find((t) => t.actorId === 3), targetB = res.targets.find((t) => t.actorId === 4);
   assert.equal(targetA.firstSeenTick, 0); assert.equal(targetA.firstHitTick, 8);
+  assert.equal(targetB.firstSeenTick, BT);
   close(targetB.timeToFirstHitMs, 6 * TS * 1000, 0.1);
 });

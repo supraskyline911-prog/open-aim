@@ -53,7 +53,7 @@ export function createShotAnalysisTracker(helpers) {
   let geomCache = new Map();
   let firstTick = null, lastTick = null, tick = 0;
   let shotSeq = 0, killSeq = 0;
-  let player = { yaw: 0, pitch: 0, eye: { x: 0, y: 0, z: 0 }, velocity: 0, blinded: false };
+  let player = { yaw: 0, pitch: 0, eye: { x: 0, y: 0, z: 0 }, velocity: 0, vel: { x: 0, y: 0, z: 0 }, blinded: false };
   let error = null;
   let finalized = false;
 
@@ -70,7 +70,7 @@ export function createShotAnalysisTracker(helpers) {
         key, id: actor.id, actorId: actor.id, bornTick: actor.bornTick, templateId: actor.templateId,
         seen: false, seenTick: null, seenSource: null, sightedTick: null, shotCount: 0, hitCount: 0, headHits: 0, missCount: 0, spares: 0,
         firstShotTick: null, firstHitTick: null, firstHitPart: null, trail: [], killTick: null, killId: null, expired: false, expiredTick: null,
-        speed: 0, moving: false, prevPos: null, prevTick: null, lastHitPart: null, lastShotOrigin: null,
+        speed: 0, moving: false, vel: { x: 0, y: 0, z: 0 }, prevPos: null, prevTick: null, lastHitPart: null, lastShotOrigin: null,
         killFinalized: false, killSpeed: 0, killMoving: false, killParts: null, killCenter: null, killHeadRadiusDeg: null,
       };
       actors.set(key, rec);
@@ -292,6 +292,44 @@ export function createShotAnalysisTracker(helpers) {
     } catch (err) { noteError("sample", err); }
   }
 
+  // Decompose the crosshair aim error of a moving target into along-motion (ahead/behind) and
+  // cross-track components. This keeps target motion from reading as generic static aim error:
+  // +leadLagDeg = crosshair ahead of the target's motion; - = behind (lagging). Angles in degrees.
+  function targetMotion(geom, origin, aimDir, rec) {
+    if (!geom || !geom.center || !rec) return null;
+    const rel = core.vsub(geom.center, origin);
+    const dist = core.vlen(rel);
+    if (dist < 0.1) return null;
+    const f = core.vscale(rel, 1 / dist);
+    let right = core.vcross(f, { x: 0, y: 1, z: 0 });
+    if (core.vlen(right) < 1e-7) right = { x: 1, y: 0, z: 0 };
+    right = core.vnorm(right);
+    const up = core.vcross(right, f);
+    const tv = rec.vel || { x: 0, y: 0, z: 0 };
+    const pv = player.vel || { x: 0, y: 0, z: 0 };
+    const rv = { x: tv.x - pv.x, y: tv.y - pv.y, z: tv.z - pv.z };
+    const angH = Math.atan2(core.vdot(rv, right), dist) * RAD2DEG;
+    const angV = Math.atan2(core.vdot(rv, up), dist) * RAD2DEG;
+    const speed = Math.hypot(angH, angV);
+    if (!(speed > 0.5)) return null;
+    const aimCenter = core.offsetToPoint(origin, geom.center, aimDir);
+    const uH = angH / speed, uV = angV / speed;
+    const leadLag = aimCenter.h * uH + aimCenter.v * uV;
+    const crossTrack = -aimCenter.h * uV + aimCenter.v * uH;
+    const absLead = Math.abs(leadLag), absCross = Math.abs(crossTrack);
+    const motionClass = absLead < 0.2 ? "inline" : absLead >= absCross * 0.8 ? (leadLag > 0 ? "ahead" : "behind") : "crossing";
+    return {
+      angularSpeedDegPerSec: core.roundTo(speed, 3),
+      angularH: core.roundTo(angH, 3),
+      angularV: core.roundTo(angV, 3),
+      aimCenterH: core.roundTo(aimCenter.h, 3),
+      aimCenterV: core.roundTo(aimCenter.v, 3),
+      leadLagDeg: core.roundTo(leadLag, 3),
+      crossTrackDeg: core.roundTo(crossTrack, 3),
+      motionClass,
+    };
+  }
+
   function recordShot(e, snapshot) {
     if (!e || e.isoOrb) return; // iso orb shots are excluded by the engine's lives tracker too
     const t = Number.isFinite(e.tick) ? e.tick : tick;
@@ -408,6 +446,7 @@ export function createShotAnalysisTracker(helpers) {
     const targetSeenTick = targetRec ? (targetRec.seenTick ?? targetRec.sightedTick ?? null) : null;
     const sinceSeenMs = targetSeenTick !== null && t >= targetSeenTick ? core.roundTo((t - targetSeenTick) * ts * 1000, 1) : null;
     const pSpeed = Number(player.velocity) || 0;
+    const motion = (kind === "hit" || kind === "miss") && targetRec && geom && targetMoving === true ? targetMotion(geom, origin, aimDir, targetRec) : null;
 
     const shot = {
       index: shotSeq++,
@@ -427,6 +466,11 @@ export function createShotAnalysisTracker(helpers) {
       distanceM: geom?.center ? core.roundTo(core.vlen(core.vsub(geom.center, origin)), 3) : null,
       targetRadiusDeg: core.roundTo(targetRadiusDeg, 3),
       targetSpeedMps: core.roundTo(targetSpeedMps, 3), targetMoving,
+      targetAngularSpeedDegPerSec: motion ? motion.angularSpeedDegPerSec : null,
+      targetAngularH: motion ? motion.angularH : null, targetAngularV: motion ? motion.angularV : null,
+      aimCenterH: motion ? motion.aimCenterH : null, aimCenterV: motion ? motion.aimCenterV : null,
+      leadLagDeg: motion ? motion.leadLagDeg : null, crossTrackDeg: motion ? motion.crossTrackDeg : null,
+      motionClass: motion ? motion.motionClass : null,
       playerMoving: pSpeed > 0.5, playerSpeedMps: core.roundTo(pSpeed, 3),
       blinded: player.blinded === true,
       spreadDeg: Number.isFinite(e.spreadDeg) ? core.roundTo(e.spreadDeg, 3) : null,
@@ -500,6 +544,7 @@ export function createShotAnalysisTracker(helpers) {
         pitch: Number.isFinite(p.pitch) ? p.pitch : 0,
         eye,
         velocity: Math.hypot(p.velocity?.x || 0, p.velocity?.y || 0, p.velocity?.z || 0),
+        vel: { x: Number(p.velocity?.x) || 0, y: Number(p.velocity?.y) || 0, z: Number(p.velocity?.z) || 0 },
         blinded: ((p.blindUntil ?? 0) > tick * ts) || p.nearsight === 1,
       };
       geomCache = new Map();
@@ -510,9 +555,17 @@ export function createShotAnalysisTracker(helpers) {
         const py = (a.position?.y || 0) + (a.offset?.y || 0);
         const pz = (a.position?.z || 0) + (a.offset?.z || 0);
         if (rec.prevPos && rec.prevTick !== null && tick > rec.prevTick && tick - rec.prevTick <= 4) {
-          const dist = Math.hypot(px - rec.prevPos.x, py - rec.prevPos.y, pz - rec.prevPos.z);
-          const speed = dist / ((tick - rec.prevTick) * ts);
-          if (speed < 40) { rec.speed = rec.speed * 0.55 + speed * 0.45; rec.moving = rec.speed > 0.35; }
+          const dt = (tick - rec.prevTick) * ts;
+          const dx = px - rec.prevPos.x, dy = py - rec.prevPos.y, dz = pz - rec.prevPos.z;
+          const dist = Math.hypot(dx, dy, dz);
+          const speed = dist / dt;
+          if (speed < 40) {
+            rec.vel.x = rec.vel.x * 0.55 + (dx / dt) * 0.45;
+            rec.vel.y = rec.vel.y * 0.55 + (dy / dt) * 0.45;
+            rec.vel.z = rec.vel.z * 0.55 + (dz / dt) * 0.45;
+            rec.speed = rec.speed * 0.55 + speed * 0.45;
+            rec.moving = rec.speed > 0.35;
+          }
         }
         rec.prevPos = { x: px, y: py, z: pz };
         rec.prevTick = tick;
@@ -662,6 +715,7 @@ export function createShotAnalysisTracker(helpers) {
             firstShotToFirstHitMs: diffMs(rec.firstShotTick, firstHitTick),
             firstHitToKillMs: diffMs(firstHitTick, rec.killTick),
             shots: rec.shotCount, hits: rec.hitCount, misses: rec.missCount, spares: rec.spares, expired: rec.expired === true,
+            moving: rec.moving === true, speedMps: core.roundTo(rec.speed || 0, 3),
           };
         });
       const analysis = {

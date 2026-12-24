@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-24T16:45:17.758Z",
+  "when": "2026-12-24T17:14:14.660Z",
   "port": 9234,
   "passed": 7,
   "total": 7,
@@ -51,30 +51,30 @@
       "ok": true,
       "detail": {
         "from": [
-          9.14,
-          -15.04
+          -0.2,
+          -10.57
         ],
         "to": [
-          8.77129779369069,
-          -14.23770025024414
+          -0.6178210057402016,
+          -9.120208902585713
         ],
-        "meters": 0.8829644417504403
+        "meters": 1.5087970768063803
       }
     },
     {
       "name": "shooting: aiming at the bot and firing registers hits",
       "ok": true,
       "detail": {
-        "attempt": 1,
-        "before": "SCORE | 0 | TIME | 4:55 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 524 | FPS",
-        "after": "SCORE | 0 | TIME | 4:54 | HIT RATE | 50% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 532 | FPS",
-        "hitRatePct": 50,
+        "attempt": 2,
+        "before": "SCORE | 0 | TIME | 4:54 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 514 | FPS",
+        "after": "SCORE | 0 | TIME | 4:53 | HIT RATE | 33% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 521 | FPS",
+        "hitRatePct": 33,
         "aim": {
-          "botId": 4167,
-          "bx": -0.00635014089422415,
-          "by": -0.020156084091123502,
-          "yaw": 152.63933923010464,
-          "pitch": -4.648000000000001
+          "botId": 4170,
+          "bx": -0.012742866909848544,
+          "by": -0.0006199057547230887,
+          "yaw": 98.15133923010463,
+          "pitch": -7.560000000000002
         }
       }
     },

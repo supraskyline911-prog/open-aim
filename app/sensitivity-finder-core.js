@@ -739,36 +739,30 @@
     const recMean = recTrials.length ? meanOf(recTrials.map((t) => t.score)) : null;
     const chalMean = chalTrials.length ? meanOf(chalTrials.map((t) => t.score)) : null;
     const confirmDelta = recMean !== null && chalMean !== null ? recMean - chalMean : 0;
-    // Keep the current sensitivity only when the fitted peak is practically identical to it.
-    // The short blind confirmation cannot override the full 24-trial fit: its two-vs-two delta is
-    // too noisy and a single outlier would otherwise flip the recommendation back to the old value.
+    // The short blind confirmation cannot override the full 24-trial fit by itself, but when the challenger
+    // is the current sensitivity it is the direct head-to-head evidence for whether changing is justified.
     const challengerIsCurrent = !!plan?.challengerIsCurrent;
+    const strongConfirmation = !!plan && challengerIsCurrent && recMean !== null && chalMean !== null && confirmDelta >= 6;
+    const plannedSens = plan && Number.isFinite(plan.recSens) ? clampSens(plan.recSens) : null;
     let choseCurrent = false;
+    let recommendationSource = "fit";
+    let shifted = false;
     // No usable peak or a very uncertain fit (flat response / large profile uncertainty): keep the
     // current sensitivity unless the blind confirmation clearly favors the fitted candidate by >= 6 pts.
     const uncertainFit = !fit || fit.flat === true || (Number.isFinite(fit.seLog) && fit.seLog > 0.07);
-    if (uncertainFit && confirmDelta < 6) { recSens = clampSens(s.currentSens); choseCurrent = true; }
-    if (Math.abs(recSens - s.currentSens) / s.currentSens < 0.03) { recSens = clampSens(s.currentSens); choseCurrent = true; }
-    recSens = round3(recSens);
-    const recLog = Math.log(recSens), curLog = Math.log(clampSens(s.currentSens));
-    // Before/after: measured on the same confirmation tasks when the challenger is the current sens;
-    // otherwise model estimates on those two tasks.
-    let beforeScore, afterScore, improvementPoints, improvementPct, measured;
-    if (plan && challengerIsCurrent && recMean !== null && chalMean !== null) {
-      beforeScore = chalMean; afterScore = recMean; improvementPoints = confirmDelta; measured = true;
-      improvementPct = chalMean > 0 ? (confirmDelta / Math.max(1, chalMean)) * 100 : 0;
-    } else {
-      const tasks = goalCfg.confirmTasks;
-      beforeScore = fit ? meanOf(tasks.map((t) => fit.predict(curLog, t))) : 0;
-      afterScore = fit ? meanOf(tasks.map((t) => fit.predict(recLog, t))) : 0;
-      improvementPoints = afterScore - beforeScore; measured = false;
-      improvementPct = beforeScore > 0 ? (improvementPoints / beforeScore) * 100 : 0;
+    if (uncertainFit && !strongConfirmation) { recSens = clampSens(s.currentSens); choseCurrent = true; recommendationSource = "current"; }
+    // The final fit includes the confirmation trials, so its peak can drift away from the candidate that
+    // was actually blind-tested. Never present an untested value as "measured on blind confirmation":
+    // anchor the recommendation to the tested candidate when it won, or keep current when it did not.
+    if (!choseCurrent && plannedSens !== null && Math.abs(Math.log(recSens / plannedSens)) > 0.10) {
+      if (challengerIsCurrent && !strongConfirmation) { recSens = clampSens(s.currentSens); choseCurrent = true; recommendationSource = "current"; }
+      else { recSens = plannedSens; recommendationSource = "confirmation"; }
+    } else if (!choseCurrent && strongConfirmation && plannedSens !== null && Math.abs(Math.log(recSens / plannedSens)) > 0.02) {
+      recSens = plannedSens; recommendationSource = "confirmation";
     }
-    if (choseCurrent) { beforeScore = beforeScore ?? 0; afterScore = beforeScore; improvementPoints = 0; improvementPct = 0; }
-    // Expected improvement from the model as a second, regularized estimate.
-    const predictedBefore = fit ? fit.predictAllTasks(curLog) : null;
-    const predictedAfter = fit ? fit.predictAllTasks(recLog) : null;
-    const predictedImprovement = predictedBefore !== null ? predictedAfter - predictedBefore : 0;
+    if (!choseCurrent && Math.abs(recSens - s.currentSens) / s.currentSens < 0.03) { recSens = clampSens(s.currentSens); choseCurrent = true; recommendationSource = "current"; }
+    recSens = round3(recSens);
+
     // Uncertainty and confidence.
     let seLog = fit?.seLog ?? null;
     const sigma = fit?.sigma ?? 8;
@@ -777,14 +771,11 @@
     seLog = Math.max(0.028, Math.min(0.7, seLog));
     // Near the edges of the 0.05..2.0 range one flank of the peak cannot be sampled, so the fit can
     // look artificially precise; add an honest boundary term to the displayed uncertainty.
-    const edgeDist = Math.min(recLog - BOUNDS.lo, BOUNDS.hi - recLog);
+    const edgeDist = Math.min(Math.log(recSens) - BOUNDS.lo, BOUNDS.hi - Math.log(recSens));
     const boundaryProx = clamp(1 - (edgeDist - 0.12) / 0.40, 0, 1);
     // Wide residual noise makes model bias/tails more likely even when the local profile looks sharp.
     const seUi = Math.sqrt((1.15 * seLog) ** 2 + 0.035 ** 2 + (0.07 * boundaryProx) ** 2 + (0.01 * sigma) ** 2);
-    // 90% range: the profile width is roughly a 1-sigma error in log-sensitivity.
     const ciSpan = clamp(2.0 * seUi, 0.04, 1.3);
-    const ciLow = round3(clampSens(recSens * Math.exp(-ciSpan)));
-    const ciHigh = round3(clampSens(recSens * Math.exp(ciSpan)));
     // Confidence is calibrated against the expected peak-location error: high only when the profile
     // uncertainty is small enough that the recommendation is very likely within ~10% of the peak.
     const accuracyScore = clamp(1 - (seUi - 0.04) / 0.15, 0, 1);
@@ -797,6 +788,38 @@
     const rawConfidence = 100 * accuracyScore * fitQuality * confirmFactor * edgePenalty * sampleFactor;
     const confidence = Math.round(clamp(rawConfidence, 5, 97));
     const confidenceLabel = confidence >= 82 ? "High" : confidence >= 55 ? "Medium" : "Low";
+    // Coaching gate: a Low-confidence result without a clearly winning head-to-head confirmation keeps current.
+    if (!choseCurrent && confidenceLabel === "Low" && !strongConfirmation) {
+      recSens = clampSens(s.currentSens); choseCurrent = true; recommendationSource = "current"; shifted = true;
+      recSens = round3(recSens);
+    }
+    const recLog = Math.log(recSens), curLog = Math.log(clampSens(s.currentSens));
+    const confirmationMatches = !!plan && plannedSens !== null && Math.abs(Math.log(recSens / plannedSens)) < 0.02;
+    // Before/after: measured only when the displayed recommendation is the exact candidate that was
+    // tested head-to-head against current; otherwise model estimates on the goal confirmation tasks.
+    let beforeScore, afterScore, improvementPoints, improvementPct, measured;
+    if (choseCurrent) {
+      const curTasks = goalCfg.confirmTasks;
+      beforeScore = plan && challengerIsCurrent && chalMean !== null ? chalMean : (fit ? meanOf(curTasks.map((t) => fit.predict(curLog, t))) : 0);
+      afterScore = beforeScore; improvementPoints = 0; improvementPct = 0;
+      measured = !!(plan && challengerIsCurrent && recMean !== null && chalMean !== null);
+    } else if (plan && challengerIsCurrent && recMean !== null && chalMean !== null && confirmationMatches) {
+      beforeScore = chalMean; afterScore = recMean; improvementPoints = confirmDelta; measured = true;
+      improvementPct = chalMean > 0 ? (confirmDelta / Math.max(1, chalMean)) * 100 : 0;
+    } else {
+      const tasks = goalCfg.confirmTasks;
+      beforeScore = fit ? meanOf(tasks.map((t) => fit.predict(curLog, t))) : 0;
+      afterScore = fit ? meanOf(tasks.map((t) => fit.predict(recLog, t))) : 0;
+      improvementPoints = afterScore - beforeScore; measured = false;
+      improvementPct = beforeScore > 0 ? (improvementPoints / beforeScore) * 100 : 0;
+    }
+    // Expected improvement from the model as a second, regularized estimate.
+    const predictedBefore = fit ? fit.predictAllTasks(curLog) : null;
+    const predictedAfter = fit ? fit.predictAllTasks(recLog) : null;
+    const predictedImprovement = predictedBefore !== null ? predictedAfter - predictedBefore : 0;
+    // 90% range: the profile width is roughly a 1-sigma error in log-sensitivity.
+    const ciLow = round3(clampSens(recSens * Math.exp(-ciSpan)));
+    const ciHigh = round3(clampSens(recSens * Math.exp(ciSpan)));
     // Ads / scope multipliers.
     const adsChoice = s.mode === "adsScope" ? multiplierChoice(s.trials, "ads", 1.0) : { multiplier: s.currentAds, defaulted: true, tested: [], margin: 0, confidence: null };
     const scopeChoice = s.mode === "adsScope" ? multiplierChoice(s.trials, "scope", 1.0) : { multiplier: s.currentScoped, defaulted: true, tested: [], margin: 0, confidence: null };
@@ -836,11 +859,17 @@
     return {
       version: VERSION, sessionId: s.id, createdAt: s.createdAt, finishedAt: new Date().toISOString(), goal: s.goal, mode: s.mode,
       dpi: s.dpi, seed: s.seed, startSens: round3(s.startSens), currentAds: s.currentAds, currentScoped: s.currentScoped,
-      currentSens: round3(s.currentSens), recSens, choseCurrent, hipSens: recSens,
+      currentSens: round3(s.currentSens), recSens, choseCurrent, recommendationSource, hipSens: recSens,
       edpi: guidance.edpi, cm360: guidance.cm360, counts360: Math.round(counts360(recSens)),
       confidence, confidenceLabel, uncertainty: { lowSens: ciLow, highSens: ciHigh, seLog: round3(seLog), seUi: round3(seUi), sigma: round3(sigma), r2: round3(fit?.r2 ?? 0), trials: obs.length, curvature: round3(curvature) },
       improvement: { points: round3(improvementPoints), percent: Math.round(improvementPct * 10) / 10, measured, predictedPoints: round3(predictedImprovement), beforeScore: round3(beforeScore), afterScore: round3(afterScore), confirmDelta: round3(confirmDelta) },
-      confirmation: plan ? { recSens: plan.recSens, challengerSens: plan.challengerSens, challengerIsCurrent, recScore: recMean === null ? null : round3(recMean), challengerScore: chalMean === null ? null : round3(chalMean), delta: round3(confirmDelta), tasks: plan.tasks } : null,
+      confirmation: plan ? { recSens: plan.recSens, challengerSens: plan.challengerSens, challengerIsCurrent, matchesRecommendation: confirmationMatches, recScore: recMean === null ? null : round3(recMean), challengerScore: chalMean === null ? null : round3(chalMean), delta: round3(confirmDelta), tasks: plan.tasks } : null,
+      coaching: {
+        action: choseCurrent ? "keep" : confidenceLabel === "Low" ? "test" : "apply",
+        strongConfirmation,
+        plannedSens: plannedSens === null ? null : round3(plannedSens),
+        note: choseCurrent ? (shifted ? "Kept current sensitivity because the evidence did not justify changing it." : "Kept current sensitivity.") : confidenceLabel === "Low" ? "Low confidence: the blind confirmation favored the tested candidate over current, but the range is wide. Consider retesting or using Undo." : "Apply only if the result feels right; Undo is always available.",
+      },
       ads: guidance.ads, scoped: guidance.scoped, guidance,
       curve: buildCurve(fit, obs.map((o) => ({ ...o, goal: s.goal })), s.currentSens, recSens),
       perTask, fit: fit ? { n: fit.n, r2: round3(fit.r2), sigma: round3(fit.sigma), peakLog: round3(fit.optimumLog), curvature: round3(fit.a2), flat: !!fit.flat, amplitude: round3(fit.amplitude), taskBias: Object.fromEntries(Object.entries(fit.taskBias).map(([k, v]) => [k, round3(v)])) } : null,
@@ -854,7 +883,7 @@
     const pad2 = (n) => String(n).padStart(2, "0"); const d = new Date(result.finishedAt || Date.now());
     const lines = [
       "openVaim Sensitivity Finder — " + d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()),
-      "VALORANT sensitivity: " + Number(result.recSens).toFixed(3) + (result.choseCurrent ? " (current kept)" : "") + "  |  confidence " + result.confidenceLabel + " (" + result.confidence + "%)",
+      "VALORANT sensitivity: " + Number(result.recSens).toFixed(3) + (result.choseCurrent ? " (current kept)" : result.recommendationSource === "confirmation" ? " (blind-confirmed candidate)" : "") + "  |  confidence " + result.confidenceLabel + " (" + result.confidence + "%)",
       "eDPI " + result.edpi + "  |  " + Number(result.cm360).toFixed(2) + " cm/360  |  DPI " + result.dpi + "  |  " + result.counts360 + " counts/360°",
       "Uncertainty: " + Number(result.uncertainty.lowSens).toFixed(3) + "–" + Number(result.uncertainty.highSens).toFixed(3) + " sens",
       "Before → after: " + Number(result.improvement.beforeScore).toFixed(1) + " → " + Number(result.improvement.afterScore).toFixed(1) + " pts (" + (result.improvement.points >= 0 ? "+" : "") + Number(result.improvement.points).toFixed(1) + ", " + (result.improvement.percent >= 0 ? "+" : "") + Number(result.improvement.percent).toFixed(1) + "%)" + (result.improvement.measured ? " on the blind confirmation tasks" : " model estimate"),
@@ -862,6 +891,7 @@
       "Scoped: " + Number(result.scoped.multiplier).toFixed(2) + " (" + result.scoped.note + ")",
       "Session " + result.sessionId + " · " + result.trialCount + " trials · goal " + result.goal + " · " + result.mode,
     ];
+    if (result.confidenceLabel === "Low" && !result.choseCurrent) lines.splice(lines.length - 1, 0, "Note: low confidence — the blind confirmation favored this tested value over current; retest or keep current if unsure.");
     return lines.join("\n");
   }
 

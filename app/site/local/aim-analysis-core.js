@@ -421,6 +421,27 @@
     // True aim error: crosshair aim only (never bullet/recoil direction), excluding spray/heavy recoil,
     // moving targets, blinded shots and spares. This is the signal used for "your aim is off this way".
     const trueAimDirections = directionStats(trueAimMisses, { h: "aimH", v: "aimV", total: "aimTotal", dir: "aimDirection" });
+    // Moving-target aim decomposition (ahead/behind along target motion vs cross-track). Only shots
+    // with tracker motion data are included; moving targets stay out of the static true-aim map.
+    const hasNum = (v) => v !== null && v !== undefined && Number.isFinite(Number(v));
+    const motionShots = aimedShots.filter((s) => s.targetMoving === true && typeof s.motionClass === "string" && hasNum(s.leadLagDeg));
+    const motionHits = motionShots.filter((s) => s.kind === "hit");
+    const motionMisses = motionShots.filter((s) => s.kind === "miss");
+    const motionAvg = (list, key, absolute = false) => {
+      const a = list.map((s) => s[key]).filter(hasNum).map((v) => (absolute ? Math.abs(Number(v)) : Number(v)));
+      return a.length ? roundTo(mean(a), 3) : null;
+    };
+    const motionCount = (cls) => motionMisses.filter((s) => s.motionClass === cls).length;
+    const moving = {
+      shots: motionShots.length, hits: motionHits.length, misses: motionMisses.length,
+      ahead: motionCount("ahead"), behind: motionCount("behind"), crossing: motionCount("crossing"), inline: motionCount("inline"),
+      meanLeadLagDeg: motionAvg(motionMisses, "leadLagDeg"),
+      meanAbsLeadLagDeg: motionAvg(motionMisses, "leadLagDeg", true),
+      meanCrossTrackDeg: motionAvg(motionMisses, "crossTrackDeg"),
+      meanAbsCrossTrackDeg: motionAvg(motionMisses, "crossTrackDeg", true),
+      hitMeanAbsLeadLagDeg: motionAvg(motionHits, "leadLagDeg", true),
+      meanTargetAngularSpeedDegPerSec: motionAvg(motionShots, "targetAngularSpeedDegPerSec"),
+    };
 
     const avgNums = (list, fn) => { const a = list.map(fn).filter((v) => Number.isFinite(v)); return a.length ? roundTo(mean(a), 3) : null; };
     const hitRecoilMean = avgNums(hitShots, (s) => s.recoilSpreadDeg);
@@ -580,6 +601,7 @@
       firstShotAimDirections: firstAimDirections,
       cleanAimDirections,
       trueAimDirections,
+      moving,
       bias: {
         bullet: { meanH: bulletDirections.meanH, meanV: bulletDirections.meanV, meanTotal: bulletDirections.meanTotal, count: bulletDirections.count },
         aim: { meanH: aimDirections.meanH, meanV: aimDirections.meanV, meanTotal: aimDirections.meanTotal, count: aimDirections.count },

@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-24T16:46:29.684Z",
+  "when": "2026-12-24T17:14:50.699Z",
   "port": 9234,
   "tag": "hipfire-experienced",
   "mode": "hipfire",
@@ -234,7 +234,7 @@
       "name": "session finished on the results screen with curve, 4 task rows, recommendation and Apply/Keep",
       "ok": true,
       "detail": {
-        "rec": 1.387,
+        "rec": 0.5,
         "curvePoints": 61,
         "perTask": 4
       }
@@ -284,8 +284,8 @@
       "name": "Export JSON writes a readable result file with the full recommendation",
       "ok": true,
       "detail": {
-        "path": "/tmp/opencode/prof-aa2/AimTrainer/finder-exports/openvaim-sensitivity-finder-1_387-2026-12-24-16-51-09.json",
-        "status": "Exported JSON → /tmp/opencode/prof-aa2/AimTrainer/finder-exports/openvaim-sensitivity-finder-1_387-2026-12-24-16-51-09.json"
+        "path": "/tmp/opencode/prof-aa3/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_500-2026-12-24-17-19-29.json",
+        "status": "Exported JSON → /tmp/opencode/prof-aa3/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_500-2026-12-24-17-19-29.json"
       }
     },
     {
@@ -295,8 +295,8 @@
         "status": "Share summary copied to the clipboard.",
         "excerpt": [
           "openVaim Sensitivity Finder — 2026-12-24",
-          "VALORANT sensitivity: 1.387  |  confidence Low (5%)",
-          "eDPI 1109.6  |  11.77 cm/360  |  DPI 800  |  3708 counts/360°"
+          "VALORANT sensitivity: 0.500 (current kept)  |  confidence Low (5%)",
+          "eDPI 400  |  32.66 cm/360  |  DPI 800  |  10286 counts/360°"
         ]
       }
     },
@@ -304,9 +304,9 @@
       "name": "Apply sets the trainer sensitivity to the recommendation (and tested ADS/scope multipliers) with Undo available",
       "ok": true,
       "detail": {
-        "sens": 1.387,
+        "sens": 0.5,
         "history": "applied",
-        "status": "Applied 1.387 to the trainer."
+        "status": "Applied 0.500 to the trainer."
       }
     },
     {
@@ -435,21 +435,21 @@
       "clicked": true,
       "result": {
         "ok": true,
-        "path": "/tmp/opencode/prof-aa2/AimTrainer/finder-exports/openvaim-sensitivity-finder-1_387-2026-12-24-16-51-09.json",
+        "path": "/tmp/opencode/prof-aa3/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_500-2026-12-24-17-19-29.json",
         "test": true
       },
-      "status": "Exported JSON → /tmp/opencode/prof-aa2/AimTrainer/finder-exports/openvaim-sensitivity-finder-1_387-2026-12-24-16-51-09.json"
+      "status": "Exported JSON → /tmp/opencode/prof-aa3/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_500-2026-12-24-17-19-29.json"
     },
     {
       "action": "copy",
       "clicked": true,
-      "text": "openVaim Sensitivity Finder — 2026-12-24\nVALORANT sensitivity: 1.387  |  confidence Low (5%)\neDPI 1109.6  |  11.77 cm/360  |  DPI 800  |  3708 counts/360°\nUncertainty: 0.378–2.000 sens\nBefore → after: 61.1 → 84.7 pts (+23.6, +38.5%) on the blind confirmation tasks\nADS: 1.00 (VALORANT default: zoomed aim scales with the weapon zoom (1.0 / zoom level).)\nScoped: 1.00 (VALORANT default: scoped aim scales with the scope zoom.)\nSession finder-1ul26ll-my1soas4 · 25 trials · goal experienced · hipfire",
+      "text": "openVaim Sensitivity Finder — 2026-12-24\nVALORANT sensitivity: 0.500 (current kept)  |  confidence Low (5%)\neDPI 400  |  32.66 cm/360  |  DPI 800  |  10286 counts/360°\nUncertainty: 0.162–1.543 sens\nBefore → after: 86.9 → 86.9 pts (+0.0, +0.0%) on the blind confirmation tasks\nADS: 1.00 (VALORANT default: zoomed aim scales with the weapon zoom (1.0 / zoom level).)\nScoped: 1.00 (VALORANT default: scoped aim scales with the scope zoom.)\nSession finder-1g6wnl7-my1torda · 25 trials · goal experienced · hipfire",
       "status": "Share summary copied to the clipboard."
     },
     {
       "action": "apply",
-      "status": "Applied 1.387 to the trainer.",
-      "sens": 1.387,
+      "status": "Applied 0.500 to the trainer.",
+      "sens": 0.5,
       "stored": {},
       "history": "applied",
       "disabled": true,
@@ -461,11 +461,11 @@
       "rows": 1,
       "history": 1,
       "outcome": "applied",
-      "label": "1.387",
+      "label": "0.500",
       "btn": "Sensitivity Finder",
       "viewed": {
         "screen": "results",
-        "title": "Your sensitivity is ready.",
+        "title": "Your current sensitivity holds up.",
         "saved": true,
         "apply": true
       }
@@ -554,7 +554,7 @@
         "hist": 0,
         "notes": [
           {
-            "at": 1798130802550,
+            "at": 1798132503554,
             "text": "leaveRound click at attempt 0"
           }
         ]
@@ -581,11 +581,11 @@
         "trial": {
           "id": "t2",
           "phase": "coarse",
-          "taskId": "micro",
-          "scenario": "micro",
+          "taskId": "switching",
+          "scenario": "switching",
           "sens": 0.199,
           "zoom": false,
-          "blindCode": "D",
+          "blindCode": "C",
           "candidateKey": "c2",
           "candidateRole": "coarse",
           "counted": true
@@ -608,11 +608,11 @@
         "hist": 0,
         "notes": [
           {
-            "at": 1798130812165,
+            "at": 1798132513170,
             "text": "leaveRound pressed Escape at attempt 5"
           },
           {
-            "at": 1798130812308,
+            "at": 1798132513317,
             "text": "leaveRound click at attempt 6"
           }
         ]
@@ -674,7 +674,7 @@
         "hist": 0,
         "notes": [
           {
-            "at": 1798130829722,
+            "at": 1798132530893,
             "text": "invalid trial rejected: No valid shots or tracking frames were recorded."
           }
         ],
@@ -705,11 +705,11 @@
         "hist": 0,
         "notes": [
           {
-            "at": 1798130829722,
+            "at": 1798132530893,
             "text": "invalid trial rejected: No valid shots or tracking frames were recorded."
           },
           {
-            "at": 1798130829842,
+            "at": 1798132530992,
             "text": "leaveRound click at attempt 0"
           }
         ]
@@ -728,19 +728,19 @@
         "hist": 0,
         "notes": [
           {
-            "at": 1798130829842,
+            "at": 1798132530992,
             "text": "leaveRound click at attempt 0"
           },
           {
-            "at": 1798130832757,
+            "at": 1798132533874,
             "text": "auto-pause (focus)"
           },
           {
-            "at": 1798130833535,
+            "at": 1798132534655,
             "text": "leaveRound pressed Escape at attempt 5"
           },
           {
-            "at": 1798130833682,
+            "at": 1798132534800,
             "text": "leaveRound click at attempt 6"
           }
         ]
@@ -768,19 +768,19 @@
         "hist": 0,
         "notes": [
           {
-            "at": 1798130829842,
+            "at": 1798132530992,
             "text": "leaveRound click at attempt 0"
           },
           {
-            "at": 1798130832757,
+            "at": 1798132533874,
             "text": "auto-pause (focus)"
           },
           {
-            "at": 1798130833535,
+            "at": 1798132534655,
             "text": "leaveRound pressed Escape at attempt 5"
           },
           {
-            "at": 1798130833682,
+            "at": 1798132534800,
             "text": "leaveRound click at attempt 6"
           }
         ]
@@ -845,62 +845,70 @@
   },
   "result": {
     "version": 1,
-    "sessionId": "finder-1ul26ll-my1soas4",
-    "createdAt": "2026-12-24T16:47:18.676Z",
-    "finishedAt": "2026-12-24T16:51:06.710Z",
+    "sessionId": "finder-1g6wnl7-my1torda",
+    "createdAt": "2026-12-24T17:15:39.790Z",
+    "finishedAt": "2026-12-24T17:19:26.843Z",
     "goal": "experienced",
     "mode": "hipfire",
     "dpi": 800,
-    "seed": 4026141417,
+    "seed": 3155842411,
     "startSens": 0.5,
     "currentAds": 1,
     "currentScoped": 1,
     "currentSens": 0.5,
-    "recSens": 1.387,
-    "choseCurrent": false,
-    "hipSens": 1.387,
-    "edpi": 1109.6,
-    "cm360": 11.77,
-    "counts360": 3708,
+    "recSens": 0.5,
+    "choseCurrent": true,
+    "recommendationSource": "current",
+    "hipSens": 0.5,
+    "edpi": 400,
+    "cm360": 32.66,
+    "counts360": 10286,
     "confidence": 5,
     "confidenceLabel": "Low",
     "uncertainty": {
-      "lowSens": 0.378,
-      "highSens": 2,
-      "seLog": 0.657,
-      "seUi": 0.762,
-      "sigma": 8.7,
-      "r2": 0.339,
+      "lowSens": 0.162,
+      "highSens": 1.543,
+      "seLog": 0.486,
+      "seUi": 0.563,
+      "sigma": 5.688,
+      "r2": 0.536,
       "trials": 24,
-      "curvature": -2.916
+      "curvature": -4.363
     },
     "improvement": {
-      "points": 23.556,
-      "percent": 38.5,
+      "points": 0,
+      "percent": 0,
       "measured": true,
-      "predictedPoints": 2.957,
-      "beforeScore": 61.11,
-      "afterScore": 84.666,
-      "confirmDelta": 23.556
+      "predictedPoints": 0,
+      "beforeScore": 86.895,
+      "afterScore": 86.895,
+      "confirmDelta": -1.969
     },
     "confirmation": {
-      "recSens": 0.654,
+      "recSens": 0.598,
       "challengerSens": 0.5,
       "challengerIsCurrent": true,
-      "recScore": 84.666,
-      "challengerScore": 61.11,
-      "delta": 23.556,
+      "matchesRecommendation": false,
+      "recScore": 84.926,
+      "challengerScore": 86.895,
+      "delta": -1.969,
       "tasks": [
         "switching",
         "micro"
       ]
     },
+    "coaching": {
+      "action": "keep",
+      "strongConfirmation": false,
+      "plannedSens": 0.598,
+      "note": "Kept current sensitivity."
+    },
     "ads": {
       "multiplier": 1,
       "effective": {
-        "vandalPhantom": 1.11,
-        "guardian": 0.925,
-        "spectreOdin": 1.206
+        "vandalPhantom": 0.4,
+        "guardian": 0.333,
+        "spectreOdin": 0.435
       },
       "note": "VALORANT default: zoomed aim scales with the weapon zoom (1.0 / zoom level).",
       "defaulted": true,
@@ -911,9 +919,9 @@
     "scoped": {
       "multiplier": 1,
       "effective": {
-        "operatorFirst": 0.555,
-        "operatorSecond": 0.277,
-        "marshalOutlaw": 0.396
+        "operatorFirst": 0.2,
+        "operatorSecond": 0.1,
+        "marshalOutlaw": 0.143
       },
       "note": "VALORANT default: scoped aim scales with the scope zoom.",
       "defaulted": true,
@@ -923,17 +931,17 @@
     },
     "guidance": {
       "dpi": 800,
-      "hipSens": 1.387,
-      "edpi": 1109.6,
-      "cm360": 11.77,
+      "hipSens": 0.5,
+      "edpi": 400,
+      "cm360": 32.66,
       "adsMultiplier": 1,
       "scopedMultiplier": 1,
       "ads": {
         "multiplier": 1,
         "effective": {
-          "vandalPhantom": 1.11,
-          "guardian": 0.925,
-          "spectreOdin": 1.206
+          "vandalPhantom": 0.4,
+          "guardian": 0.333,
+          "spectreOdin": 0.435
         },
         "note": "VALORANT default: zoomed aim scales with the weapon zoom (1.0 / zoom level).",
         "defaulted": true,
@@ -944,9 +952,9 @@
       "scoped": {
         "multiplier": 1,
         "effective": {
-          "operatorFirst": 0.555,
-          "operatorSecond": 0.277,
-          "marshalOutlaw": 0.396
+          "operatorFirst": 0.2,
+          "operatorSecond": 0.1,
+          "marshalOutlaw": 0.143
         },
         "note": "VALORANT default: scoped aim scales with the scope zoom.",
         "defaulted": true,
@@ -959,444 +967,444 @@
       "points": [
         {
           "sens": 0.05,
-          "predicted": 44.019
+          "predicted": 35.373
         },
         {
           "sens": 0.053,
-          "predicted": 44.7
+          "predicted": 36.407
         },
         {
           "sens": 0.057,
-          "predicted": 45.382
+          "predicted": 37.447
         },
         {
           "sens": 0.06,
-          "predicted": 46.064
+          "predicted": 38.493
         },
         {
           "sens": 0.064,
-          "predicted": 46.747
+          "predicted": 39.541
         },
         {
           "sens": 0.068,
-          "predicted": 47.429
+          "predicted": 40.59
         },
         {
           "sens": 0.072,
-          "predicted": 48.11
+          "predicted": 41.64
         },
         {
           "sens": 0.077,
-          "predicted": 48.789
+          "predicted": 42.688
         },
         {
           "sens": 0.082,
-          "predicted": 49.466
+          "predicted": 43.732
         },
         {
           "sens": 0.087,
-          "predicted": 50.14
+          "predicted": 44.771
         },
         {
           "sens": 0.092,
-          "predicted": 50.812
+          "predicted": 45.803
         },
         {
           "sens": 0.098,
-          "predicted": 51.479
+          "predicted": 46.827
         },
         {
           "sens": 0.105,
-          "predicted": 52.141
+          "predicted": 47.84
         },
         {
           "sens": 0.111,
-          "predicted": 52.799
+          "predicted": 48.84
         },
         {
           "sens": 0.118,
-          "predicted": 53.451
+          "predicted": 49.826
         },
         {
           "sens": 0.126,
-          "predicted": 54.097
+          "predicted": 50.796
         },
         {
           "sens": 0.134,
-          "predicted": 54.736
+          "predicted": 51.748
         },
         {
           "sens": 0.142,
-          "predicted": 55.367
+          "predicted": 52.68
         },
         {
           "sens": 0.151,
-          "predicted": 55.991
+          "predicted": 53.591
         },
         {
           "sens": 0.161,
-          "predicted": 56.606
+          "predicted": 54.478
         },
         {
           "sens": 0.171,
-          "predicted": 57.212
+          "predicted": 55.34
         },
         {
           "sens": 0.182,
-          "predicted": 57.807
+          "predicted": 56.174
         },
         {
           "sens": 0.193,
-          "predicted": 58.393
+          "predicted": 56.98
         },
         {
           "sens": 0.206,
-          "predicted": 58.968
+          "predicted": 57.755
         },
         {
           "sens": 0.219,
-          "predicted": 59.531
+          "predicted": 58.498
         },
         {
           "sens": 0.233,
-          "predicted": 60.081
+          "predicted": 59.207
         },
         {
           "sens": 0.247,
-          "predicted": 60.62
+          "predicted": 59.881
         },
         {
           "sens": 0.263,
-          "predicted": 61.145
+          "predicted": 60.519
         },
         {
           "sens": 0.28,
-          "predicted": 61.656
+          "predicted": 61.117
         },
         {
           "sens": 0.297,
-          "predicted": 62.153
+          "predicted": 61.677
         },
         {
           "sens": 0.316,
-          "predicted": 62.635
+          "predicted": 62.195
         },
         {
           "sens": 0.336,
-          "predicted": 63.101
+          "predicted": 62.672
         },
         {
           "sens": 0.358,
-          "predicted": 63.552
+          "predicted": 63.106
         },
         {
           "sens": 0.38,
-          "predicted": 63.987
+          "predicted": 63.495
         },
         {
           "sens": 0.404,
-          "predicted": 64.404
+          "predicted": 63.84
         },
         {
           "sens": 0.43,
-          "predicted": 64.805
+          "predicted": 64.139
         },
         {
           "sens": 0.457,
-          "predicted": 65.188
+          "predicted": 64.391
         },
         {
           "sens": 0.486,
-          "predicted": 65.552
+          "predicted": 64.597
         },
         {
           "sens": 0.517,
-          "predicted": 65.898
+          "predicted": 64.755
         },
         {
           "sens": 0.55,
-          "predicted": 66.226
+          "predicted": 64.865
         },
         {
           "sens": 0.585,
-          "predicted": 66.533
+          "predicted": 64.927
         },
         {
           "sens": 0.622,
-          "predicted": 66.822
+          "predicted": 64.941
         },
         {
           "sens": 0.661,
-          "predicted": 67.09
+          "predicted": 64.924
         },
         {
           "sens": 0.703,
-          "predicted": 67.338
+          "predicted": 64.883
         },
         {
           "sens": 0.748,
-          "predicted": 67.566
+          "predicted": 64.818
         },
         {
           "sens": 0.795,
-          "predicted": 67.773
+          "predicted": 64.729
         },
         {
           "sens": 0.846,
-          "predicted": 67.958
+          "predicted": 64.617
         },
         {
           "sens": 0.899,
-          "predicted": 68.123
+          "predicted": 64.481
         },
         {
           "sens": 0.956,
-          "predicted": 68.266
+          "predicted": 64.322
         },
         {
           "sens": 1.017,
-          "predicted": 68.388
+          "predicted": 64.139
         },
         {
           "sens": 1.081,
-          "predicted": 68.488
+          "predicted": 63.933
         },
         {
           "sens": 1.15,
-          "predicted": 68.566
+          "predicted": 63.705
         },
         {
           "sens": 1.223,
-          "predicted": 68.622
+          "predicted": 63.454
         },
         {
           "sens": 1.301,
-          "predicted": 68.656
+          "predicted": 63.181
         },
         {
           "sens": 1.383,
-          "predicted": 68.668
+          "predicted": 62.886
         },
         {
           "sens": 1.471,
-          "predicted": 68.647
+          "predicted": 62.569
         },
         {
           "sens": 1.564,
-          "predicted": 68.582
+          "predicted": 62.231
         },
         {
           "sens": 1.663,
-          "predicted": 68.472
+          "predicted": 61.872
         },
         {
           "sens": 1.769,
-          "predicted": 68.317
+          "predicted": 61.493
         },
         {
           "sens": 1.881,
-          "predicted": 68.119
+          "predicted": 61.093
         },
         {
           "sens": 2,
-          "predicted": 67.876
+          "predicted": 60.675
         }
       ],
       "observations": [
         {
-          "sens": 0.079,
-          "raw": 54.813,
-          "adjusted": 52.362,
-          "taskId": "micro",
-          "phase": "coarse",
-          "blindCode": "D"
-        },
-        {
           "sens": 0.501,
-          "raw": 85.782,
-          "adjusted": 86.449,
+          "raw": 89.978,
+          "adjusted": 76.944,
           "taskId": "switching",
           "phase": "coarse",
           "blindCode": "C"
         },
         {
+          "sens": 0.199,
+          "raw": 88.078,
+          "adjusted": 69.615,
+          "taskId": "micro",
+          "phase": "coarse",
+          "blindCode": "B"
+        },
+        {
           "sens": 0.079,
-          "raw": 65.983,
-          "adjusted": 66.33,
+          "raw": 63.063,
+          "adjusted": 49.389,
+          "taskId": "switching",
+          "phase": "coarse",
+          "blindCode": "A"
+        },
+        {
+          "sens": 1.261,
+          "raw": 86.759,
+          "adjusted": 72.765,
           "taskId": "switching",
           "phase": "coarse",
           "blindCode": "D"
         },
         {
-          "sens": 1.261,
-          "raw": 81.398,
-          "adjusted": 81.425,
-          "taskId": "switching",
-          "phase": "coarse",
-          "blindCode": "A"
-        },
-        {
-          "sens": 1.261,
-          "raw": 88.173,
-          "adjusted": 84.442,
+          "sens": 0.079,
+          "raw": 48.044,
+          "adjusted": 28.621,
           "taskId": "micro",
           "phase": "coarse",
           "blindCode": "A"
-        },
-        {
-          "sens": 0.199,
-          "raw": 76.489,
-          "adjusted": 75.876,
-          "taskId": "switching",
-          "phase": "coarse",
-          "blindCode": "B"
-        },
-        {
-          "sens": 0.199,
-          "raw": 67.804,
-          "adjusted": 63.433,
-          "taskId": "micro",
-          "phase": "coarse",
-          "blindCode": "B"
         },
         {
           "sens": 0.501,
+          "raw": 88.218,
+          "adjusted": 68.475,
+          "taskId": "micro",
+          "phase": "coarse",
+          "blindCode": "C"
+        },
+        {
+          "sens": 1.261,
+          "raw": 88.678,
+          "adjusted": 68.615,
+          "taskId": "micro",
+          "phase": "coarse",
+          "blindCode": "D"
+        },
+        {
+          "sens": 0.199,
+          "raw": 78.086,
+          "adjusted": 62.812,
+          "taskId": "switching",
+          "phase": "coarse",
+          "blindCode": "B"
+        },
+        {
+          "sens": 0.65,
+          "raw": 37.816,
+          "adjusted": 66.715,
+          "taskId": "tracking",
+          "phase": "refine",
+          "blindCode": "C"
+        },
+        {
+          "sens": 0.501,
+          "raw": 34.259,
+          "adjusted": 62.838,
+          "taskId": "tracking",
+          "phase": "refine",
+          "blindCode": "B"
+        },
+        {
+          "sens": 0.65,
+          "raw": 32.549,
+          "adjusted": 39.378,
+          "taskId": "flick",
+          "phase": "refine",
+          "blindCode": "C"
+        },
+        {
+          "sens": 0.386,
+          "raw": 45.337,
+          "adjusted": 73.276,
+          "taskId": "tracking",
+          "phase": "refine",
+          "blindCode": "A"
+        },
+        {
+          "sens": 0.501,
+          "raw": 61.191,
+          "adjusted": 67.38,
+          "taskId": "flick",
+          "phase": "refine",
+          "blindCode": "B"
+        },
+        {
+          "sens": 0.386,
+          "raw": 87.244,
+          "adjusted": 93.113,
+          "taskId": "flick",
+          "phase": "refine",
+          "blindCode": "A"
+        },
+        {
+          "sens": 0.306,
+          "raw": 76.685,
+          "adjusted": 59.471,
+          "taskId": "switching",
+          "phase": "fine",
+          "blindCode": "A"
+        },
+        {
+          "sens": 0.306,
+          "raw": 88.037,
+          "adjusted": 65.714,
+          "taskId": "micro",
+          "phase": "fine",
+          "blindCode": "A"
+        },
+        {
+          "sens": 0.341,
+          "raw": 78.004,
+          "adjusted": 60.79,
+          "taskId": "switching",
+          "phase": "fine",
+          "blindCode": "D"
+        },
+        {
+          "sens": 0.341,
+          "raw": 88.33,
+          "adjusted": 66.007,
+          "taskId": "micro",
+          "phase": "fine",
+          "blindCode": "D"
+        },
+        {
+          "sens": 0.381,
+          "raw": 32.762,
+          "adjusted": 15.548,
+          "taskId": "switching",
+          "phase": "fine",
+          "blindCode": "C"
+        },
+        {
+          "sens": 0.381,
           "raw": 88.242,
-          "adjusted": 83.551,
-          "taskId": "micro",
-          "phase": "coarse",
-          "blindCode": "C"
-        },
-        {
-          "sens": 0.386,
-          "raw": 32.411,
-          "adjusted": 77.201,
-          "taskId": "tracking",
-          "phase": "refine",
-          "blindCode": "A"
-        },
-        {
-          "sens": 0.386,
-          "raw": 86.362,
-          "adjusted": 81.172,
-          "taskId": "flick",
-          "phase": "refine",
-          "blindCode": "A"
-        },
-        {
-          "sens": 0.501,
-          "raw": 87.395,
-          "adjusted": 81.885,
-          "taskId": "flick",
-          "phase": "refine",
-          "blindCode": "B"
-        },
-        {
-          "sens": 0.65,
-          "raw": 30.959,
-          "adjusted": 74.789,
-          "taskId": "tracking",
-          "phase": "refine",
-          "blindCode": "D"
-        },
-        {
-          "sens": 0.501,
-          "raw": 34.895,
-          "adjusted": 78.405,
-          "taskId": "tracking",
-          "phase": "refine",
-          "blindCode": "B"
-        },
-        {
-          "sens": 0.65,
-          "raw": 60.966,
-          "adjusted": 54.496,
-          "taskId": "flick",
-          "phase": "refine",
-          "blindCode": "D"
-        },
-        {
-          "sens": 0.568,
-          "raw": 79.095,
-          "adjusted": 72.464,
+          "adjusted": 65.919,
           "taskId": "micro",
           "phase": "fine",
           "blindCode": "C"
         },
         {
-          "sens": 0.568,
-          "raw": 70.343,
-          "adjusted": 67.15,
-          "taskId": "switching",
-          "phase": "fine",
-          "blindCode": "C"
-        },
-        {
-          "sens": 0.708,
-          "raw": 77.121,
-          "adjusted": 70.49,
-          "taskId": "micro",
-          "phase": "fine",
-          "blindCode": "D"
-        },
-        {
-          "sens": 0.708,
-          "raw": 86.746,
-          "adjusted": 83.553,
-          "taskId": "switching",
-          "phase": "fine",
-          "blindCode": "D"
-        },
-        {
-          "sens": 0.456,
-          "raw": 10.953,
-          "adjusted": 7.76,
-          "taskId": "switching",
-          "phase": "fine",
-          "blindCode": "B"
-        },
-        {
-          "sens": 0.456,
-          "raw": 88.529,
-          "adjusted": 81.898,
-          "taskId": "micro",
-          "phase": "fine",
-          "blindCode": "B"
-        },
-        {
-          "sens": 0.654,
-          "raw": 88.253,
-          "adjusted": 81.622,
-          "taskId": "micro",
-          "phase": "confirm",
-          "blindCode": "A"
-        },
-        {
-          "sens": 0.654,
-          "raw": 81.079,
-          "adjusted": 77.886,
-          "taskId": "switching",
-          "phase": "confirm",
-          "blindCode": "A"
-        },
-        {
-          "sens": 0.5,
-          "raw": 88.576,
-          "adjusted": 81.945,
+          "sens": 0.598,
+          "raw": 88.639,
+          "adjusted": 66.316,
           "taskId": "micro",
           "phase": "confirm",
           "blindCode": "B"
         },
         {
           "sens": 0.5,
-          "raw": 33.644,
-          "adjusted": 30.451,
+          "raw": 85.653,
+          "adjusted": 68.439,
+          "taskId": "switching",
+          "phase": "confirm",
+          "blindCode": "A"
+        },
+        {
+          "sens": 0.5,
+          "raw": 88.136,
+          "adjusted": 65.813,
+          "taskId": "micro",
+          "phase": "confirm",
+          "blindCode": "A"
+        },
+        {
+          "sens": 0.598,
+          "raw": 81.212,
+          "adjusted": 63.998,
           "taskId": "switching",
           "phase": "confirm",
           "blindCode": "B"
         }
       ],
-      "recSens": 1.387,
+      "recSens": 0.5,
       "currentSens": 0.5
     },
     "perTask": [
@@ -1404,14 +1412,14 @@
         "taskId": "tracking",
         "label": "Strafe tracking",
         "trials": 3,
-        "observedMean": 32.755,
+        "observedMean": 39.137,
         "best": {
-          "sens": 0.501,
-          "score": 34.895,
-          "blindCode": "B"
+          "sens": 0.386,
+          "score": 45.337,
+          "blindCode": "A"
         },
-        "predictedAtRec": 32.212,
-        "predictedAtCurrent": 29.255,
+        "predictedAtRec": 35.793,
+        "predictedAtCurrent": 35.793,
         "accuracyPct": null,
         "avgKillTime": null,
         "avgTimeToFirstHitMs": null,
@@ -1419,28 +1427,28 @@
         "trueAimAccuracyPct": null,
         "overshootPct": null,
         "undershootPct": null,
-        "coveragePct": 39.031,
-        "smoothnessPct": 33.406
+        "coveragePct": 50.014,
+        "smoothnessPct": 33.333
       },
       {
         "taskId": "flick",
         "label": "Flicking",
         "trials": 3,
-        "observedMean": 78.241,
+        "observedMean": 60.328,
         "best": {
-          "sens": 0.501,
-          "score": 87.395,
-          "blindCode": "B"
+          "sens": 0.386,
+          "score": 87.244,
+          "blindCode": "A"
         },
-        "predictedAtRec": 81.872,
-        "predictedAtCurrent": 78.915,
-        "accuracyPct": 100,
-        "avgKillTime": 0.551,
-        "avgTimeToFirstHitMs": 463.803,
-        "avgFirstHitToKillMs": 87.493,
-        "trueAimAccuracyPct": 100,
-        "overshootPct": 33.333,
-        "undershootPct": 60,
+        "predictedAtRec": 57.223,
+        "predictedAtCurrent": 57.223,
+        "accuracyPct": 68.254,
+        "avgKillTime": 0.514,
+        "avgTimeToFirstHitMs": 498.355,
+        "avgFirstHitToKillMs": 16.097,
+        "trueAimAccuracyPct": 68.253,
+        "overshootPct": 45.455,
+        "undershootPct": 51.515,
         "coveragePct": null,
         "smoothnessPct": null
       },
@@ -1448,21 +1456,21 @@
         "taskId": "micro",
         "label": "Micro precision",
         "trials": 9,
-        "observedMean": 80.067,
+        "observedMean": 83.822,
         "best": {
-          "sens": 0.5,
-          "score": 88.576,
-          "blindCode": "B"
+          "sens": 1.261,
+          "score": 88.678,
+          "blindCode": "D"
         },
-        "predictedAtRec": 82.012,
-        "predictedAtCurrent": 79.055,
-        "accuracyPct": 75.756,
-        "avgKillTime": 0.445,
-        "avgTimeToFirstHitMs": 426.053,
-        "avgFirstHitToKillMs": 19.192,
-        "trueAimAccuracyPct": 75.757,
-        "overshootPct": 14.661,
-        "undershootPct": 79.784,
+        "predictedAtRec": 85.394,
+        "predictedAtCurrent": 85.394,
+        "accuracyPct": 90.643,
+        "avgKillTime": 0.447,
+        "avgTimeToFirstHitMs": 439.441,
+        "avgFirstHitToKillMs": 7.127,
+        "trueAimAccuracyPct": 90.643,
+        "overshootPct": 11.782,
+        "undershootPct": 80.258,
         "coveragePct": null,
         "smoothnessPct": null
       },
@@ -1470,38 +1478,38 @@
         "taskId": "switching",
         "label": "Target switching",
         "trials": 9,
-        "observedMean": 65.824,
+        "observedMean": 74.689,
         "best": {
-          "sens": 0.708,
-          "score": 86.746,
-          "blindCode": "D"
+          "sens": 0.501,
+          "score": 89.978,
+          "blindCode": "C"
         },
-        "predictedAtRec": 78.575,
-        "predictedAtCurrent": 75.618,
-        "accuracyPct": 76.852,
+        "predictedAtRec": 80.285,
+        "predictedAtCurrent": 80.285,
+        "accuracyPct": 89.444,
         "avgKillTime": 0.589,
-        "avgTimeToFirstHitMs": 1291.514,
-        "avgFirstHitToKillMs": 67.765,
-        "trueAimAccuracyPct": 76.852,
-        "overshootPct": 34.433,
-        "undershootPct": 54.366,
+        "avgTimeToFirstHitMs": 1388.174,
+        "avgFirstHitToKillMs": 70.413,
+        "trueAimAccuracyPct": 89.444,
+        "overshootPct": 22.621,
+        "undershootPct": 68.047,
         "coveragePct": null,
         "smoothnessPct": null
       }
     ],
     "fit": {
       "n": 24,
-      "r2": 0.339,
-      "sigma": 8.7,
-      "peakLog": 0.327,
-      "curvature": -2.916,
+      "r2": 0.536,
+      "sigma": 5.688,
+      "peakLog": -0.488,
+      "curvature": -4.363,
       "flat": false,
-      "amplitude": 57.454,
+      "amplitude": 62.044,
       "taskBias": {
-        "tracking": -36.456,
-        "flick": 13.204,
-        "micro": 13.345,
-        "switching": 9.907
+        "tracking": -28.881,
+        "flick": -7.451,
+        "micro": 20.72,
+        "switching": 15.611
       }
     },
     "trialCount": 25,
@@ -1516,19 +1524,7 @@
         "tasks": [
           "flick"
         ],
-        "meanScore": 62.205
-      },
-      {
-        "phase": "coarse",
-        "blindCode": "D",
-        "sens": 0.079,
-        "multiplier": null,
-        "trials": 2,
-        "tasks": [
-          "micro",
-          "switching"
-        ],
-        "meanScore": 60.398
+        "meanScore": 87.266
       },
       {
         "phase": "coarse",
@@ -1540,19 +1536,7 @@
           "switching",
           "micro"
         ],
-        "meanScore": 87.012
-      },
-      {
-        "phase": "coarse",
-        "blindCode": "A",
-        "sens": 1.261,
-        "multiplier": null,
-        "trials": 2,
-        "tasks": [
-          "switching",
-          "micro"
-        ],
-        "meanScore": 84.786
+        "meanScore": 89.098
       },
       {
         "phase": "coarse",
@@ -1561,10 +1545,58 @@
         "multiplier": null,
         "trials": 2,
         "tasks": [
+          "micro",
+          "switching"
+        ],
+        "meanScore": 83.082
+      },
+      {
+        "phase": "coarse",
+        "blindCode": "A",
+        "sens": 0.079,
+        "multiplier": null,
+        "trials": 2,
+        "tasks": [
           "switching",
           "micro"
         ],
-        "meanScore": 72.147
+        "meanScore": 55.554
+      },
+      {
+        "phase": "coarse",
+        "blindCode": "D",
+        "sens": 1.261,
+        "multiplier": null,
+        "trials": 2,
+        "tasks": [
+          "switching",
+          "micro"
+        ],
+        "meanScore": 87.719
+      },
+      {
+        "phase": "refine",
+        "blindCode": "C",
+        "sens": 0.65,
+        "multiplier": null,
+        "trials": 2,
+        "tasks": [
+          "tracking",
+          "flick"
+        ],
+        "meanScore": 35.183
+      },
+      {
+        "phase": "refine",
+        "blindCode": "B",
+        "sens": 0.501,
+        "multiplier": null,
+        "trials": 2,
+        "tasks": [
+          "tracking",
+          "flick"
+        ],
+        "meanScore": 47.725
       },
       {
         "phase": "refine",
@@ -1576,91 +1608,67 @@
           "tracking",
           "flick"
         ],
-        "meanScore": 59.387
-      },
-      {
-        "phase": "refine",
-        "blindCode": "B",
-        "sens": 0.501,
-        "multiplier": null,
-        "trials": 2,
-        "tasks": [
-          "flick",
-          "tracking"
-        ],
-        "meanScore": 61.145
-      },
-      {
-        "phase": "refine",
-        "blindCode": "D",
-        "sens": 0.65,
-        "multiplier": null,
-        "trials": 2,
-        "tasks": [
-          "tracking",
-          "flick"
-        ],
-        "meanScore": 45.963
+        "meanScore": 66.291
       },
       {
         "phase": "fine",
-        "blindCode": "C",
-        "sens": 0.568,
-        "multiplier": null,
-        "trials": 2,
-        "tasks": [
-          "micro",
-          "switching"
-        ],
-        "meanScore": 74.719
-      },
-      {
-        "phase": "fine",
-        "blindCode": "D",
-        "sens": 0.708,
-        "multiplier": null,
-        "trials": 2,
-        "tasks": [
-          "micro",
-          "switching"
-        ],
-        "meanScore": 81.934
-      },
-      {
-        "phase": "fine",
-        "blindCode": "B",
-        "sens": 0.456,
+        "blindCode": "A",
+        "sens": 0.306,
         "multiplier": null,
         "trials": 2,
         "tasks": [
           "switching",
           "micro"
         ],
-        "meanScore": 49.741
+        "meanScore": 82.361
       },
       {
-        "phase": "confirm",
-        "blindCode": "A",
-        "sens": 0.654,
+        "phase": "fine",
+        "blindCode": "D",
+        "sens": 0.341,
         "multiplier": null,
         "trials": 2,
         "tasks": [
-          "micro",
-          "switching"
+          "switching",
+          "micro"
         ],
-        "meanScore": 84.666
+        "meanScore": 83.167
+      },
+      {
+        "phase": "fine",
+        "blindCode": "C",
+        "sens": 0.381,
+        "multiplier": null,
+        "trials": 2,
+        "tasks": [
+          "switching",
+          "micro"
+        ],
+        "meanScore": 60.502
       },
       {
         "phase": "confirm",
         "blindCode": "B",
-        "sens": 0.5,
+        "sens": 0.598,
         "multiplier": null,
         "trials": 2,
         "tasks": [
           "micro",
           "switching"
         ],
-        "meanScore": 61.11
+        "meanScore": 84.926
+      },
+      {
+        "phase": "confirm",
+        "blindCode": "A",
+        "sens": 0.5,
+        "multiplier": null,
+        "trials": 2,
+        "tasks": [
+          "switching",
+          "micro"
+        ],
+        "meanScore": 86.895
       }
     ]
   },
@@ -1672,87 +1680,47 @@
       "blindCode": "W",
       "sens": 0.5,
       "zoom": false,
-      "score": 62.205,
+      "score": 87.266,
       "valid": true,
       "metrics": {
         "duration": 6,
-        "hits": 8,
-        "shots": 18,
-        "kills": 6,
-        "accuracyPct": 44.444,
-        "rawAccuracyPct": 44.444,
-        "effectiveShots": 18,
+        "hits": 12,
+        "shots": 12,
+        "kills": 11,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 12,
         "spares": 0,
         "spareAfterKill": 0,
-        "killRate": 1,
-        "avgKillTime": 0.465,
-        "avgTimeToFirstHitMs": 384.15,
-        "avgFirstHitToKillMs": 80.733,
-        "trueAimAccuracyPct": 44.44,
-        "trueAimShots": 18,
-        "trueAimMisses": 10,
+        "killRate": 1.833,
+        "avgKillTime": 0.531,
+        "avgTimeToFirstHitMs": 508.536,
+        "avgFirstHitToKillMs": 22.018,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 12,
+        "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
-        "overshootPct": 28.571,
-        "undershootPct": 42.857,
-        "onTargetPct": 28.571,
-        "approaches": 7,
-        "pathEfficiencyPct": 99.842,
-        "consistencyPct": 60.166,
-        "firstShotHits": 6,
-        "firstShotMeasured": 7,
+        "overshootPct": 27.273,
+        "undershootPct": 72.727,
+        "onTargetPct": 0,
+        "approaches": 11,
+        "pathEfficiencyPct": 97.859,
+        "consistencyPct": 62.726,
+        "firstShotHits": 11,
+        "firstShotMeasured": 11,
         "headshots": 0,
-        "humanoidHits": 8
+        "humanoidHits": 12
       }
     },
     {
       "id": "t2",
       "phase": "coarse",
-      "taskId": "micro",
-      "blindCode": "D",
-      "sens": 0.079,
-      "zoom": false,
-      "score": 54.813,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 4,
-        "shots": 21,
-        "kills": 4,
-        "accuracyPct": 20,
-        "rawAccuracyPct": 19.048,
-        "effectiveShots": 20,
-        "spares": 1,
-        "spareAfterKill": 1,
-        "killRate": 0.667,
-        "avgKillTime": 0.418,
-        "avgTimeToFirstHitMs": 418,
-        "avgFirstHitToKillMs": 0,
-        "trueAimAccuracyPct": 20,
-        "trueAimShots": 20,
-        "trueAimMisses": 16,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 0,
-        "undershootPct": 100,
-        "onTargetPct": 0,
-        "approaches": 4,
-        "pathEfficiencyPct": 99.998,
-        "consistencyPct": 92.252,
-        "firstShotHits": 4,
-        "firstShotMeasured": 5,
-        "headshots": 0,
-        "humanoidHits": 4
-      }
-    },
-    {
-      "id": "t3",
-      "phase": "coarse",
       "taskId": "switching",
       "blindCode": "C",
       "sens": 0.501,
       "zoom": false,
-      "score": 85.782,
+      "score": 89.978,
       "valid": true,
       "metrics": {
         "duration": 6,
@@ -1765,20 +1733,20 @@
         "spares": 0,
         "spareAfterKill": 0,
         "killRate": 1.833,
-        "avgKillTime": 0.517,
-        "avgTimeToFirstHitMs": 1300.455,
+        "avgKillTime": 0.501,
+        "avgTimeToFirstHitMs": 1611.527,
         "avgFirstHitToKillMs": 90.2,
         "trueAimAccuracyPct": 100,
         "trueAimShots": 15,
         "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
-        "overshootPct": 18.182,
-        "undershootPct": 63.636,
-        "onTargetPct": 18.182,
+        "overshootPct": 9.091,
+        "undershootPct": 54.545,
+        "onTargetPct": 36.364,
         "approaches": 11,
-        "pathEfficiencyPct": 99.878,
-        "consistencyPct": 60.469,
+        "pathEfficiencyPct": 99.764,
+        "consistencyPct": 69.118,
         "firstShotHits": 11,
         "firstShotMeasured": 11,
         "headshots": 0,
@@ -1786,81 +1754,121 @@
       }
     },
     {
-      "id": "t4",
+      "id": "t3",
       "phase": "coarse",
-      "taskId": "switching",
-      "blindCode": "D",
-      "sens": 0.079,
+      "taskId": "micro",
+      "blindCode": "B",
+      "sens": 0.199,
       "zoom": false,
-      "score": 65.983,
+      "score": 88.078,
       "valid": true,
       "metrics": {
         "duration": 6,
-        "hits": 6,
-        "shots": 6,
+        "hits": 13,
+        "shots": 13,
+        "kills": 13,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 13,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 2.167,
+        "avgKillTime": 0.416,
+        "avgTimeToFirstHitMs": 416.5,
+        "avgFirstHitToKillMs": 0,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 13,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 15.385,
+        "undershootPct": 76.923,
+        "onTargetPct": 7.692,
+        "approaches": 13,
+        "pathEfficiencyPct": 99.995,
+        "consistencyPct": 73.997,
+        "firstShotHits": 13,
+        "firstShotMeasured": 13,
+        "headshots": 0,
+        "humanoidHits": 13
+      }
+    },
+    {
+      "id": "t4",
+      "phase": "coarse",
+      "taskId": "switching",
+      "blindCode": "A",
+      "sens": 0.079,
+      "zoom": false,
+      "score": 63.063,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 8,
+        "shots": 8,
         "kills": 6,
         "accuracyPct": 100,
         "rawAccuracyPct": 100,
-        "effectiveShots": 6,
+        "effectiveShots": 8,
         "spares": 0,
         "spareAfterKill": 0,
         "killRate": 1,
-        "avgKillTime": 0.763,
-        "avgTimeToFirstHitMs": 1467.467,
-        "avgFirstHitToKillMs": 0,
+        "avgKillTime": 0.91,
+        "avgTimeToFirstHitMs": 2016.917,
+        "avgFirstHitToKillMs": 41.667,
         "trueAimAccuracyPct": 100,
-        "trueAimShots": 6,
+        "trueAimShots": 8,
         "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
         "overshootPct": 0,
         "undershootPct": 100,
         "onTargetPct": 0,
-        "approaches": 6,
-        "pathEfficiencyPct": 95.998,
-        "consistencyPct": 69.853,
-        "firstShotHits": 6,
-        "firstShotMeasured": 6,
+        "approaches": 7,
+        "pathEfficiencyPct": 96.942,
+        "consistencyPct": 50.657,
+        "firstShotHits": 7,
+        "firstShotMeasured": 7,
         "headshots": 0,
-        "humanoidHits": 6
+        "humanoidHits": 8
       }
     },
     {
       "id": "t5",
       "phase": "coarse",
       "taskId": "switching",
-      "blindCode": "A",
+      "blindCode": "D",
       "sens": 1.261,
       "zoom": false,
-      "score": 81.398,
+      "score": 86.759,
       "valid": true,
       "metrics": {
         "duration": 6,
         "hits": 15,
         "shots": 15,
-        "kills": 10,
+        "kills": 11,
         "accuracyPct": 100,
         "rawAccuracyPct": 100,
         "effectiveShots": 15,
         "spares": 0,
         "spareAfterKill": 0,
-        "killRate": 1.667,
-        "avgKillTime": 0.57,
-        "avgTimeToFirstHitMs": 910.18,
-        "avgFirstHitToKillMs": 125,
+        "killRate": 1.833,
+        "avgKillTime": 0.491,
+        "avgTimeToFirstHitMs": 1083.118,
+        "avgFirstHitToKillMs": 68.891,
         "trueAimAccuracyPct": 100,
         "trueAimShots": 15,
         "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
-        "overshootPct": 40,
-        "undershootPct": 60,
-        "onTargetPct": 0,
-        "approaches": 10,
-        "pathEfficiencyPct": 98.876,
-        "consistencyPct": 63.783,
-        "firstShotHits": 10,
-        "firstShotMeasured": 10,
+        "overshootPct": 41.667,
+        "undershootPct": 50,
+        "onTargetPct": 8.333,
+        "approaches": 12,
+        "pathEfficiencyPct": 99.856,
+        "consistencyPct": 62.072,
+        "firstShotHits": 12,
+        "firstShotMeasured": 12,
         "headshots": 0,
         "humanoidHits": 15
       }
@@ -1870,9 +1878,89 @@
       "phase": "coarse",
       "taskId": "micro",
       "blindCode": "A",
+      "sens": 0.079,
+      "zoom": false,
+      "score": 48.044,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 3,
+        "shots": 20,
+        "kills": 3,
+        "accuracyPct": 15.789,
+        "rawAccuracyPct": 15,
+        "effectiveShots": 19,
+        "spares": 1,
+        "spareAfterKill": 1,
+        "killRate": 0.5,
+        "avgKillTime": 0.495,
+        "avgTimeToFirstHitMs": 494.8,
+        "avgFirstHitToKillMs": 0,
+        "trueAimAccuracyPct": 15.79,
+        "trueAimShots": 19,
+        "trueAimMisses": 16,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 0,
+        "undershootPct": 100,
+        "onTargetPct": 0,
+        "approaches": 4,
+        "pathEfficiencyPct": 99.989,
+        "consistencyPct": 75.04,
+        "firstShotHits": 3,
+        "firstShotMeasured": 4,
+        "headshots": 0,
+        "humanoidHits": 3
+      }
+    },
+    {
+      "id": "t7",
+      "phase": "coarse",
+      "taskId": "micro",
+      "blindCode": "C",
+      "sens": 0.501,
+      "zoom": false,
+      "score": 88.218,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 14,
+        "shots": 14,
+        "kills": 13,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 14,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 2.167,
+        "avgKillTime": 0.424,
+        "avgTimeToFirstHitMs": 404.469,
+        "avgFirstHitToKillMs": 19.231,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 14,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 8.333,
+        "undershootPct": 83.333,
+        "onTargetPct": 8.333,
+        "approaches": 12,
+        "pathEfficiencyPct": 99.991,
+        "consistencyPct": 76.39,
+        "firstShotHits": 13,
+        "firstShotMeasured": 13,
+        "headshots": 0,
+        "humanoidHits": 14
+      }
+    },
+    {
+      "id": "t8",
+      "phase": "coarse",
+      "taskId": "micro",
+      "blindCode": "D",
       "sens": 1.261,
       "zoom": false,
-      "score": 88.173,
+      "score": 88.678,
       "valid": true,
       "metrics": {
         "duration": 6,
@@ -1885,8 +1973,8 @@
         "spares": 0,
         "spareAfterKill": 0,
         "killRate": 2.167,
-        "avgKillTime": 0.42,
-        "avgTimeToFirstHitMs": 420.1,
+        "avgKillTime": 0.423,
+        "avgTimeToFirstHitMs": 423.092,
         "avgFirstHitToKillMs": 0,
         "trueAimAccuracyPct": 100,
         "trueAimShots": 13,
@@ -1894,151 +1982,71 @@
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
         "overshootPct": 16.667,
-        "undershootPct": 83.333,
-        "onTargetPct": 0,
+        "undershootPct": 75,
+        "onTargetPct": 8.333,
         "approaches": 12,
-        "pathEfficiencyPct": 99.989,
-        "consistencyPct": 75.622,
+        "pathEfficiencyPct": 99.995,
+        "consistencyPct": 84.243,
         "firstShotHits": 13,
         "firstShotMeasured": 13,
         "headshots": 0,
         "humanoidHits": 13
-      }
-    },
-    {
-      "id": "t7",
-      "phase": "coarse",
-      "taskId": "switching",
-      "blindCode": "B",
-      "sens": 0.199,
-      "zoom": false,
-      "score": 76.489,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 12,
-        "shots": 12,
-        "kills": 9,
-        "accuracyPct": 100,
-        "rawAccuracyPct": 100,
-        "effectiveShots": 12,
-        "spares": 0,
-        "spareAfterKill": 0,
-        "killRate": 1.5,
-        "avgKillTime": 0.66,
-        "avgTimeToFirstHitMs": 2081.6,
-        "avgFirstHitToKillMs": 83.333,
-        "trueAimAccuracyPct": 100,
-        "trueAimShots": 12,
-        "trueAimMisses": 0,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 22.222,
-        "undershootPct": 55.556,
-        "onTargetPct": 22.222,
-        "approaches": 9,
-        "pathEfficiencyPct": 98.562,
-        "consistencyPct": 65.87,
-        "firstShotHits": 9,
-        "firstShotMeasured": 9,
-        "headshots": 0,
-        "humanoidHits": 12
-      }
-    },
-    {
-      "id": "t8",
-      "phase": "coarse",
-      "taskId": "micro",
-      "blindCode": "B",
-      "sens": 0.199,
-      "zoom": false,
-      "score": 67.804,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 7,
-        "shots": 19,
-        "kills": 6,
-        "accuracyPct": 38.889,
-        "rawAccuracyPct": 36.842,
-        "effectiveShots": 18,
-        "spares": 1,
-        "spareAfterKill": 1,
-        "killRate": 1,
-        "avgKillTime": 0.441,
-        "avgTimeToFirstHitMs": 399.767,
-        "avgFirstHitToKillMs": 41.667,
-        "trueAimAccuracyPct": 38.89,
-        "trueAimShots": 18,
-        "trueAimMisses": 11,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 25,
-        "undershootPct": 75,
-        "onTargetPct": 0,
-        "approaches": 4,
-        "pathEfficiencyPct": 99.984,
-        "consistencyPct": 70.842,
-        "firstShotHits": 6,
-        "firstShotMeasured": 7,
-        "headshots": 0,
-        "humanoidHits": 7
       }
     },
     {
       "id": "t9",
       "phase": "coarse",
-      "taskId": "micro",
-      "blindCode": "C",
-      "sens": 0.501,
+      "taskId": "switching",
+      "blindCode": "B",
+      "sens": 0.199,
       "zoom": false,
-      "score": 88.242,
+      "score": 78.086,
       "valid": true,
       "metrics": {
         "duration": 6,
-        "hits": 13,
-        "shots": 13,
-        "kills": 13,
+        "hits": 11,
+        "shots": 11,
+        "kills": 9,
         "accuracyPct": 100,
         "rawAccuracyPct": 100,
-        "effectiveShots": 13,
+        "effectiveShots": 11,
         "spares": 0,
         "spareAfterKill": 0,
-        "killRate": 2.167,
-        "avgKillTime": 0.428,
-        "avgTimeToFirstHitMs": 428.5,
-        "avgFirstHitToKillMs": 0,
+        "killRate": 1.5,
+        "avgKillTime": 0.603,
+        "avgTimeToFirstHitMs": 1338.544,
+        "avgFirstHitToKillMs": 56.422,
         "trueAimAccuracyPct": 100,
-        "trueAimShots": 13,
+        "trueAimShots": 11,
         "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
-        "overshootPct": 0,
-        "undershootPct": 91.667,
-        "onTargetPct": 8.333,
-        "approaches": 12,
-        "pathEfficiencyPct": 99.996,
-        "consistencyPct": 76.784,
-        "firstShotHits": 13,
-        "firstShotMeasured": 13,
+        "overshootPct": 22.222,
+        "undershootPct": 66.667,
+        "onTargetPct": 11.111,
+        "approaches": 9,
+        "pathEfficiencyPct": 98.565,
+        "consistencyPct": 71.83,
+        "firstShotHits": 9,
+        "firstShotMeasured": 9,
         "headshots": 0,
-        "humanoidHits": 13
+        "humanoidHits": 11
       }
     },
     {
-      "id": "t15",
+      "id": "t13",
       "phase": "refine",
       "taskId": "tracking",
-      "blindCode": "A",
-      "sens": 0.386,
+      "blindCode": "C",
+      "sens": 0.65,
       "zoom": false,
-      "score": 32.411,
+      "score": 37.816,
       "valid": true,
       "metrics": {
         "duration": 7,
-        "coveragePct": 38.036,
-        "headSharePct": 2.374,
-        "smoothnessPct": 33.551,
+        "coveragePct": 47.517,
+        "headSharePct": 2.138,
+        "smoothnessPct": 33.333,
         "coveredMs": 1,
         "trackPct": 1,
         "frames": 886,
@@ -2049,100 +2057,20 @@
     {
       "id": "t14",
       "phase": "refine",
-      "taskId": "flick",
-      "blindCode": "A",
-      "sens": 0.386,
-      "zoom": false,
-      "score": 86.362,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 12,
-        "shots": 12,
-        "kills": 10,
-        "accuracyPct": 100,
-        "rawAccuracyPct": 100,
-        "effectiveShots": 12,
-        "spares": 0,
-        "spareAfterKill": 0,
-        "killRate": 1.667,
-        "avgKillTime": 0.557,
-        "avgTimeToFirstHitMs": 505.48,
-        "avgFirstHitToKillMs": 51.56,
-        "trueAimAccuracyPct": 100,
-        "trueAimShots": 12,
-        "trueAimMisses": 0,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 20,
-        "undershootPct": 70,
-        "onTargetPct": 10,
-        "approaches": 10,
-        "pathEfficiencyPct": 99.009,
-        "consistencyPct": 55.973,
-        "firstShotHits": 10,
-        "firstShotMeasured": 10,
-        "headshots": 0,
-        "humanoidHits": 12
-      }
-    },
-    {
-      "id": "t13",
-      "phase": "refine",
-      "taskId": "flick",
+      "taskId": "tracking",
       "blindCode": "B",
       "sens": 0.501,
       "zoom": false,
-      "score": 87.395,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 13,
-        "shots": 13,
-        "kills": 10,
-        "accuracyPct": 100,
-        "rawAccuracyPct": 100,
-        "effectiveShots": 13,
-        "spares": 0,
-        "spareAfterKill": 0,
-        "killRate": 1.667,
-        "avgKillTime": 0.519,
-        "avgTimeToFirstHitMs": 440.63,
-        "avgFirstHitToKillMs": 78.12,
-        "trueAimAccuracyPct": 100,
-        "trueAimShots": 13,
-        "trueAimMisses": 0,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 30,
-        "undershootPct": 60,
-        "onTargetPct": 10,
-        "approaches": 10,
-        "pathEfficiencyPct": 99.314,
-        "consistencyPct": 63.14,
-        "firstShotHits": 10,
-        "firstShotMeasured": 10,
-        "headshots": 0,
-        "humanoidHits": 13
-      }
-    },
-    {
-      "id": "t11",
-      "phase": "refine",
-      "taskId": "tracking",
-      "blindCode": "D",
-      "sens": 0.65,
-      "zoom": false,
-      "score": 30.959,
+      "score": 34.259,
       "valid": true,
       "metrics": {
         "duration": 7,
-        "coveragePct": 36.136,
-        "headSharePct": 0,
+        "coveragePct": 41.714,
+        "headSharePct": 0.541,
         "smoothnessPct": 33.333,
         "coveredMs": 1,
         "trackPct": 1,
-        "frames": 880,
+        "frames": 887,
         "hits": 0,
         "shots": 0
       }
@@ -2150,49 +2078,89 @@
     {
       "id": "t12",
       "phase": "refine",
-      "taskId": "tracking",
-      "blindCode": "B",
-      "sens": 0.501,
+      "taskId": "flick",
+      "blindCode": "C",
+      "sens": 0.65,
       "zoom": false,
-      "score": 34.895,
+      "score": 32.549,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 1,
+        "shots": 21,
+        "kills": 1,
+        "accuracyPct": 4.762,
+        "rawAccuracyPct": 4.762,
+        "effectiveShots": 21,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 0.167,
+        "avgKillTime": 0.484,
+        "avgTimeToFirstHitMs": 484.4,
+        "avgFirstHitToKillMs": 0,
+        "trueAimAccuracyPct": 4.76,
+        "trueAimShots": 21,
+        "trueAimMisses": 20,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 50,
+        "undershootPct": 50,
+        "onTargetPct": 0,
+        "approaches": 2,
+        "pathEfficiencyPct": 99.535,
+        "consistencyPct": 39.96,
+        "firstShotHits": 1,
+        "firstShotMeasured": 2,
+        "headshots": 0,
+        "humanoidHits": 1
+      }
+    },
+    {
+      "id": "t11",
+      "phase": "refine",
+      "taskId": "tracking",
+      "blindCode": "A",
+      "sens": 0.386,
+      "zoom": false,
+      "score": 45.337,
       "valid": true,
       "metrics": {
         "duration": 7,
-        "coveragePct": 42.922,
-        "headSharePct": 0,
+        "coveragePct": 60.811,
+        "headSharePct": 0.556,
         "smoothnessPct": 33.333,
         "coveredMs": 1,
         "trackPct": 1,
-        "frames": 876,
+        "frames": 888,
         "hits": 0,
         "shots": 0
       }
     },
     {
-      "id": "t10",
+      "id": "t15",
       "phase": "refine",
       "taskId": "flick",
-      "blindCode": "D",
-      "sens": 0.65,
+      "blindCode": "B",
+      "sens": 0.501,
       "zoom": false,
-      "score": 60.966,
+      "score": 61.191,
       "valid": true,
       "metrics": {
         "duration": 6,
-        "hits": 3,
-        "shots": 3,
+        "hits": 2,
+        "shots": 2,
         "kills": 2,
         "accuracyPct": 100,
         "rawAccuracyPct": 100,
-        "effectiveShots": 3,
+        "effectiveShots": 2,
         "spares": 0,
         "spareAfterKill": 0,
         "killRate": 0.333,
-        "avgKillTime": 0.578,
-        "avgTimeToFirstHitMs": 445.3,
-        "avgFirstHitToKillMs": 132.8,
+        "avgKillTime": 0.555,
+        "avgTimeToFirstHitMs": 554.7,
+        "avgFirstHitToKillMs": 0,
         "trueAimAccuracyPct": 100,
-        "trueAimShots": 3,
+        "trueAimShots": 2,
         "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
@@ -2200,342 +2168,102 @@
         "undershootPct": 50,
         "onTargetPct": 0,
         "approaches": 2,
-        "pathEfficiencyPct": 99.913,
-        "consistencyPct": 64.099,
+        "pathEfficiencyPct": 95.643,
+        "consistencyPct": 60.771,
         "firstShotHits": 2,
         "firstShotMeasured": 2,
         "headshots": 0,
-        "humanoidHits": 3
+        "humanoidHits": 2
       }
     },
     {
-      "id": "t20",
-      "phase": "fine",
-      "taskId": "micro",
-      "blindCode": "C",
-      "sens": 0.568,
+      "id": "t10",
+      "phase": "refine",
+      "taskId": "flick",
+      "blindCode": "A",
+      "sens": 0.386,
       "zoom": false,
-      "score": 79.095,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 10,
-        "shots": 16,
-        "kills": 9,
-        "accuracyPct": 66.667,
-        "rawAccuracyPct": 62.5,
-        "effectiveShots": 15,
-        "spares": 1,
-        "spareAfterKill": 1,
-        "killRate": 1.5,
-        "avgKillTime": 0.455,
-        "avgTimeToFirstHitMs": 425.344,
-        "avgFirstHitToKillMs": 29.511,
-        "trueAimAccuracyPct": 66.67,
-        "trueAimShots": 15,
-        "trueAimMisses": 5,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 37.5,
-        "undershootPct": 62.5,
-        "onTargetPct": 0,
-        "approaches": 8,
-        "pathEfficiencyPct": 99.996,
-        "consistencyPct": 68.582,
-        "firstShotHits": 9,
-        "firstShotMeasured": 10,
-        "headshots": 0,
-        "humanoidHits": 10
-      }
-    },
-    {
-      "id": "t21",
-      "phase": "fine",
-      "taskId": "switching",
-      "blindCode": "C",
-      "sens": 0.568,
-      "zoom": false,
-      "score": 70.343,
+      "score": 87.244,
       "valid": true,
       "metrics": {
         "duration": 6,
         "hits": 13,
-        "shots": 15,
-        "kills": 8,
-        "accuracyPct": 86.667,
-        "rawAccuracyPct": 86.667,
-        "effectiveShots": 15,
+        "shots": 13,
+        "kills": 11,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 13,
         "spares": 0,
         "spareAfterKill": 0,
-        "killRate": 1.333,
-        "avgKillTime": 0.64,
-        "avgTimeToFirstHitMs": 1284.175,
-        "avgFirstHitToKillMs": 164.05,
-        "trueAimAccuracyPct": 86.67,
-        "trueAimShots": 15,
-        "trueAimMisses": 2,
+        "killRate": 1.833,
+        "avgKillTime": 0.504,
+        "avgTimeToFirstHitMs": 455.964,
+        "avgFirstHitToKillMs": 48.291,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 13,
+        "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
-        "overshootPct": 22.222,
-        "undershootPct": 55.556,
-        "onTargetPct": 22.222,
-        "approaches": 9,
-        "pathEfficiencyPct": 99.126,
-        "consistencyPct": 62.078,
-        "firstShotHits": 8,
-        "firstShotMeasured": 9,
+        "overshootPct": 36.364,
+        "undershootPct": 54.545,
+        "onTargetPct": 9.091,
+        "approaches": 11,
+        "pathEfficiencyPct": 99.92,
+        "consistencyPct": 59.824,
+        "firstShotHits": 11,
+        "firstShotMeasured": 11,
         "headshots": 0,
         "humanoidHits": 13
       }
     },
     {
-      "id": "t16",
+      "id": "t20",
       "phase": "fine",
-      "taskId": "micro",
-      "blindCode": "D",
-      "sens": 0.708,
+      "taskId": "switching",
+      "blindCode": "A",
+      "sens": 0.306,
       "zoom": false,
-      "score": 77.121,
+      "score": 76.685,
       "valid": true,
       "metrics": {
         "duration": 6,
-        "hits": 9,
-        "shots": 17,
-        "kills": 8,
-        "accuracyPct": 56.25,
-        "rawAccuracyPct": 52.941,
-        "effectiveShots": 16,
-        "spares": 1,
-        "spareAfterKill": 1,
-        "killRate": 1.333,
-        "avgKillTime": 0.453,
-        "avgTimeToFirstHitMs": 419.913,
-        "avgFirstHitToKillMs": 33.2,
-        "trueAimAccuracyPct": 56.25,
-        "trueAimShots": 16,
-        "trueAimMisses": 7,
+        "hits": 15,
+        "shots": 15,
+        "kills": 9,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 15,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 1.5,
+        "avgKillTime": 0.653,
+        "avgTimeToFirstHitMs": 1545.144,
+        "avgFirstHitToKillMs": 177.933,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 15,
+        "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
-        "overshootPct": 16.667,
-        "undershootPct": 83.333,
+        "overshootPct": 33.333,
+        "undershootPct": 66.667,
         "onTargetPct": 0,
-        "approaches": 6,
-        "pathEfficiencyPct": 99.991,
-        "consistencyPct": 81.144,
-        "firstShotHits": 8,
+        "approaches": 9,
+        "pathEfficiencyPct": 99.74,
+        "consistencyPct": 65.34,
+        "firstShotHits": 9,
         "firstShotMeasured": 9,
         "headshots": 0,
-        "humanoidHits": 9
+        "humanoidHits": 15
       }
     },
     {
-      "id": "t17",
+      "id": "t21",
       "phase": "fine",
-      "taskId": "switching",
-      "blindCode": "D",
-      "sens": 0.708,
-      "zoom": false,
-      "score": 86.746,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 12,
-        "shots": 12,
-        "kills": 11,
-        "accuracyPct": 100,
-        "rawAccuracyPct": 100,
-        "effectiveShots": 12,
-        "spares": 0,
-        "spareAfterKill": 0,
-        "killRate": 1.833,
-        "avgKillTime": 0.497,
-        "avgTimeToFirstHitMs": 1297.573,
-        "avgFirstHitToKillMs": 24.855,
-        "trueAimAccuracyPct": 100,
-        "trueAimShots": 12,
-        "trueAimMisses": 0,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 27.273,
-        "undershootPct": 54.545,
-        "onTargetPct": 18.182,
-        "approaches": 11,
-        "pathEfficiencyPct": 99.562,
-        "consistencyPct": 65.695,
-        "firstShotHits": 11,
-        "firstShotMeasured": 11,
-        "headshots": 0,
-        "humanoidHits": 12
-      }
-    },
-    {
-      "id": "t18",
-      "phase": "fine",
-      "taskId": "switching",
-      "blindCode": "B",
-      "sens": 0.456,
-      "zoom": false,
-      "score": 10.953,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 0,
-        "shots": 21,
-        "kills": 0,
-        "accuracyPct": 0,
-        "rawAccuracyPct": 0,
-        "effectiveShots": 21,
-        "spares": 0,
-        "spareAfterKill": 0,
-        "killRate": 0,
-        "avgKillTime": null,
-        "avgTimeToFirstHitMs": null,
-        "avgFirstHitToKillMs": null,
-        "trueAimAccuracyPct": 0,
-        "trueAimShots": 21,
-        "trueAimMisses": 21,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 100,
-        "undershootPct": 0,
-        "onTargetPct": 0,
-        "approaches": 1,
-        "pathEfficiencyPct": 100,
-        "consistencyPct": 65,
-        "firstShotHits": 0,
-        "firstShotMeasured": 1,
-        "headshots": 0,
-        "humanoidHits": 0
-      }
-    },
-    {
-      "id": "t19",
-      "phase": "fine",
-      "taskId": "micro",
-      "blindCode": "B",
-      "sens": 0.456,
-      "zoom": false,
-      "score": 88.529,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 12,
-        "shots": 12,
-        "kills": 12,
-        "accuracyPct": 100,
-        "rawAccuracyPct": 100,
-        "effectiveShots": 12,
-        "spares": 0,
-        "spareAfterKill": 0,
-        "killRate": 2,
-        "avgKillTime": 0.456,
-        "avgTimeToFirstHitMs": 455.708,
-        "avgFirstHitToKillMs": 0,
-        "trueAimAccuracyPct": 100,
-        "trueAimShots": 12,
-        "trueAimMisses": 0,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 25,
-        "undershootPct": 66.667,
-        "onTargetPct": 8.333,
-        "approaches": 12,
-        "pathEfficiencyPct": 99.993,
-        "consistencyPct": 81.698,
-        "firstShotHits": 12,
-        "firstShotMeasured": 12,
-        "headshots": 0,
-        "humanoidHits": 12
-      }
-    },
-    {
-      "id": "t22",
-      "phase": "confirm",
       "taskId": "micro",
       "blindCode": "A",
-      "sens": 0.654,
+      "sens": 0.306,
       "zoom": false,
-      "score": 88.253,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 14,
-        "shots": 14,
-        "kills": 12,
-        "accuracyPct": 100,
-        "rawAccuracyPct": 100,
-        "effectiveShots": 14,
-        "spares": 0,
-        "spareAfterKill": 0,
-        "killRate": 2,
-        "avgKillTime": 0.466,
-        "avgTimeToFirstHitMs": 420.55,
-        "avgFirstHitToKillMs": 45.567,
-        "trueAimAccuracyPct": 100,
-        "trueAimShots": 14,
-        "trueAimMisses": 0,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 11.111,
-        "undershootPct": 77.778,
-        "onTargetPct": 11.111,
-        "approaches": 9,
-        "pathEfficiencyPct": 99.983,
-        "consistencyPct": 76.989,
-        "firstShotHits": 12,
-        "firstShotMeasured": 12,
-        "headshots": 0,
-        "humanoidHits": 14
-      }
-    },
-    {
-      "id": "t23",
-      "phase": "confirm",
-      "taskId": "switching",
-      "blindCode": "A",
-      "sens": 0.654,
-      "zoom": false,
-      "score": 81.079,
-      "valid": true,
-      "metrics": {
-        "duration": 6,
-        "hits": 12,
-        "shots": 12,
-        "kills": 10,
-        "accuracyPct": 100,
-        "rawAccuracyPct": 100,
-        "effectiveShots": 12,
-        "spares": 0,
-        "spareAfterKill": 0,
-        "killRate": 1.667,
-        "avgKillTime": 0.583,
-        "avgTimeToFirstHitMs": 1506.26,
-        "avgFirstHitToKillMs": 54.68,
-        "trueAimAccuracyPct": 100,
-        "trueAimShots": 12,
-        "trueAimMisses": 0,
-        "recoilHeavyMisses": 0,
-        "movingMisses": 0,
-        "overshootPct": 30,
-        "undershootPct": 50,
-        "onTargetPct": 20,
-        "approaches": 10,
-        "pathEfficiencyPct": 98.235,
-        "consistencyPct": 64.772,
-        "firstShotHits": 10,
-        "firstShotMeasured": 10,
-        "headshots": 0,
-        "humanoidHits": 12
-      }
-    },
-    {
-      "id": "t24",
-      "phase": "confirm",
-      "taskId": "micro",
-      "blindCode": "B",
-      "sens": 0.5,
-      "zoom": false,
-      "score": 88.576,
+      "score": 88.037,
       "valid": true,
       "metrics": {
         "duration": 6,
@@ -2548,20 +2276,20 @@
         "spares": 0,
         "spareAfterKill": 0,
         "killRate": 2,
-        "avgKillTime": 0.469,
-        "avgTimeToFirstHitMs": 446.592,
-        "avgFirstHitToKillMs": 22.783,
+        "avgKillTime": 0.454,
+        "avgTimeToFirstHitMs": 431.633,
+        "avgFirstHitToKillMs": 22.133,
         "trueAimAccuracyPct": 100,
         "trueAimShots": 13,
         "trueAimMisses": 0,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
-        "overshootPct": 0,
-        "undershootPct": 77.778,
-        "onTargetPct": 22.222,
-        "approaches": 9,
-        "pathEfficiencyPct": 99.985,
-        "consistencyPct": 74.437,
+        "overshootPct": 27.273,
+        "undershootPct": 72.727,
+        "onTargetPct": 0,
+        "approaches": 11,
+        "pathEfficiencyPct": 99.997,
+        "consistencyPct": 73.284,
         "firstShotHits": 12,
         "firstShotMeasured": 12,
         "headshots": 0,
@@ -2569,13 +2297,93 @@
       }
     },
     {
-      "id": "t25",
-      "phase": "confirm",
+      "id": "t18",
+      "phase": "fine",
       "taskId": "switching",
-      "blindCode": "B",
-      "sens": 0.5,
+      "blindCode": "D",
+      "sens": 0.341,
       "zoom": false,
-      "score": 33.644,
+      "score": 78.004,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 14,
+        "shots": 14,
+        "kills": 9,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 14,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 1.5,
+        "avgKillTime": 0.595,
+        "avgTimeToFirstHitMs": 1391.489,
+        "avgFirstHitToKillMs": 119.778,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 14,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 40,
+        "undershootPct": 60,
+        "onTargetPct": 0,
+        "approaches": 10,
+        "pathEfficiencyPct": 99.714,
+        "consistencyPct": 65.383,
+        "firstShotHits": 10,
+        "firstShotMeasured": 10,
+        "headshots": 0,
+        "humanoidHits": 14
+      }
+    },
+    {
+      "id": "t19",
+      "phase": "fine",
+      "taskId": "micro",
+      "blindCode": "D",
+      "sens": 0.341,
+      "zoom": false,
+      "score": 88.33,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 13,
+        "shots": 13,
+        "kills": 13,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 13,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 2.167,
+        "avgKillTime": 0.437,
+        "avgTimeToFirstHitMs": 436.885,
+        "avgFirstHitToKillMs": 0,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 13,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 18.182,
+        "undershootPct": 63.636,
+        "onTargetPct": 18.182,
+        "approaches": 11,
+        "pathEfficiencyPct": 99.996,
+        "consistencyPct": 78.298,
+        "firstShotHits": 13,
+        "firstShotMeasured": 13,
+        "headshots": 0,
+        "humanoidHits": 13
+      }
+    },
+    {
+      "id": "t16",
+      "phase": "fine",
+      "taskId": "switching",
+      "blindCode": "C",
+      "sens": 0.381,
+      "zoom": false,
+      "score": 32.762,
       "valid": true,
       "metrics": {
         "duration": 6,
@@ -2596,23 +2404,223 @@
         "trueAimMisses": 19,
         "recoilHeavyMisses": 0,
         "movingMisses": 0,
-        "overshootPct": 50,
-        "undershootPct": 50,
+        "overshootPct": 0,
+        "undershootPct": 100,
         "onTargetPct": 0,
         "approaches": 2,
-        "pathEfficiencyPct": 100,
-        "consistencyPct": 70.257,
+        "pathEfficiencyPct": 99.91,
+        "consistencyPct": 55.282,
         "firstShotHits": 1,
         "firstShotMeasured": 2,
         "headshots": 0,
         "humanoidHits": 1
       }
+    },
+    {
+      "id": "t17",
+      "phase": "fine",
+      "taskId": "micro",
+      "blindCode": "C",
+      "sens": 0.381,
+      "zoom": false,
+      "score": 88.242,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 12,
+        "shots": 12,
+        "kills": 12,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 12,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 2,
+        "avgKillTime": 0.45,
+        "avgTimeToFirstHitMs": 449.842,
+        "avgFirstHitToKillMs": 0,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 12,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 11.111,
+        "undershootPct": 88.889,
+        "onTargetPct": 0,
+        "approaches": 9,
+        "pathEfficiencyPct": 99.995,
+        "consistencyPct": 76.785,
+        "firstShotHits": 12,
+        "firstShotMeasured": 12,
+        "headshots": 0,
+        "humanoidHits": 12
+      }
+    },
+    {
+      "id": "t22",
+      "phase": "confirm",
+      "taskId": "micro",
+      "blindCode": "B",
+      "sens": 0.598,
+      "zoom": false,
+      "score": 88.639,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 12,
+        "shots": 12,
+        "kills": 12,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 12,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 2,
+        "avgKillTime": 0.451,
+        "avgTimeToFirstHitMs": 451.15,
+        "avgFirstHitToKillMs": 0,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 12,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 9.091,
+        "undershootPct": 81.818,
+        "onTargetPct": 9.091,
+        "approaches": 11,
+        "pathEfficiencyPct": 99.994,
+        "consistencyPct": 83.581,
+        "firstShotHits": 12,
+        "firstShotMeasured": 12,
+        "headshots": 0,
+        "humanoidHits": 12
+      }
+    },
+    {
+      "id": "t23",
+      "phase": "confirm",
+      "taskId": "switching",
+      "blindCode": "A",
+      "sens": 0.5,
+      "zoom": false,
+      "score": 85.653,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 12,
+        "shots": 12,
+        "kills": 11,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 12,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 1.833,
+        "avgKillTime": 0.515,
+        "avgTimeToFirstHitMs": 1478.691,
+        "avgFirstHitToKillMs": 24.145,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 12,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 27.273,
+        "undershootPct": 54.545,
+        "onTargetPct": 18.182,
+        "approaches": 11,
+        "pathEfficiencyPct": 99.32,
+        "consistencyPct": 57.75,
+        "firstShotHits": 11,
+        "firstShotMeasured": 11,
+        "headshots": 0,
+        "humanoidHits": 12
+      }
+    },
+    {
+      "id": "t24",
+      "phase": "confirm",
+      "taskId": "micro",
+      "blindCode": "A",
+      "sens": 0.5,
+      "zoom": false,
+      "score": 88.136,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 13,
+        "shots": 13,
+        "kills": 12,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 13,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 2,
+        "avgKillTime": 0.469,
+        "avgTimeToFirstHitMs": 446.6,
+        "avgFirstHitToKillMs": 22.783,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 13,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 0,
+        "undershootPct": 80,
+        "onTargetPct": 20,
+        "approaches": 10,
+        "pathEfficiencyPct": 99.989,
+        "consistencyPct": 74.993,
+        "firstShotHits": 12,
+        "firstShotMeasured": 12,
+        "headshots": 0,
+        "humanoidHits": 13
+      }
+    },
+    {
+      "id": "t25",
+      "phase": "confirm",
+      "taskId": "switching",
+      "blindCode": "B",
+      "sens": 0.598,
+      "zoom": false,
+      "score": 81.212,
+      "valid": true,
+      "metrics": {
+        "duration": 6,
+        "hits": 12,
+        "shots": 12,
+        "kills": 10,
+        "accuracyPct": 100,
+        "rawAccuracyPct": 100,
+        "effectiveShots": 12,
+        "spares": 0,
+        "spareAfterKill": 0,
+        "killRate": 1.667,
+        "avgKillTime": 0.548,
+        "avgTimeToFirstHitMs": 1543.74,
+        "avgFirstHitToKillMs": 54.68,
+        "trueAimAccuracyPct": 100,
+        "trueAimShots": 12,
+        "trueAimMisses": 0,
+        "recoilHeavyMisses": 0,
+        "movingMisses": 0,
+        "overshootPct": 30,
+        "undershootPct": 60,
+        "onTargetPct": 10,
+        "approaches": 10,
+        "pathEfficiencyPct": 99.059,
+        "consistencyPct": 49.479,
+        "firstShotHits": 10,
+        "firstShotMeasured": 10,
+        "headshots": 0,
+        "humanoidHits": 12
+      }
     }
   ],
-  "startedAt": "1970-01-01T00:03:49.176Z",
-  "sessionSeconds": 228.7,
+  "startedAt": "1970-01-01T00:03:48.192Z",
+  "sessionSeconds": 227.7,
   "ok": true,
   "passed": 33,
   "total": 33,
-  "finishedAt": "2026-12-24T16:51:37.147Z"
+  "finishedAt": "2026-12-24T17:19:57.292Z"
 }

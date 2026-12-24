@@ -391,6 +391,8 @@
     if (s.playerMoving) notes.push("moving");
     if (s.targetMoving) notes.push("moving target");
     if (s.kind === "miss" && (Number(s.recoilSpreadDeg) || 0) > core.CLEAN_RECOIL_DEG) notes.push("recoil/spread");
+    if (s.motionClass && s.motionClass !== "inline" && Number.isFinite(Number(s.leadLagDeg))) notes.push(`${s.motionClass} ${Math.abs(Number(s.leadLagDeg)).toFixed(1)}°`);
+    else if (s.motionClass === "inline") notes.push("in line with motion");
     return `<tr class="es-aa-shot is-${escAttr(s.kind)}" data-aa-shot data-index="${escAttr(s.index)}" data-kind="${escAttr(s.kind)}" data-direction="${escAttr(s.direction || "")}" data-spare="${escAttr(s.spareReason || "")}">
       <td>${esc(s.index)}</td><td>${num(s.timeSec, 2)}s</td>
       <td><b class="es-aa-kind is-${escAttr(s.kind)}">${resultLabel}</b>${resultSub ? `<small>${esc(resultSub)}</small>` : ""}</td>
@@ -428,6 +430,7 @@
     });
     const biases = sum.bias || {};
     const noise = sum.noise || {};
+    const moving = sum.moving || {};
     const biasInfo = dirMode === "trueAim"
       ? { label: "True-aim bias", value: biases.trueAim, note: "crosshair aim only; moving targets, spray/recoil and blinded shots excluded" }
       : dirMode === "aim"
@@ -484,11 +487,12 @@
           <div><span>Follow-up hit rate</span><b>${pct(shots.followUpHitPct, 1)}</b><small>${shots.followUpShots ?? 0} follow-up shots</small></div>
           <div><span>True-aim accuracy</span><b>${pct(shots.trueAimAccuracyPct, 1)}</b><small>${shots.trueAimHits ?? 0}/${shots.trueAimShots ?? 0} still, low-recoil shots</small></div>
           <div><span>True-aim misses</span><b>${shots.trueAimMisses ?? 0}</b><small>still, low recoil · of ${shots.misses ?? 0} misses</small></div>
-          <div><span>Moving-target misses</span><b>${shots.movingMisses ?? 0}</b><small>${shots.movingShots ?? 0} shots at moving targets</small></div>
+          <div><span>Moving-target misses</span><b>${shots.movingMisses ?? 0}</b><small>${moving.shots ? `${moving.behind ?? 0} behind · ${moving.ahead ?? 0} ahead · ${moving.crossing ?? 0} cross-track` : `${shots.movingShots ?? 0} shots at moving targets`}</small></div>
           <div><span>Recoil-heavy misses</span><b>${shots.recoilHeavyMisses ?? 0}</b><small>${num(noise.missRecoilSpreadDeg, 2)}° avg recoil+spread on misses</small></div>
           <div><span>Still-target misses</span><b>${shots.stillMisses ?? 0}</b><small>${shots.stillShots ?? 0} shots at still targets</small></div>
           <div><span>Blinded misses</span><b>${shots.blindedMisses ?? 0}</b><small>${shots.blindedShots ?? 0} shots while blinded</small></div>
         </div>
+        ${moving.shots ? `<p class="es-aa-note">Moving-target aim: ${moving.shots} tracked shots · misses ${moving.behind ?? 0} behind, ${moving.ahead ?? 0} ahead, ${moving.crossing ?? 0} cross-track${moving.meanLeadLagDeg != null ? ` · mean ${num(moving.meanLeadLagDeg, 2)}° lead/lag` : ""}${moving.meanAbsLeadLagDeg != null ? ` (abs ${num(moving.meanAbsLeadLagDeg, 2)}°)` : ""}. Positive lead/lag = crosshair ahead of the target's motion; negative = behind it.</p>` : ""}
       </section>
 
       <section class="es-aa-section" aria-label="Aim path to each kill">

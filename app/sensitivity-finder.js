@@ -1293,14 +1293,22 @@
       if (fitGap < 0.035) leadText = `The fitted peak sits within 3% of ${fmtSens(r.currentSens)} — keeping your current sensitivity is the right call.`;
       else if (conf && conf.delta < 0) leadText = `Your current ${fmtSens(r.currentSens)} beat the fitted peak (${fmtSens(fittedPeak)}) in the blind confirmation, and the curve did not separate them clearly — so we recommend keeping ${fmtSens(r.currentSens)}.`;
       else leadText = `The response curve was too flat or noisy to justify changing ${fmtSens(r.currentSens)} — so we recommend keeping your current sensitivity.`;
+    } else if (label === "Low") {
+      const range = `${fmtSens(r.uncertainty?.lowSens)}–${fmtSens(r.uncertainty?.highSens)}`;
+      if (conf && conf.matchesRecommendation && conf.challengerIsCurrent && conf.delta >= 6) {
+        leadText = `Blind confirmation favored ${fmtSens(r.recSens)} over ${fmtSens(r.currentSens)} by ${signed(conf.delta)} pts on ${(conf.tasks || []).map((t) => core.TASKS[t]?.label || t).join(" + ")}, but the overall curve is noisy: confidence is Low (${r.confidence}%) and the 90% range is ${range}. Try it with Undo available, or retest for a firmer read.`;
+      } else {
+        leadText = `The data did not point to a reliable change from ${fmtSens(r.currentSens)} (Low confidence ${r.confidence}%, 90% range ${range}) — keeping your current sensitivity is the safer choice.`;
+      }
     } else {
       leadText = `Best overall fit across ${r.countedTrials} scored hipfire trials: ${fmtSens(r.recSens)} instead of ${fmtSens(r.currentSens)}.`;
     }
+    const headline = r.choseCurrent ? "Your current sensitivity holds up." : label === "Low" ? "Worth testing — low confidence." : "Your sensitivity is ready.";
     return `<div class="sf-screen sf-results">
       <header class="sf-res-head">
         <div class="sf-hero-copy">
           <div class="sf-eyebrow"><span class="sf-dot"></span> ${live ? "Calibration complete" : "Saved calibration"} · ${esc(goalLabel(r.goal))} · ${esc(modeLabel(r.mode))}</div>
-          <h1 id="sf-title">${r.choseCurrent ? "Your current sensitivity holds up." : "Your sensitivity is ready."}</h1>
+          <h1 id="sf-title">${headline}</h1>
           <p class="sf-lead">${esc(leadText)}${!live ? ` Saved ${fmtDateTime(r.finishedAt || r.createdAt)}${outcome ? " · " + outcome : ""}.` : ""}</p>
         </div>
         <div class="sf-res-head-actions sf-clickable">

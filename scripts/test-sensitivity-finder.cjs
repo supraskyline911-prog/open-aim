@@ -510,3 +510,50 @@ test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
   assert.equal(withAnalysis.metrics.avgTimeToFirstHitMs, null);
   assert.equal(withAnalysis.metrics.trueAimAccuracyPct, null);
 });
+
+test("Finder recommendation stays coherent with the blind-tested candidate and coaching guidance", () => {
+  const core = require("../app/sensitivity-finder-core.js");
+  const sensList = [0.25, 0.32, 0.4, 0.5, 0.63, 0.8, 1.0, 1.25, 1.6];
+  function stateFor(confirmRec, confirmChal) {
+    const trials = []; let id = 1, i = 0;
+    for (const sens of sensList) for (const taskId of core.HIP_TASKS) {
+      const d = Math.log(sens) - Math.log(0.8);
+      const base = { tracking: 58, flick: 62, micro: 64, switching: 60 }[taskId];
+      const score = base + 22 * Math.exp(-0.5 * (d / 0.32) ** 2) + (((i++ * 13) % 5) - 2) * 0.6;
+      trials.push({ id: id++, phase: "coarse", taskId, sens, score, valid: true, counted: true, blindCode: "A" });
+    }
+    trials.push({ id: 9001, phase: "confirm", taskId: "switching", sens: 0.6, score: confirmRec, valid: true, counted: true, blindCode: "A", candidateRole: "rec" });
+    trials.push({ id: 9002, phase: "confirm", taskId: "micro", sens: 0.6, score: confirmRec, valid: true, counted: true, blindCode: "A", candidateRole: "rec" });
+    trials.push({ id: 9003, phase: "confirm", taskId: "switching", sens: 0.4, score: confirmChal, valid: true, counted: true, blindCode: "B", candidateRole: "challenger" });
+    trials.push({ id: 9004, phase: "confirm", taskId: "micro", sens: 0.4, score: confirmChal, valid: true, counted: true, blindCode: "B", candidateRole: "challenger" });
+    return { version: 1, id: "finder-coherence", createdAt: "2026-12-24T00:00:00Z", goal: "experienced", mode: "hipfire", dpi: 800, seed: 1,
+      startSens: 0.4, currentSens: 0.4, currentAds: 1, currentScoped: 1, trials,
+      confirmPlan: { recSens: 0.6, challengerSens: 0.4, challengerIsCurrent: true, tasks: ["switching", "micro"], roleCode: { rec: "A", challenger: "B" } } };
+  }
+  // Final fit peak (~0.80) drifted far from the blind-tested candidate (0.60); the confirmation strongly
+  // favored 0.60 over current 0.40, so the recommendation must be the tested 0.60 (never untested 0.80),
+  // and the measured improvement must match exactly that comparison.
+  const strong = core.buildRecommendation(stateFor(80, 50));
+  assert.equal(strong.recSens, 0.6);
+  assert.equal(strong.choseCurrent, false);
+  assert.equal(strong.recommendationSource, "confirmation");
+  assert.equal(strong.confirmation.matchesRecommendation, true);
+  assert.equal(strong.improvement.measured, true);
+  assert.equal(strong.improvement.points, 30);
+  assert.equal(strong.improvement.beforeScore, 50);
+  assert.equal(strong.improvement.afterScore, 80);
+  assert.ok(strong.uncertainty.lowSens <= strong.recSens && strong.recSens <= strong.uncertainty.highSens);
+  const share = core.formatShareText(strong);
+  assert.match(share, /0\.600 \(blind-confirmed candidate\)/);
+  if (strong.confidenceLabel === "Low") assert.match(share, /Note: low confidence/);
+
+  // Weak confirmation cannot support a drifted fit: keep the current sensitivity and say so.
+  const weak = core.buildRecommendation(stateFor(52, 50));
+  assert.equal(weak.recSens, 0.4);
+  assert.equal(weak.choseCurrent, true);
+  assert.equal(weak.recommendationSource, "current");
+  assert.equal(weak.improvement.points, 0);
+  assert.equal(weak.coaching.action, "keep");
+  assert.equal(weak.confirmation.matchesRecommendation, false);
+  assert.match(core.formatShareText(weak), /0\.400 \(current kept\)/);
+});
