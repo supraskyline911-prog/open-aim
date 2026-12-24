@@ -212,6 +212,14 @@ test("Linux polish regressions: fresh Unlimited default, backup relaunch, clean 
   const video = read("app/video-settings.js");
   assert.doesNotMatch(video, /Not recommended: less smooth than Match display/);
   assert.match(video, /Unlimited renders unpaced/);
+  assert.doesNotMatch(video, /e\.key!=='Tab'/);
+  assert.doesNotMatch(video, /no Tab focus walking/);
+  const finderUi = read("app/sensitivity-finder.js");
+  for (const needle of ["function scheduleAutoPause", 'window.addEventListener("blur"', 'window.addEventListener("focus", cancelAutoPause)', 'document.addEventListener("visibilitychange"', 'scheduleAutoPause("pointer-lock")', "saved.invalid", "No valid result was recorded", "Paused automatically because"]) assert.ok(finderUi.includes(needle), "sensitivity-finder.js missing " + needle);
+  const finderCore = read("app/sensitivity-finder-core.js");
+  assert.match(finderCore, /if \(!scored\.valid && !options\.allowInvalid\)/);
+  assert.match(finderCore, /return \{[\s\S]{0,180}valid: false, invalid: true/);
+  assert.match(finderCore, /t\.valid !== false/);
 });
 
 test("whole-app fresh-player AppImage audit passed", (t) => {
@@ -254,6 +262,31 @@ test("Sensitivity Finder headless AppImage E2E evidence passed", (t) => {
   assert.ok(r.passed === r.total && r.total >= 30, `${r.passed}/${r.total}`);
   assert.ok(r.runs?.hipfire?.ok && r.runs?.adsScope?.ok, "both hipfire and ADS+scope runs must pass");
   assert.ok(r.checks.every((c) => c.ok));
+});
+
+test("real KDE Wayland desktop AppImage validation passed", (t) => {
+  const file = path.join(root, "benchmarks/desktop-real/desktop-real-validation.json");
+  if (!fs.existsSync(file)) return t.skip("no real-desktop validation recorded yet");
+  const r = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.equal(r.ok, true);
+  const dist = path.join(root, "app/dist/openVaim-CachyOS-x86_64.AppImage");
+  assert.equal(r.appImage.bytes, fs.statSync(dist).size);
+  assert.match(r.appImage.sha256, /^[0-9a-f]{64}$/);
+  assert.ok(r.checks && Object.keys(r.checks).length >= 35 && Object.values(r.checks).every(Boolean));
+  assert.equal(r.coldLaunch.rawMouse.testMode, false);
+  assert.equal(r.coldLaunch.rawMouse.available, true);
+  assert.ok(r.finderHipfireRealInput.trials === 25 && r.finderHipfireRealInput.allValid);
+  assert.ok(r.finderAdsScopeRealInput.trials === 43 && r.finderAdsScopeRealInput.allValid);
+  assert.ok(Math.abs(r.finderHipfireRealInput.pctErrorVsHiddenOptimum) <= 10);
+  assert.ok(Math.abs(r.finderAdsScopeRealInput.pctErrorVsHiddenOptimum) <= 15);
+  assert.ok(Math.abs(r.pointerLockAndInput.yawMeasurements.hipfire_100_counts.errorDeg) < 0.001);
+  assert.ok(r.checks.finderAdsYawMathExact && r.checks.finderScopeYawMathExact);
+  for (const [name, ok] of Object.entries(r.keyboardNavigation.checks)) assert.ok(ok, "keyboard nav " + name);
+  for (const [name, ok] of Object.entries(r.finderFlows.checks)) assert.ok(ok, "finder flow " + name);
+  for (const [name, ok] of Object.entries(r.finderAdsScopeRealInput.checks)) assert.ok(ok, "adsScope " + name);
+  for (const [name, ok] of Object.entries(r.settingsRealFlows.checks)) assert.ok(ok, "settings " + name);
+  for (const [name, ok] of Object.entries(r.backupsNativeDialogs.checks)) assert.ok(ok, "backups " + name);
+  for (const ss of r.evidence.screenshots) assert.ok(fs.existsSync(path.join(root, ss)), "missing screenshot " + ss);
 });
 
 test("headless AppImage functional test passed 7/7", (t) => {

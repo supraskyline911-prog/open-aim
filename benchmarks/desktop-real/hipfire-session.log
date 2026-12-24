@@ -1,0 +1,56 @@
+11:03:12 connected; raw devices {"available":true,"devices":["event7","event25","event3"],"source":"/tmp/.mount_openVa2zSpPg/resources/rawinput/openvaim-rawinput","testMode":false}
+11:03:12 intro {"goal":[{"v":"novice","c":false},{"v":"experienced","c":true}],"mode":[{"v":"hipfire","c":true},{"v":"adsScope","c":false}],"dpi":"800","sens":"0.5","start":"Start calibration →"}
+11:03:12 HOLD intro 1500ms
+11:03:14 session started {"trial":{"id":"t1","taskId":"flick","scenario":"flick","sens":0.5,"zoom":false,"zoomKind":null,"multiplier":null,"phase":"warmup"},"trialCount":0,"sens":0.5,"stored":{}}
+11:03:17 blank trial in-round; waiting with no input {"trial":{"id":"t1","taskId":"flick","scenario":"flick","sens":0.5,"zoom":false,"zoomKind":null,"multiplier":null,"phase":"warmup"}}
+11:03:23 blank rejected {"phase":"interrupted","trialCount":0,"pending":"t1","retryVisible":true,"retryRect":{"x":1181,"y":819},"message":"No valid result was recorded for this trial (no shots or no tracking frames). Your progress is unchanged — retry this trial.","locked":true,"lead":""}
+11:03:23 HOLD blank-interrupted 1500ms
+11:03:27 retry same trial {"trial":{"id":"t1","taskId":"flick","scenario":"flick","sens":0.5,"zoom":false,"zoomKind":null,"multiplier":null,"phase":"warmup"},"trialCount":0,"sens":0.5}
+11:03:34 trial t1 flick sens 0.5 score 46.494 shots 17 hits 5 kills 5 clicks 17 targets 6 moves 23 valid true
+11:03:38 HOLD in-round-t2 4000ms
+11:03:51 trial t2 micro sens 1.261 score 3.803 shots 4 hits 0 kills 0 clicks 4 targets 1 moves 6 valid true
+11:04:01 trial t3 micro sens 0.079 score 31.439 shots 13 hits 2 kills 2 clicks 13 targets 3 moves 17 valid true
+11:04:03 ESC auto-paused {"trialCount":3,"pending":{"id":"t4","taskId":"switching","sens":1.261,"zoom":false,"zoomKind":null,"multiplier":null},"sens":0.5,"stored":{},"lead":"Paused automatically because pointer lock was released (Esc, Alt-Tab or another window took focus). Your progress is sav"}
+11:04:03 HOLD paused-auto 4000ms
+11:04:10 resumed same trial (waiting at cue) {"trial":{"id":"t4","taskId":"switching","scenario":"switching","sens":1.261,"zoom":false,"zoomKind":null,"multiplier":null,"phase":"coarse"},"trialCount":3,"sens":1.261,"stored":{}}
+11:04:11 resumed t4 in-round {"sens":1.261,"stored":{}}
+11:04:21 trial t4 switching sens 1.261 score 22.424 clicks 7 targets 12 moves 19
+11:04:31 trial t5 switching sens 0.079 score 18.177 shots 16 hits 1 kills 1 clicks 16 targets 2 moves 18 valid true
+11:04:41 trial t6 micro sens 0.199 score 78.093 shots 11 hits 7 kills 7 clicks 11 targets 8 moves 19 valid true
+11:04:47 trial t7 switching sens 0.501 score 68.232 shots 12 hits 9 kills 9 clicks 12 targets 11 moves 23 valid true
+11:04:57 trial t8 micro sens 0.501 score 74.937 shots 12 hits 8 kills 8 clicks 12 targets 9 moves 20 valid true
+11:05:07 trial t9 switching sens 0.199 score 34.708 shots 17 hits 4 kills 4 clicks 17 targets 5 moves 22 valid true
+11:05:17 trial t11 flick sens 0.501 score 51.24 shots 16 hits 6 kills 6 clicks 16 targets 7 moves 24 valid true
+11:07:19 continue session from {"screen":"running","phase":"waiting","trial":"t10","count":10}
+11:07:19 cue t10 tracking sens 0.501 count 10
+11:07:26 trial t10 tracking sens 0.501 score 77.097 shots 0 hits 0 kills  clicks 0 targets 0 moves 1086 valid true
+11:07:29 cue t12 flick sens 0.386 count 11
+11:07:36 trial t12 flick sens 0.386 score 78.515 shots 17 hits 11 kills 11 clicks 17 targets 11 moves 28 valid true
+11:07:40 cue t15 flick sens 0.65 count 12
+11:07:49 trial t15 flick sens 0.65 score 29.216 shots 17 hits 3 kills 3 clicks 17 targets 4 moves 20 valid true
+11:07:49 cue t13 tracking sens 0.386 count 13
+11:07:57 trial t13 tracking sens 0.386 score 76.369 shots 0 hits 0 kills  clicks 0 targets 0 moves 1087 valid true
+11:08:00 cue t14 tracking sens 0.65 count 14
+11:08:08 trial t14 tracking sens 0.65 score 76.356 shots 0 hits 0 kills  clicks 0 targets 0 moves 1110 valid true
+11:08:11 cue t21 switching sens 0.435 count 15
+11:08:18 trial t21 switching sens 0.435 score 83.495 shots 13 hits 12 kills 12 clicks 13 targets 13 moves 26 valid true
+11:08:21 cue t20 micro sens 0.435 count 16
+11:08:27 trial t20 micro sens 0.435 score 84.892 shots 11 hits 11 kills 11 clicks 11 targets 12 moves 23 valid true
+11:08:31 cue t19 switching sens 0.32 count 17
+11:08:37 trial t19 switching sens 0.32 score 83.036 shots 17 hits 14 kills 14 clicks 17 targets 15 moves 30 valid true
+11:08:41 cue t16 switching sens 0.373 count 18
+11:08:47 trial t16 switching sens 0.373 score 83.462 shots 16 hits 14 kills 14 clicks 16 targets 15 moves 31 valid true
+11:08:51 cue t18 micro sens 0.32 count 19
+11:08:57 trial t18 micro sens 0.32 score 92.558 shots 15 hits 15 kills 15 clicks 15 targets 16 moves 24 valid true
+11:09:01 cue t17 micro sens 0.373 count 20
+11:09:07 trial t17 micro sens 0.373 score 97.452 shots 15 hits 15 kills 15 clicks 15 targets 16 moves 23 valid true
+11:09:11 cue t22 switching sens 0.341 count 21
+11:09:17 trial t22 switching sens 0.341 score 84.452 shots 18 hits 16 kills 16 clicks 18 targets 17 moves 32 valid true
+11:09:21 cue t23 switching sens 0.5 count 22
+11:09:27 trial t23 switching sens 0.5 score 58.333 shots 14 hits 8 kills 8 clicks 14 targets 9 moves 23 valid true
+11:09:31 cue t24 micro sens 0.5 count 23
+11:09:40 trial t24 micro sens 0.5 score 79.18 shots 11 hits 9 kills 9 clicks 11 targets 10 moves 21 valid true
+11:09:41 cue t25 micro sens 0.341 count 24
+11:09:47 trial t25 micro sens 0.341 score 91.438 shots 17 hits 17 kills 17 clicks 17 targets 18 moves 22 valid true
+11:09:48 RESULTS {"recSens":0.346,"choseCurrent":false,"current":0.5,"trials":25,"confidence":"Medium/59","fit":{"n":24,"r2":0.853,"sigma":5.18,"peakLog":-1.062,"curvature":-102.54,"flat":false,"amplitude":65.367,"taskBias":{"tracking":8.739,"flick":-14.67,"micro":8.044,"switching":-2.112}}}
+11:09:48 done

@@ -146,23 +146,15 @@
   addEventListener('aim-video-settings-change',refreshOnChange);addEventListener('aim-frame-meter-change',refreshOnChange);renderFrameControls();
  }
  let addQueued=false;window.__aimWatchPage(()=>{if(addQueued)return;addQueued=true;requestAnimationFrame(()=>{addQueued=false;addVideoControls()})},{childList:true,subtree:true});addVideoControls();
- // settings-no-tab-v1 (5 Dec 2026): Tab no longer walks through the options in Settings (page and in-round
- // window). It scrolled the list and drew focus borders over the options' own outlines. Only the browser's focus
- // move is stopped: a key slot waiting for a key still gets Tab (preventDefault, no stopPropagation).
- // menu-no-tab-v1 (15 Dec 2026): same for every menu page (Workshop, Training, History, Collection): Tab drew
- // red/white focus rings on cards and buttons. Text fields too: Tab never moves focus in the app.
- // shift-no-ring-v1 (15 Dec 2026): Shift (or any modifier) after a click made Chromium draw the keyboard focus ring
+ // shift-no-ring-v1 (5 Dec 2026): Shift (or any modifier) after a click made Chromium draw the keyboard focus ring
  // on the clicked button. Drop focus from non-text controls on a modifier press; the key itself still reaches the
  // page (key slots, game binds), nothing is prevented.
+ // real-desktop-validation-v1: the old global Tab preventDefault (settings-no-tab-v1 / menu-no-tab-v1) blocked
+ // keyboard navigation everywhere. Removed so Tab / Shift+Tab reach buttons, radio cards, menus and text fields;
+ // Finder keeps its own dialog focus trap.
  document.addEventListener('keydown',e=>{
   if(e.key!=='Shift'&&e.key!=='Control'&&e.key!=='Alt'&&e.key!=='Meta')return;
   const a=document.activeElement;
   if(a&&a!==document.body&&!a.matches('input,textarea,select,[contenteditable]'))a.blur();
- },true);
- document.addEventListener('keydown',e=>{
-  if(e.key!=='Tab'||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
-  const a=document.activeElement;
-  e.preventDefault(); // no Tab focus walking anywhere, text fields included (user, 15 Dec)
-  if(a&&a!==document.body&&!a.matches('input,textarea,select'))a.blur();
  },true);
 })();

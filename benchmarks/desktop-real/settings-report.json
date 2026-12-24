@@ -1,0 +1,155 @@
+{
+  "when": "2026-12-24T11:33:03.762Z",
+  "steps": [],
+  "checks": {
+    "sensitivity": true,
+    "zoomInputs": true,
+    "invertSwitch": true,
+    "videoFrameLimit": true,
+    "audio": true,
+    "finalDefaults": true
+  },
+  "before": {
+    "sens": 0.5,
+    "ads": 1.1,
+    "scoped": 1,
+    "invert": false,
+    "frameMode": "unlimited",
+    "audio": [
+      [
+        "al-audio-settings-v1",
+        {
+          "enabled": true,
+          "fireKit": "gunVandal",
+          "hitSound": true,
+          "hitKit": "ding",
+          "killSound": true,
+          "killKit": "skinGaia",
+          "volume": 0.7
+        }
+      ]
+    ]
+  },
+  "sensitivity55": {
+    "input": 0.55,
+    "lobby": 0.55,
+    "localStorage": "0.55"
+  },
+  "sensitivity55Reload": {
+    "input": 0.55,
+    "lobby": 0.55
+  },
+  "sensitivityRestored": {
+    "lobby": 0.5,
+    "stored": null
+  },
+  "zoomInputs": {
+    "ads": {
+      "stored": 1.1,
+      "input": 1.1
+    },
+    "scoped": {
+      "stored": 0.9,
+      "input": 0.9
+    }
+  },
+  "zoomRestored": {
+    "ads": 1,
+    "scoped": 1
+  },
+  "invertSwitch": {
+    "on": true,
+    "off": false
+  },
+  "videoFrameLimit": {
+    "before": "unlimited",
+    "matchDisplay": "refresh",
+    "backUnlimited": "unlimited"
+  },
+  "audio": {
+    "keys": [
+      "al-audio-settings-v1"
+    ],
+    "before": [
+      [
+        "al-audio-settings-v1",
+        {
+          "enabled": true,
+          "fireKit": "gunVandal",
+          "hitSound": true,
+          "hitKit": "ding",
+          "killSound": true,
+          "killKit": "skinGaia",
+          "volume": 0.7
+        }
+      ]
+    ],
+    "after65": [
+      [
+        "al-audio-settings-v1",
+        {
+          "enabled": true,
+          "fireKit": "gunVandal",
+          "hitSound": true,
+          "hitKit": "ding",
+          "killSound": true,
+          "killKit": "skinGaia",
+          "volume": 0.65
+        }
+      ]
+    ],
+    "afterHitSoundToggle": [
+      [
+        "al-audio-settings-v1",
+        {
+          "enabled": true,
+          "fireKit": "gunVandal",
+          "hitSound": false,
+          "hitKit": "ding",
+          "killSound": true,
+          "killKit": "skinGaia",
+          "volume": 0.65
+        }
+      ]
+    ],
+    "restored": [
+      [
+        "al-audio-settings-v1",
+        {
+          "enabled": true,
+          "fireKit": "gunVandal",
+          "hitSound": true,
+          "hitKit": "ding",
+          "killSound": true,
+          "killKit": "skinGaia",
+          "volume": 0.7
+        }
+      ]
+    ],
+    "input65": 65
+  },
+  "afterReload": {
+    "sens": 0.5,
+    "ads": 1,
+    "scoped": 1,
+    "invert": false,
+    "frameMode": "unlimited",
+    "audio": [
+      [
+        "al-audio-settings-v1",
+        {
+          "enabled": true,
+          "fireKit": "gunVandal",
+          "hitSound": true,
+          "hitKit": "ding",
+          "killSound": true,
+          "killKit": "skinGaia",
+          "volume": 0.7
+        }
+      ]
+    ],
+    "lobbyOk": true
+  },
+  "ok": true,
+  "completedAt": "2026-12-24T11:33:41.966Z"
+}

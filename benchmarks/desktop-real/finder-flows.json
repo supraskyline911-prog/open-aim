@@ -1,0 +1,176 @@
+{
+  "startedAt": "2026-12-24T11:10:24.746Z",
+  "checks": {
+    "apply": true,
+    "undo": true,
+    "discard": true,
+    "abort": true,
+    "pausePersistence": true
+  },
+  "result": {
+    "recSens": 0.346,
+    "currentSens": 0.5,
+    "choseCurrent": false,
+    "trialCount": 25,
+    "confidence": 59,
+    "confidenceLabel": "Medium"
+  },
+  "applied": {
+    "status": "Applied 0.346 to the trainer.",
+    "sens": 0.346,
+    "stored": {},
+    "history": "applied",
+    "undo": true
+  },
+  "sensToolsApplied": {
+    "title": "Sensitivity tools",
+    "val": 0.346,
+    "dpi": 800,
+    "edpi": "276.8",
+    "cm": "47.2",
+    "inch": "18.58"
+  },
+  "historyView": {
+    "title": "Your sensitivity is ready.",
+    "undo": true,
+    "applyDisabled": true,
+    "status": "Applied 0.346 on Dec 24 12:10 PM."
+  },
+  "undone": {
+    "status": "Reverted to 0.500 (the sensitivity before Apply).",
+    "sens": 0.5,
+    "stored": {},
+    "history": null,
+    "applyDisabled": false
+  },
+  "sensToolsUndone": {
+    "title": "Sensitivity tools",
+    "val": 0.5,
+    "dpi": 800,
+    "edpi": "400",
+    "cm": "32.7",
+    "inch": "12.86"
+  },
+  "discard": {
+    "beforeReload": {
+      "trial": "t2",
+      "trialSens": 0.079,
+      "count": 1,
+      "active": "running",
+      "sens": 0.079
+    },
+    "restoredAfterReload": {
+      "ok": true,
+      "sens": 0.5,
+      "waitedMs": 613
+    },
+    "afterReload": {
+      "launcher": "Resume Finder",
+      "hasActive": true,
+      "sens": 0.5,
+      "stored": {},
+      "active": "running"
+    },
+    "banner": {
+      "text": "SESSION IN PROGRESS | Trial 2 of 25 · Coarse scan | Started Dec 24 12:15 PM · Experienced aimer · Hipfire only · 800 DPI. Your original sensitivity (0.500) is restored before resuming. | Resume session Discard",
+      "discard": true,
+      "resume": true
+    }
+  },
+  "discarded": {
+    "screen": "intro",
+    "active": false,
+    "sens": 0.5,
+    "stored": {},
+    "banner": false
+  },
+  "aborted": {
+    "screen": "intro",
+    "active": false,
+    "sens": 0.5,
+    "stored": {},
+    "message": "Session ended — your original sensitivity was restored."
+  },
+  "pausePersistence": {
+    "t2Before": {
+      "trial": {
+        "id": "t2",
+        "taskId": "micro",
+        "scenario": "micro",
+        "sens": 0.079,
+        "zoom": false,
+        "zoomKind": null,
+        "multiplier": null,
+        "phase": "coarse"
+      },
+      "count": 1
+    },
+    "pausedManual": {
+      "count": 1,
+      "pending": {
+        "id": "t2",
+        "taskId": "micro",
+        "sens": 0.079,
+        "zoom": false,
+        "zoomKind": null,
+        "multiplier": null
+      },
+      "sens": 0.5,
+      "lead": "Your progress is saved. Your original sensitivity (0.500) is active while paused; resuming picks up at trial 2 of 25 · Micro precision."
+    },
+    "closedPaused": {
+      "screen": "closed",
+      "launcher": "Resume Finder",
+      "hasActive": true,
+      "sens": 0.5
+    },
+    "restoredPaused": {
+      "ok": true,
+      "sens": 0.5,
+      "waitedMs": 0
+    },
+    "afterReloadPaused": {
+      "launcher": "Resume Finder",
+      "hasActive": true,
+      "sens": 0.5,
+      "active": "paused"
+    },
+    "reopenedPaused": {
+      "screen": "paused",
+      "count": 1,
+      "pending": {
+        "id": "t2",
+        "taskId": "micro",
+        "sens": 0.079,
+        "zoom": false,
+        "zoomKind": null,
+        "multiplier": null
+      },
+      "sens": 0.5,
+      "lead": "Your progress is saved. Your original sensitivity (0.500) is active while paused; resuming picks up at trial 2 of 25 · Micro precision.",
+      "progress": "PROGRESS\n1 / 25 trials\nNEXT PHASE\nCoarse scan\nGOAL\nExperienced aimer\nMODE\nHipfire only\nSETUP\n800 DPI · 0.500 sens\nSAVED\n"
+    },
+    "resumed": {
+      "screen": "running",
+      "phase": "waiting",
+      "trial": {
+        "id": "t2",
+        "taskId": "micro",
+        "scenario": "micro",
+        "sens": 0.079,
+        "zoom": false,
+        "zoomKind": null,
+        "multiplier": null,
+        "phase": "coarse"
+      },
+      "trialCount": 1,
+      "sens": 0.079
+    },
+    "cleaned": {
+      "active": false,
+      "sens": 0.5,
+      "stored": {}
+    }
+  },
+  "completedAt": "2026-12-24T11:16:09.332Z"
+}

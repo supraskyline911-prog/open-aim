@@ -353,10 +353,39 @@
 
   // ---------- session lifecycle ----------
   function clearTimers() {
+    cancelAutoPause();
     if (ui.advanceTimer) { clearTimeout(ui.advanceTimer); ui.advanceTimer = null; }
     if (ui.resultPoll) { clearInterval(ui.resultPoll); ui.resultPoll = null; }
     if (ui.watchdog) { clearTimeout(ui.watchdog); ui.watchdog = null; }
     if (ui.stuckPoll) { clearInterval(ui.stuckPoll); ui.stuckPoll = null; }
+  }
+  // Real-play safety: losing window focus, hiding the window, or losing pointer lock (Alt-Tab, a
+  // notification, Esc pausing the game) during a live trial pauses the Finder instead of letting a
+  // partial/blank round score. The pending trial stays in the queue, so Resume re-enters the same
+  // trial with sensitivity and ADS/scope settings restored.
+  let autoPauseTimer = null;
+  function cancelAutoPause() { if (autoPauseTimer) { clearTimeout(autoPauseTimer); autoPauseTimer = null; } }
+  function roundResultPending() {
+    const last = globalThis.__aimLastRoundComplete;
+    return !!((last && last.at && last.at > ui.lastRoundAt) || document.querySelector(".al-result-overlay") || globalThis.__aimRoundPhase === "result");
+  }
+  function scheduleAutoPause(reason) {
+    if (ui.screen !== "running" || !ui.engine || ui.engine.isFinished()) return;
+    const midTrial = ui.awaitingResult && (ui.phase === "in-round" || (ui.phase === "waiting" && !ui.sawRoundRunning));
+    if (!midTrial) return;
+    if (reason === "pointer-lock" && (TEST_MODE || ui.phase !== "in-round" || !ui.sawRoundRunning)) return;
+    const token = ui.token;
+    cancelAutoPause();
+    autoPauseTimer = setTimeout(() => {
+      autoPauseTimer = null;
+      if (token !== ui.token || ui.screen !== "running" || !ui.awaitingResult) return;
+      if (roundResultPending()) return;
+      if (reason === "visibility" && !document.hidden) return;
+      if (reason === "pointer-lock" && document.pointerLockElement) return;
+      note("auto-pause (" + reason + ")");
+      ui.pauseReason = reason;
+      pauseSession(reason);
+    }, 260);
   }
   function cancelRun() {
     clearTimers();
@@ -392,7 +421,7 @@
     cancelRun();
     ui.engine = a.engine; ui.screen = "running"; ui.modal = false; ui.phase = "navigating";
     ui.result = null; ui.applyState = null; ui.resultSource = "live"; ui.resultLive = false;
-    ui.pendingTrial = null; ui.lastTrialResult = null; ui.confirmAbort = false; ui.confirmDiscard = false;
+    ui.pendingTrial = null; ui.lastTrialResult = null; ui.confirmAbort = false; ui.confirmDiscard = false; ui.pauseReason = "";
     if (ui.engine.isFinished()) {
       const rec = ui.engine.recommendation() || ui.engine.state.recommendation;
       if (rec) { void finishSession(rec); return { ok: true, finished: true }; }
@@ -585,6 +614,7 @@
     const at = Number(detail.at) || Date.now();
     if (ui.lastRoundAt && at <= ui.lastRoundAt) return;
     if (ui.awaitingSince && at < ui.awaitingSince - 800) return;
+    cancelAutoPause();
     ui.roundHandling = true; ui.awaitingResult = false; ui.lastRoundAt = at;
     if (ui.resultPoll) { clearInterval(ui.resultPoll); ui.resultPoll = null; }
     if (ui.watchdog) { clearTimeout(ui.watchdog); ui.watchdog = null; }
@@ -594,6 +624,13 @@
     catch (err) {
       note("submitTrial failed: " + err);
       ui.roundHandling = false; ui.phase = "interrupted"; ui.lastError = "Could not score the round: " + String(err?.message || err); render(); return;
+    }
+    if (saved && saved.invalid) {
+      ui.roundHandling = false; ui.lastTrialResult = saved; ui.pendingTrial = ui.engine.pendingTrial();
+      ui.phase = "interrupted";
+      ui.lastError = "No valid result was recorded for this trial (no shots or no tracking frames). Your progress is unchanged — retry this trial.";
+      note("invalid trial rejected: " + (saved.reason || "no payload"));
+      saveActive(); render(); return;
     }
     ui.lastTrialResult = saved; ui.pendingTrial = null; ui.phase = "transition"; ui.roundHandling = false;
     saveActive();
@@ -787,7 +824,16 @@
     root.addEventListener("change", onChange);
     root.addEventListener("submit", onSubmit);
     document.addEventListener("keydown", onKeydown, true);
-    document.addEventListener("pointerlockchange", syncPointerClass);
+    document.addEventListener("pointerlockchange", () => {
+      syncPointerClass();
+      if (document.pointerLockElement) cancelAutoPause();
+      else scheduleAutoPause("pointer-lock");
+    });
+    window.addEventListener("blur", () => scheduleAutoPause("focus"));
+    window.addEventListener("focus", cancelAutoPause);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) scheduleAutoPause("visibility"); else cancelAutoPause();
+    });
     window.addEventListener("aim-round-complete", (ev) => handleRoundComplete(ev.detail));
     window.addEventListener("aim-finder-state", updateLobbyButton);
   }
@@ -990,12 +1036,19 @@
     const engine = ui.engine; if (!engine) return "";
     const p = engine.progress(); const s = engine.state;
     const pending = engine.pendingTrial();
+    const autoWhy = ui.pauseReason === "focus" ? "openVaim lost focus"
+      : ui.pauseReason === "visibility" ? "the window was hidden"
+      : ui.pauseReason === "pointer-lock" ? "pointer lock was released (Esc, Alt-Tab or another window took focus)"
+      : "";
+    const pauseLead = autoWhy
+      ? `Paused automatically because ${autoWhy}. Your progress is saved and the interrupted trial was not counted. Your original sensitivity (${fmtSens(s.startSens)}) is active while paused; resuming re-enters trial ${Math.min(p.index, p.total)} of ${p.total}${pending ? " · " + esc(core.TASKS[pending.taskId]?.label || pending.taskId) : ""}.`
+      : `Your progress is saved. Your original sensitivity (${fmtSens(s.startSens)}) is active while paused; resuming picks up at trial ${Math.min(p.index, p.total)} of ${p.total}${pending ? " · " + esc(core.TASKS[pending.taskId]?.label || pending.taskId) : ""}.`;
     return `<div class="sf-screen sf-paused">
       <header class="sf-hero compact">
         <div class="sf-hero-copy">
           <div class="sf-eyebrow"><span class="sf-dot"></span> Session paused</div>
           <h1 id="sf-title">Take a breather.</h1>
-          <p class="sf-lead">Your progress is saved. Your original sensitivity (${fmtSens(s.startSens)}) is active while paused; resuming picks up at trial ${Math.min(p.index, p.total)} of ${p.total}${pending ? " · " + esc(core.TASKS[pending.taskId]?.label || pending.taskId) : ""}.</p>
+          <p class="sf-lead">${pauseLead}</p>
         </div>
         <button type="button" class="sf-close sf-clickable" data-action="close" aria-label="Close Sensitivity Finder">✕</button>
       </header>

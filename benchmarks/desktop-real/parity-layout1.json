@@ -1,0 +1,56 @@
+{
+  "when": "2026-12-24T11:29:25.259Z",
+  "checks": {
+    "ads": true,
+    "movement": true,
+    "shooting": true
+  },
+  "picked": {
+    "map": "All",
+    "card": "Layout 1Aim RushAngle holding"
+  },
+  "hud": "SCORE | 0 | TIME | 5:00 | HIT RATE | — | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | FIRST WAVE IN 0.1 S | 1/1 | 621 | FPS",
+  "ads": {
+    "yawBefore": -179.97666076989537,
+    "yawAfter": 177.22333923010464,
+    "dyaw": -2.7999999999999545,
+    "expected": -2.8000000000000003,
+    "error": 4.574118861455645e-14
+  },
+  "movement": {
+    "from": [
+      -3.05,
+      -10.57
+    ],
+    "to": [
+      -3.1246437151137387,
+      -9.030949464367731
+    ],
+    "meters": 1.540859576806386
+  },
+  "shooting": {
+    "hitRateBefore": null,
+    "hitRateAfter": 100,
+    "attempts": [
+      {
+        "i": 0,
+        "sent": [
+          330,
+          133
+        ],
+        "before": {
+          "botId": 4180,
+          "sx": 0.16230677518304498,
+          "sy": -0.11475938449829422
+        },
+        "after": {
+          "sx": -0.013320320931047376,
+          "sy": 0.012131880475490648
+        },
+        "hitRate": 100
+      }
+    ]
+  },
+  "ok": true,
+  "completedAt": "2026-12-24T11:29:38.683Z"
+}

@@ -1,0 +1,70 @@
+{
+  "when": "2026-12-24T11:45:47.546Z",
+  "create": {
+    "status": "Backup saved.",
+    "dir": "/tmp/opencode/prof-desktop-real2/AimTrainer-Backups/2026-12-24_12-33-57 manual",
+    "listFirst": "Today 12:33 PM | Saved by you · 0.1 MB"
+  },
+  "export": {
+    "dialogTitle": "Choose where to save the backup",
+    "method": "KDE portal folder dialog navigated with real mouse clicks (cachyos -> tmp -> opencode -> backup-export -> Open)",
+    "dest": "/tmp/opencode/backup-export/AimTrainer backup 2026-12-24_12-42-38",
+    "files": [
+      "Local Storage/leveldb",
+      "backup.json"
+    ],
+    "status": "Exported to /tmp/opencode/backup-export/AimTrainer backup 2026-12-24_12-42-38",
+    "dolphinWindow": "AimTrainer backup 2026-12-24_12-42-38"
+  },
+  "openFolder": {
+    "dialogTitle": null,
+    "method": "Open backups folder button",
+    "window": "AimTrainer-Backups — Dolphin",
+    "path": "/tmp/opencode/prof-desktop-real2/AimTrainer-Backups"
+  },
+  "import": {
+    "confirm": "Import a backup folder? Your current data is backed up first, then the app restarts with the imported data.",
+    "confirmButton": "Choose folder",
+    "dialogTitle": "Choose an AimTrainer backup folder",
+    "picked": "/tmp/opencode/backup-export/AimTrainer backup 2026-12-24_12-42-38",
+    "importedDir": "/tmp/opencode/prof-desktop-real2/AimTrainer-Backups/2026-12-24_12-45-14 imported",
+    "relaunch": {
+      "oldMount": "/tmp/.mount_openVa2zSpPg",
+      "newMount": "/tmp/.mount_openVagB9Uph",
+      "newPids": [
+        80512,
+        80530
+      ],
+      "relaunchedAt": "2026-12-24T12:45:14"
+    },
+    "afterRelaunch": {
+      "lobby": true,
+      "sens": 0.5,
+      "history": 2,
+      "raw": {
+        "available": true,
+        "devices": [
+          "event7",
+          "event25",
+          "event3"
+        ],
+        "testMode": false
+      },
+      "finder": "closed"
+    },
+    "backupListAfter": [
+      "Today 12:45 PM | Before a restore · 0.1 MB | RESTORE | EXPORT",
+      "Today 12:45 PM | Automatic (app start) · 0.1 MB | RESTORE | EXPORT",
+      "Today 12:45 PM | Imported · 0.1 MB | RESTORE | EXPORT",
+      "Today 12:42 PM | Exported · 0.1 MB | RESTORE | EXPORT",
+      "Today 12:33 PM | Saved by you · 0.1 MB | RESTORE | EXPORT",
+      "Today 11:45 AM | Automatic (app start) · 0.0 MB | RESTORE | EXPORT"
+    ]
+  },
+  "checks": {
+    "create": true,
+    "export": true,
+    "openFolder": true,
+    "importRelaunch": true
+  }
+}

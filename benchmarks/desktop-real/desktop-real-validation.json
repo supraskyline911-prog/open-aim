@@ -1,0 +1,1350 @@
+{
+  "when": "2026-12-24T11:49:33.197Z",
+  "ok": true,
+  "phase": "desktop-real-validation",
+  "appImage": {
+    "path": "app/dist/openVaim-CachyOS-x86_64.AppImage",
+    "bytes": 2052143608,
+    "mib": 1957.1,
+    "sha256": "5ce7a96b0f29a8dca42d4f9daa376d3d3bf84f51a9b8c9c41cf2f044a1a0c4fd"
+  },
+  "environment": {
+    "desktop": "KDE Plasma / KWin 6.8.4 Wayland, real session (no Weston/headless compositor)",
+    "display": "primary DP-1 2560x1440 (desktop 5120x1440 dual-monitor span), native Wayland",
+    "gpu": "Intel Arc B580 (ANGLE OpenGL)",
+    "cwd": "/tmp/opencode/desktop-real-cwd2",
+    "profile": "/tmp/opencode/prof-desktop-real2",
+    "profileNote": "Fresh isolated AIM_PROFILE; user profile untouched.",
+    "rawInput": {
+      "helper": "bundled resources/rawinput/openvaim-rawinput (real evdev)",
+      "physicalDevices": {
+        "event3": "Compx 2.4G Wireless Receiver Mouse",
+        "event7": "Logitech USB Receiver Mouse"
+      },
+      "injectedDevices": "uinput_tool creates real evdev 'Desk Relative Mouse' (+ 'Desk Keyboard'), hot-plugged and read by the real raw helper; ydotoold virtual devices are ignored by the helper. OPENVAIM_RAW_TEST and OPENVAIM_RAW_INCLUDE_VIRTUAL unset; testMode=false.",
+      "diagnosticRecorder": "AIM_PERF_METER=1 was enabled only after the cold launch for capture-frame cameraYawDeg/cameraPitchDeg telemetry; real raw path and pointer lock remained active."
+    }
+  },
+  "coldLaunch": {
+    "cwd": "/tmp/opencode/desktop-real-cwd2",
+    "profile": "/tmp/opencode/prof-desktop-real2",
+    "session": "KDE Plasma / KWin Wayland (WAYLAND_DISPLAY=wayland-1, XDG_RUNTIME_DIR=/run/user/1000, XDG_SESSION_TYPE=wayland, DISPLAY unset)",
+    "envUnset": [
+      "ELECTRON_RUN_AS_NODE",
+      "OPENVAIM_RAW_TEST",
+      "AIM_PERF_METER",
+      "OPENVAIM_RAW_INCLUDE_VIRTUAL",
+      "DISPLAY"
+    ],
+    "command": "setsid env -u ELECTRON_RUN_AS_NODE -u OPENVAIM_RAW_TEST -u AIM_PERF_METER -u OPENVAIM_RAW_INCLUDE_VIRTUAL -u DISPLAY WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000 XDG_SESSION_TYPE=wayland AIM_PROFILE=/tmp/opencode/prof-desktop-real2 app/dist/openVaim-CachyOS-x86_64.AppImage --remote-debugging-port=9260 --enable-logging=stderr",
+    "mount": "/tmp/.mount_openVaeSljlG",
+    "window": {
+      "width": 2560,
+      "height": 1440,
+      "dpr": 1
+    },
+    "url": "http://localhost:8000/aim",
+    "title": "openVaim",
+    "lobbyReady": true,
+    "rawMouse": {
+      "available": true,
+      "devices": [
+        "event7",
+        "event3"
+      ],
+      "testMode": false,
+      "source": "/tmp/.mount_openVaeSljlG/resources/rawinput/openvaim-rawinput"
+    },
+    "helperLog": [
+      "RAW INPUT: event7, event3",
+      "RAW INPUT: reading /dev/input/event3 (Compx 2.4G Wireless Receiver Mouse)",
+      "RAW INPUT: reading /dev/input/event7 (Logitech USB Receiver Mouse)"
+    ],
+    "helperDevices": {
+      "event3": "Compx 2.4G Wireless Receiver Mouse",
+      "event7": "Logitech USB Receiver Mouse"
+    },
+    "reloadWatchErrors": [],
+    "screenshot": "benchmarks/desktop-real/01-lobby-cold.png",
+    "log": "benchmarks/desktop-real/cold-launch.log"
+  },
+  "perfRelaunch": {
+    "note": "Diagnostic recorder only: AIM_PERF_METER=1 for capture-frame cameraYawDeg/cameraPitchDeg telemetry; OPENVAIM_RAW_TEST and OPENVAIM_RAW_INCLUDE_VIRTUAL unset; real raw-evdev helper; testMode=false.",
+    "rawMouse": {
+      "available": true,
+      "devices": [
+        "event7",
+        "event25",
+        "event3"
+      ],
+      "testMode": false
+    },
+    "injectedDevice": "event25 Desk Relative Mouse (uinput relative mouse; read by the real raw helper, hot-plugged)",
+    "helperLog": [
+      "RAW INPUT: event7, event25, event3",
+      "RAW INPUT: reading /dev/input/event3 (Compx 2.4G Wireless Receiver Mouse)",
+      "RAW INPUT: reading /dev/input/event7 (Logitech USB Receiver Mouse)",
+      "RAW INPUT: reading /dev/input/event25 (Desk Relative Mouse)"
+    ]
+  },
+  "pointerLockAndInput": {
+    "normalDrill": {
+      "sensitivity": 0.5,
+      "drill": "Easy-Ascent — A Main attack, pre-aim (Start training)",
+      "realClickLock": {
+        "input": "uinput Desk Relative Mouse button at cue",
+        "pointerLockElement": "CANVAS",
+        "rawDebugIsLocked": true,
+        "rawDebugPhaseAfterMove": "idle",
+        "deltasAfterMoves": 4,
+        "forwardedAfterMoves": 2
+      },
+      "escRelease": {
+        "input": "uinput Desk Keyboard KEY_ESC",
+        "pointerLockElement": null,
+        "rawDebugIsLocked": false,
+        "rawDebugPhase": "paused",
+        "pauseMenuVisible": true,
+        "deltasBeforePausedMove": 4,
+        "forwardedBeforePausedMove": 2,
+        "deltasAfterPausedMove": 5,
+        "forwardedAfterPausedMove": 2,
+        "note": "paused movement increments deltas but not forwarded (no stuck grab)"
+      },
+      "resume": {
+        "input": "real click Resume button",
+        "pointerLockElement": "CANVAS",
+        "rawDebugIsLocked": true,
+        "paused": false
+      },
+      "exit": {
+        "input": "Esc + real click Exit training",
+        "lobby": true,
+        "pointerLockElement": null
+      }
+    },
+    "yawMeasurements": {
+      "method": "AIM_PERF_METER=1 capture frames cameraYawDeg/cameraPitchDeg plus real uinput relative mouse counts read by the raw-evdev helper (no testDelta, no test-mode lock).",
+      "hipfire_100_counts": {
+        "sensitivity": 0.5,
+        "counts": 100,
+        "yawBefore": 89.99999999999999,
+        "yawAfter": 86.5,
+        "dyaw": -3.5,
+        "expected": -3.5,
+        "errorDeg": 0,
+        "formula": "-counts * 0.07 * sens"
+      },
+      "pitch_20_counts": {
+        "sensitivity": 0.5,
+        "counts": 20,
+        "dpitch": -0.7,
+        "expected": -0.7,
+        "errorDeg": 0
+      }
+    }
+  },
+  "keyboardNavigation": {
+    "report": "benchmarks/desktop-real/keyboard-nav.json",
+    "checks": {
+      "tabFocus": true,
+      "toolsMenu": true,
+      "finderIntro": true,
+      "tabOrder": true,
+      "focusTrap": true,
+      "radios": true,
+      "escape": true
+    },
+    "steps": [
+      {
+        "name": "tab-focuses-lobby-control",
+        "first": {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "Hide Discord support",
+          "cls": "es-discord-toggle",
+          "name": "",
+          "value": "",
+          "type": "button",
+          "checked": false,
+          "inDialog": false,
+          "x": 2271,
+          "y": 1249
+        },
+        "order": {
+          "idx": 152,
+          "toolsIdx": 9,
+          "n": 154
+        }
+      },
+      {
+        "name": "navigate-to-tools",
+        "steps": 27,
+        "atTools": {
+          "tag": "BUTTON",
+          "text": "Tools",
+          "aria": "",
+          "cls": "es-bar-btn es-tools-btn",
+          "name": "",
+          "value": "",
+          "type": "button",
+          "checked": false,
+          "inDialog": false,
+          "x": 2019,
+          "y": 31
+        },
+        "curIdx": 9
+      },
+      {
+        "name": "enter-opens-tools-menu",
+        "open": true,
+        "items": [
+          "Sensitivity Finder",
+          "Sens tools",
+          "Backups"
+        ],
+        "active": "Tools"
+      },
+      {
+        "name": "enter-opens-finder-intro",
+        "menuItem": {
+          "tag": "BUTTON",
+          "text": "Sensitivity Finder",
+          "aria": "",
+          "cls": "es-bar-btn",
+          "name": "",
+          "value": "",
+          "type": "button",
+          "checked": false,
+          "inDialog": false,
+          "x": 1951,
+          "y": 89
+        },
+        "intro": {
+          "screen": "intro",
+          "phase": "idle",
+          "rootHidden": false,
+          "goal": [
+            "novice:false",
+            "experienced:true"
+          ],
+          "mode": [
+            "hipfire:false",
+            "adsScope:true"
+          ],
+          "total": "43 trials · ~12 min",
+          "focusedInDialog": true
+        },
+        "introActive": {
+          "tag": "SECTION",
+          "text": "Guided blind calibration Sensitivity Finder Find",
+          "aria": "",
+          "cls": "sf-dialog",
+          "name": "",
+          "value": "",
+          "type": "",
+          "checked": false,
+          "inDialog": true,
+          "x": 1280,
+          "y": 720
+        }
+      },
+      {
+        "name": "dialog-tab-order-and-focus-trap",
+        "count": 13,
+        "firstLabel": "BUTTON:Close Sensitivity Finder",
+        "lastLabel": "BUTTON:Retest",
+        "seq": [
+          "BUTTON:Close Sensitivity Finder",
+          "INPUT:dpi",
+          "INPUT:sens",
+          "INPUT:sf-goal",
+          "INPUT:sf-mode",
+          "BUTTON:Start calibration →",
+          "BUTTON:Clear history",
+          "BUTTON:View",
+          "BUTTON:Retest",
+          "BUTTON:View"
+        ],
+        "guardTabs": 1,
+        "atLast": "BUTTON:Retest",
+        "wrapFwd": "BUTTON:Close Sensitivity Finder",
+        "wrapBack": "BUTTON:Retest",
+        "fwdWraps": true,
+        "backWraps": true,
+        "focusedInDialog": true
+      },
+      {
+        "name": "radio-arrows-space",
+        "radioSteps": 4,
+        "onGoal": {
+          "name": "sf-goal",
+          "value": "experienced",
+          "checked": true
+        },
+        "afterLeft": [
+          "novice:true",
+          "experienced:false"
+        ],
+        "afterRight": [
+          "novice:false",
+          "experienced:true"
+        ],
+        "onMode": {
+          "name": "sf-mode",
+          "value": "adsScope",
+          "checked": true
+        },
+        "leftMode": {
+          "mode": [
+            "hipfire:true",
+            "adsScope:false"
+          ],
+          "total": "25 trials · ~6 min"
+        },
+        "rightMode": {
+          "mode": [
+            "hipfire:false",
+            "adsScope:true"
+          ],
+          "total": "43 trials · ~12 min"
+        },
+        "afterSpace": {
+          "mode": [
+            "hipfire:false",
+            "adsScope:true"
+          ],
+          "total": "43 trials · ~12 min"
+        }
+      },
+      {
+        "name": "escape-closes-finder",
+        "closed": {
+          "screen": "closed",
+          "phase": "idle",
+          "rootHidden": true,
+          "goal": [
+            "novice:false",
+            "experienced:true"
+          ],
+          "mode": [
+            "hipfire:false",
+            "adsScope:true"
+          ],
+          "total": "43 trials · ~12 min",
+          "focusedInDialog": false
+        }
+      }
+    ]
+  },
+  "finderHipfireRealInput": {
+    "report": "benchmarks/desktop-real/hipfire-session.json",
+    "method": "Full 25-trial hipfire UI session driven with real evdev input through the raw helper; closed-loop autopilot planned hand counts with a synthetic trained-hand optimum 0.34 (not a human player) and clicked via Desk Relative Mouse. Blank warm-up trial was run with no input; Esc was pressed with real Desk Keyboard mid-trial t4.",
+    "trials": 25,
+    "allValid": true,
+    "checks": {
+      "blank": true,
+      "retrySame": true,
+      "escAutoPause": true,
+      "escResume": true,
+      "full": true
+    },
+    "blankTrial": {
+      "phase": "interrupted",
+      "trialCount": 0,
+      "pending": "t1",
+      "retryVisible": true,
+      "retryRect": {
+        "x": 1181,
+        "y": 819
+      },
+      "message": "No valid result was recorded for this trial (no shots or no tracking frames). Your progress is unchanged — retry this trial.",
+      "locked": true,
+      "lead": ""
+    },
+    "retry": {
+      "trial": {
+        "id": "t1",
+        "taskId": "flick",
+        "scenario": "flick",
+        "sens": 0.5,
+        "zoom": false,
+        "zoomKind": null,
+        "multiplier": null,
+        "phase": "warmup"
+      },
+      "trialCount": 0,
+      "sens": 0.5
+    },
+    "escAutoPause": {
+      "count": 3,
+      "pending": {
+        "id": "t4",
+        "taskId": "switching",
+        "sens": 1.261,
+        "zoom": false,
+        "zoomKind": null,
+        "multiplier": null
+      },
+      "sensAfterPause": 0.5,
+      "lead": "Paused automatically because pointer lock was released (Esc, Alt-Tab or another window took focus). Your progress is saved and the interrupted trial was not counted. Your original sensitivity (0.500) is active while paused; resuming re-enters trial 4 of 25 · Target switching."
+    },
+    "escResume": {
+      "waiting": {
+        "screen": "running",
+        "phase": "waiting",
+        "trial": {
+          "id": "t4",
+          "taskId": "switching",
+          "scenario": "switching",
+          "sens": 1.261,
+          "zoom": false,
+          "zoomKind": null,
+          "multiplier": null,
+          "phase": "coarse"
+        },
+        "trialCount": 3,
+        "sens": 1.261,
+        "stored": {}
+      },
+      "inRound": {
+        "phase": "in-round",
+        "trial": {
+          "id": "t4",
+          "taskId": "switching",
+          "scenario": "switching",
+          "sens": 1.261,
+          "zoom": false,
+          "zoomKind": null,
+          "multiplier": null,
+          "phase": "coarse"
+        },
+        "trialCount": 3,
+        "sens": 1.261,
+        "stored": {}
+      }
+    },
+    "result": {
+      "recSens": 0.346,
+      "currentSens": 0.5,
+      "choseCurrent": false,
+      "confidence": 59,
+      "confidenceLabel": "Medium",
+      "trialCount": 25,
+      "countedTrials": 24,
+      "fit": {
+        "n": 24,
+        "r2": 0.853,
+        "sigma": 5.18,
+        "peakLog": -1.062,
+        "curvature": -102.54,
+        "flat": false,
+        "amplitude": 65.367,
+        "taskBias": {
+          "tracking": 8.739,
+          "flick": -14.67,
+          "micro": 8.044,
+          "switching": -2.112
+        }
+      }
+    },
+    "hiddenHandOptimum": 0.34,
+    "pctErrorVsHiddenOptimum": 1.76,
+    "final": {
+      "screen": "results",
+      "trialCount": 25,
+      "sens": 0.5,
+      "stored": {},
+      "history": 1
+    }
+  },
+  "finderFlows": {
+    "report": "benchmarks/desktop-real/finder-flows.json",
+    "checks": {
+      "apply": true,
+      "undo": true,
+      "discard": true,
+      "abort": true,
+      "pausePersistence": true
+    },
+    "applied": {
+      "status": "Applied 0.346 to the trainer.",
+      "sens": 0.346,
+      "stored": {},
+      "history": "applied",
+      "undo": true
+    },
+    "sensToolsApplied": {
+      "title": "Sensitivity tools",
+      "val": 0.346,
+      "dpi": 800,
+      "edpi": "276.8",
+      "cm": "47.2",
+      "inch": "18.58"
+    },
+    "historyView": {
+      "title": "Your sensitivity is ready.",
+      "undo": true,
+      "applyDisabled": true,
+      "status": "Applied 0.346 on Dec 24 12:10 PM."
+    },
+    "undone": {
+      "status": "Reverted to 0.500 (the sensitivity before Apply).",
+      "sens": 0.5,
+      "stored": {},
+      "history": null,
+      "applyDisabled": false
+    },
+    "sensToolsUndone": {
+      "title": "Sensitivity tools",
+      "val": 0.5,
+      "dpi": 800,
+      "edpi": "400",
+      "cm": "32.7",
+      "inch": "12.86"
+    },
+    "discard": {
+      "beforeReload": {
+        "trial": "t2",
+        "trialSens": 0.079,
+        "count": 1,
+        "active": "running",
+        "sens": 0.079
+      },
+      "restoredAfterReload": {
+        "ok": true,
+        "sens": 0.5,
+        "waitedMs": 613
+      },
+      "afterReload": {
+        "launcher": "Resume Finder",
+        "hasActive": true,
+        "sens": 0.5,
+        "stored": {},
+        "active": "running"
+      },
+      "banner": {
+        "text": "SESSION IN PROGRESS | Trial 2 of 25 · Coarse scan | Started Dec 24 12:15 PM · Experienced aimer · Hipfire only · 800 DPI. Your original sensitivity (0.500) is restored before resuming. | Resume session Discard",
+        "discard": true,
+        "resume": true
+      }
+    },
+    "discarded": {
+      "screen": "intro",
+      "active": false,
+      "sens": 0.5,
+      "stored": {},
+      "banner": false
+    },
+    "aborted": {
+      "screen": "intro",
+      "active": false,
+      "sens": 0.5,
+      "stored": {},
+      "message": "Session ended — your original sensitivity was restored."
+    },
+    "pausePersistence": {
+      "t2Before": {
+        "trial": {
+          "id": "t2",
+          "taskId": "micro",
+          "scenario": "micro",
+          "sens": 0.079,
+          "zoom": false,
+          "zoomKind": null,
+          "multiplier": null,
+          "phase": "coarse"
+        },
+        "count": 1
+      },
+      "pausedManual": {
+        "count": 1,
+        "pending": {
+          "id": "t2",
+          "taskId": "micro",
+          "sens": 0.079,
+          "zoom": false,
+          "zoomKind": null,
+          "multiplier": null
+        },
+        "sens": 0.5,
+        "lead": "Your progress is saved. Your original sensitivity (0.500) is active while paused; resuming picks up at trial 2 of 25 · Micro precision."
+      },
+      "closedPaused": {
+        "screen": "closed",
+        "launcher": "Resume Finder",
+        "hasActive": true,
+        "sens": 0.5
+      },
+      "restoredPaused": {
+        "ok": true,
+        "sens": 0.5,
+        "waitedMs": 0
+      },
+      "afterReloadPaused": {
+        "launcher": "Resume Finder",
+        "hasActive": true,
+        "sens": 0.5,
+        "active": "paused"
+      },
+      "reopenedPaused": {
+        "screen": "paused",
+        "count": 1,
+        "pending": {
+          "id": "t2",
+          "taskId": "micro",
+          "sens": 0.079,
+          "zoom": false,
+          "zoomKind": null,
+          "multiplier": null
+        },
+        "sens": 0.5,
+        "lead": "Your progress is saved. Your original sensitivity (0.500) is active while paused; resuming picks up at trial 2 of 25 · Micro precision.",
+        "progress": "PROGRESS\n1 / 25 trials\nNEXT PHASE\nCoarse scan\nGOAL\nExperienced aimer\nMODE\nHipfire only\nSETUP\n800 DPI · 0.500 sens\nSAVED\n"
+      },
+      "resumed": {
+        "screen": "running",
+        "phase": "waiting",
+        "trial": {
+          "id": "t2",
+          "taskId": "micro",
+          "scenario": "micro",
+          "sens": 0.079,
+          "zoom": false,
+          "zoomKind": null,
+          "multiplier": null,
+          "phase": "coarse"
+        },
+        "trialCount": 1,
+        "sens": 0.079
+      },
+      "cleaned": {
+        "active": false,
+        "sens": 0.5,
+        "stored": {}
+      }
+    }
+  },
+  "finderAdsScopeRealInput": {
+    "report": "benchmarks/desktop-real/adsscope-session.json",
+    "method": "Full 43-trial hipfire + ADS/scope UI session with real evdev input; closed-loop autopilot hidden hand optimum 0.34 with ADS/scope hand expectations 1.2/0.8 (not a human player). Esc was pressed with real Desk Keyboard during blind ADS trial t28 (multiplier 1.2).",
+    "trials": 43,
+    "allValid": true,
+    "checks": {
+      "zoomAutoPause": true,
+      "zoomResume": true,
+      "full": true,
+      "zoomYawAds": true,
+      "zoomYawScope": true,
+      "apply": true,
+      "undo": true
+    },
+    "escAutoPause": {
+      "during": {
+        "sens": 0.308,
+        "stored": {
+          "aspectMethod": "fill",
+          "screenScaling": "stretch",
+          "resolution": "native",
+          "textReadability": "enhanced",
+          "renderScale": 1,
+          "renderEveryNthFrame": 1,
+          "frameMode": "unlimited",
+          "maxFps": 0,
+          "lowLatency": false,
+          "lowLatencyRev": 3,
+          "shadows": true,
+          "showPerformance": false,
+          "viewModel": true,
+          "viewModelFov": 70,
+          "viewModelHand": "right",
+          "viewModelGun": "vandal",
+          "tracers": true,
+          "adsMode": "toggle",
+          "defaultToWalk": false,
+          "crouchToggle": false,
+          "scrollWeaponSwitch": false,
+          "autoRestartOnDeath": true,
+          "autoRestartOnWin": false,
+          "invertMouseY": false,
+          "rawInputBuffer": true,
+          "nvidiaReflex": "boost",
+          "adsSensitivity": 1.2,
+          "scopedSensitivity": 1,
+          "flashLook": "full",
+          "flashSoftLuma": 0.4,
+          "enemyHighlightEnabled": true,
+          "enemyHighlightColor": "#ffec03",
+          "enemyHighlightWidth": 1,
+          "enemyHighlightStrength": 1,
+          "enemyHighlightFarWiden": true,
+          "ballColor": null,
+          "startCountdown": 3,
+          "targetPulse": true,
+          "hitBursts": true,
+          "killBanners": true,
+          "minimapSize": 190,
+          "minimapZoom": 1.5,
+          "minimapZoomRev": 1,
+          "minimapRotates": false,
+          "minimapCentered": true,
+          "minimapVisionCones": true,
+          "minimapRegionNames": true,
+          "botPositions": "easy",
+          "headshotEffect": "flash",
+          "bulletHoles": "game",
+          "bulletHoleTint": "#ffff00",
+          "bulletHoleScale": 1,
+          "bulletHoleSeconds": 2
+        },
+        "phase": "in-round"
+      },
+      "paused": {
+        "screen": "paused",
+        "phase": "paused",
+        "trialCount": 25,
+        "pending": {
+          "id": "t28",
+          "taskId": "ads",
+          "sens": 0.308,
+          "zoom": true,
+          "zoomKind": "ads",
+          "multiplier": 1.2
+        },
+        "sens": 0.5,
+        "stored": {
+          "aspectMethod": "fill",
+          "screenScaling": "stretch",
+          "resolution": "native",
+          "textReadability": "enhanced",
+          "renderScale": 1,
+          "renderEveryNthFrame": 1,
+          "frameMode": "unlimited",
+          "maxFps": 0,
+          "lowLatency": false,
+          "lowLatencyRev": 3,
+          "shadows": true,
+          "showPerformance": false,
+          "viewModel": true,
+          "viewModelFov": 70,
+          "viewModelHand": "right",
+          "viewModelGun": "vandal",
+          "tracers": true,
+          "adsMode": "toggle",
+          "defaultToWalk": false,
+          "crouchToggle": false,
+          "scrollWeaponSwitch": false,
+          "autoRestartOnDeath": true,
+          "autoRestartOnWin": false,
+          "invertMouseY": false,
+          "rawInputBuffer": true,
+          "nvidiaReflex": "boost",
+          "adsSensitivity": 1,
+          "scopedSensitivity": 1,
+          "flashLook": "full",
+          "flashSoftLuma": 0.4,
+          "enemyHighlightEnabled": true,
+          "enemyHighlightColor": "#ffec03",
+          "enemyHighlightWidth": 1,
+          "enemyHighlightStrength": 1,
+          "enemyHighlightFarWiden": true,
+          "ballColor": null,
+          "startCountdown": 3,
+          "targetPulse": true,
+          "hitBursts": true,
+          "killBanners": true,
+          "minimapSize": 190,
+          "minimapZoom": 1.5,
+          "minimapZoomRev": 1,
+          "minimapRotates": false,
+          "minimapCentered": true,
+          "minimapVisionCones": true,
+          "minimapRegionNames": true,
+          "botPositions": "easy",
+          "headshotEffect": "flash",
+          "bulletHoles": "game",
+          "bulletHoleTint": "#ffff00",
+          "bulletHoleScale": 1,
+          "bulletHoleSeconds": 2
+        },
+        "pausedLead": "Paused automatically because pointer lock was released (Esc, Alt-Tab or another window took focus). Your progress is saved and the interrupted trial was not counted. Your original sensitivity (0.500) is active while paused; resuming re-enters trial 26 of 43 · ADS flicking.",
+        "lock": false
+      }
+    },
+    "escResume": {
+      "waiting": {
+        "screen": "running",
+        "phase": "waiting",
+        "trial": {
+          "id": "t28",
+          "taskId": "ads",
+          "scenario": "ads",
+          "sens": 0.308,
+          "zoom": true,
+          "zoomKind": "ads",
+          "multiplier": 1.2,
+          "phase": "ads"
+        },
+        "trialCount": 25,
+        "sens": 0.308,
+        "stored": {
+          "aspectMethod": "fill",
+          "screenScaling": "stretch",
+          "resolution": "native",
+          "textReadability": "enhanced",
+          "renderScale": 1,
+          "renderEveryNthFrame": 1,
+          "frameMode": "unlimited",
+          "maxFps": 0,
+          "lowLatency": false,
+          "lowLatencyRev": 3,
+          "shadows": true,
+          "showPerformance": false,
+          "viewModel": true,
+          "viewModelFov": 70,
+          "viewModelHand": "right",
+          "viewModelGun": "vandal",
+          "tracers": true,
+          "adsMode": "toggle",
+          "defaultToWalk": false,
+          "crouchToggle": false,
+          "scrollWeaponSwitch": false,
+          "autoRestartOnDeath": true,
+          "autoRestartOnWin": false,
+          "invertMouseY": false,
+          "rawInputBuffer": true,
+          "nvidiaReflex": "boost",
+          "adsSensitivity": 1.2,
+          "scopedSensitivity": 1,
+          "flashLook": "full",
+          "flashSoftLuma": 0.4,
+          "enemyHighlightEnabled": true,
+          "enemyHighlightColor": "#ffec03",
+          "enemyHighlightWidth": 1,
+          "enemyHighlightStrength": 1,
+          "enemyHighlightFarWiden": true,
+          "ballColor": null,
+          "startCountdown": 3,
+          "targetPulse": true,
+          "hitBursts": true,
+          "killBanners": true,
+          "minimapSize": 190,
+          "minimapZoom": 1.5,
+          "minimapZoomRev": 1,
+          "minimapRotates": false,
+          "minimapCentered": true,
+          "minimapVisionCones": true,
+          "minimapRegionNames": true,
+          "botPositions": "easy",
+          "headshotEffect": "flash",
+          "bulletHoles": "game",
+          "bulletHoleTint": "#ffff00",
+          "bulletHoleScale": 1,
+          "bulletHoleSeconds": 2
+        }
+      },
+      "inRound": {
+        "phase": "in-round",
+        "sens": 0.308,
+        "stored": {
+          "aspectMethod": "fill",
+          "screenScaling": "stretch",
+          "resolution": "native",
+          "textReadability": "enhanced",
+          "renderScale": 1,
+          "renderEveryNthFrame": 1,
+          "frameMode": "unlimited",
+          "maxFps": 0,
+          "lowLatency": false,
+          "lowLatencyRev": 3,
+          "shadows": true,
+          "showPerformance": false,
+          "viewModel": true,
+          "viewModelFov": 70,
+          "viewModelHand": "right",
+          "viewModelGun": "vandal",
+          "tracers": true,
+          "adsMode": "toggle",
+          "defaultToWalk": false,
+          "crouchToggle": false,
+          "scrollWeaponSwitch": false,
+          "autoRestartOnDeath": true,
+          "autoRestartOnWin": false,
+          "invertMouseY": false,
+          "rawInputBuffer": true,
+          "nvidiaReflex": "boost",
+          "adsSensitivity": 1.2,
+          "scopedSensitivity": 1,
+          "flashLook": "full",
+          "flashSoftLuma": 0.4,
+          "enemyHighlightEnabled": true,
+          "enemyHighlightColor": "#ffec03",
+          "enemyHighlightWidth": 1,
+          "enemyHighlightStrength": 1,
+          "enemyHighlightFarWiden": true,
+          "ballColor": null,
+          "startCountdown": 3,
+          "targetPulse": true,
+          "hitBursts": true,
+          "killBanners": true,
+          "minimapSize": 190,
+          "minimapZoom": 1.5,
+          "minimapZoomRev": 1,
+          "minimapRotates": false,
+          "minimapCentered": true,
+          "minimapVisionCones": true,
+          "minimapRegionNames": true,
+          "botPositions": "easy",
+          "headshotEffect": "flash",
+          "bulletHoles": "game",
+          "bulletHoleTint": "#ffff00",
+          "bulletHoleScale": 1,
+          "bulletHoleSeconds": 2
+        }
+      }
+    },
+    "yaw": {
+      "ads": {
+        "trialId": "t28",
+        "sens": 0.308,
+        "multiplier": 1.2,
+        "ok": true,
+        "dyaw": -1.7248,
+        "expectedZoom": -1.7248,
+        "errorDeg": 0,
+        "expectedHip": -2.156,
+        "zoomMul": 1.5,
+        "tries": [
+          {
+            "dyaw": -1.7248,
+            "errZoom": 0,
+            "errHip": 0.4312
+          }
+        ]
+      },
+      "scope": {
+        "trialId": "t37",
+        "phase": "scope",
+        "sens": 0.308,
+        "multiplier": 1.2,
+        "liveSens": 0.308,
+        "liveStored": {
+          "aspectMethod": "fill",
+          "screenScaling": "stretch",
+          "resolution": "native",
+          "textReadability": "enhanced",
+          "renderScale": 1,
+          "renderEveryNthFrame": 1,
+          "frameMode": "unlimited",
+          "maxFps": 0,
+          "lowLatency": false,
+          "lowLatencyRev": 3,
+          "shadows": true,
+          "showPerformance": false,
+          "viewModel": true,
+          "viewModelFov": 70,
+          "viewModelHand": "right",
+          "viewModelGun": "vandal",
+          "tracers": true,
+          "adsMode": "toggle",
+          "defaultToWalk": false,
+          "crouchToggle": false,
+          "scrollWeaponSwitch": false,
+          "autoRestartOnDeath": true,
+          "autoRestartOnWin": false,
+          "invertMouseY": false,
+          "rawInputBuffer": true,
+          "nvidiaReflex": "boost",
+          "adsSensitivity": 1.2,
+          "scopedSensitivity": 1.2,
+          "flashLook": "full",
+          "flashSoftLuma": 0.4,
+          "enemyHighlightEnabled": true,
+          "enemyHighlightColor": "#ffec03",
+          "enemyHighlightWidth": 1,
+          "enemyHighlightStrength": 1,
+          "enemyHighlightFarWiden": true,
+          "ballColor": null,
+          "startCountdown": 3,
+          "targetPulse": true,
+          "hitBursts": true,
+          "killBanners": true,
+          "minimapSize": 190,
+          "minimapZoom": 1.5,
+          "minimapZoomRev": 1,
+          "minimapRotates": false,
+          "minimapCentered": true,
+          "minimapVisionCones": true,
+          "minimapRegionNames": true,
+          "botPositions": "easy",
+          "headshotEffect": "flash",
+          "bulletHoles": "game",
+          "bulletHoleTint": "#ffff00",
+          "bulletHoleScale": 1,
+          "bulletHoleSeconds": 2
+        },
+        "ok": true,
+        "dyaw": -1.0349,
+        "expectedZoom": -1.0349,
+        "errorDeg": 0,
+        "expectedHip": -2.156,
+        "zoomMul": 2.5,
+        "tries": [
+          {
+            "dyaw": -1.0349,
+            "errZoom": 0,
+            "errHip": 1.1211
+          }
+        ]
+      }
+    },
+    "result": {
+      "recSens": 0.308,
+      "currentSens": 0.5,
+      "choseCurrent": false,
+      "confidence": 64,
+      "confidenceLabel": "Medium",
+      "trialCount": 43,
+      "countedTrials": 24,
+      "fit": {
+        "n": 24,
+        "r2": 0.87,
+        "sigma": 5.577,
+        "peakLog": -1.177,
+        "curvature": -57.169,
+        "flat": false,
+        "amplitude": 91.39,
+        "taskBias": {
+          "tracking": 9.493,
+          "flick": -8.125,
+          "micro": 4.852,
+          "switching": -6.22
+        }
+      },
+      "ads": {
+        "multiplier": 1,
+        "tested": [
+          {
+            "multiplier": 0.8,
+            "score": 36.949,
+            "mean": 37.008,
+            "trials": 3,
+            "blindCode": "C"
+          },
+          {
+            "multiplier": 1,
+            "score": 45.26,
+            "mean": 43.762,
+            "trials": 3,
+            "blindCode": "D"
+          },
+          {
+            "multiplier": 1.2,
+            "score": 47.71,
+            "mean": 50.915,
+            "trials": 3,
+            "blindCode": "A"
+          }
+        ]
+      },
+      "scoped": {
+        "multiplier": 1,
+        "tested": [
+          {
+            "multiplier": 0.8,
+            "score": 55.683,
+            "mean": 56.59,
+            "trials": 3,
+            "blindCode": "D"
+          },
+          {
+            "multiplier": 1,
+            "score": 82.7,
+            "mean": 82.312,
+            "trials": 3,
+            "blindCode": "C"
+          },
+          {
+            "multiplier": 1.2,
+            "score": 73.538,
+            "mean": 73.283,
+            "trials": 3,
+            "blindCode": "A"
+          }
+        ]
+      }
+    },
+    "hiddenHandOptimum": 0.34,
+    "pctErrorVsHiddenOptimum": -9.41,
+    "applied": {
+      "status": "Applied 0.308 to the trainer.",
+      "sens": 0.308,
+      "ads": 1,
+      "scoped": 1,
+      "history": "applied"
+    },
+    "undone": {
+      "status": "Reverted to 0.500 (the sensitivity before Apply).",
+      "sens": 0.5,
+      "ads": 1,
+      "scoped": 1,
+      "history": null
+    }
+  },
+  "parityNormalDrill": {
+    "report": "benchmarks/desktop-real/parity-layout1.json",
+    "card": "Layout 1Aim RushAngle holding",
+    "method": "Real pointer-lock click, real right mouse held for Vandal ADS, ydotool KEY_W held 450 ms, real raw aim + real left click on Aim Rush — Layout 1.",
+    "ads": {
+      "yawBefore": -179.97666076989537,
+      "yawAfter": 177.22333923010464,
+      "dyaw": -2.7999999999999545,
+      "expected": -2.8000000000000003,
+      "error": 4.574118861455645e-14
+    },
+    "movement": {
+      "from": [
+        -3.05,
+        -10.57
+      ],
+      "to": [
+        -3.1246437151137387,
+        -9.030949464367731
+      ],
+      "meters": 1.540859576806386
+    },
+    "shooting": {
+      "hitRateBefore": null,
+      "hitRateAfter": 100,
+      "attempts": 1
+    },
+    "checks": {
+      "ads": true,
+      "movement": true,
+      "shooting": true
+    },
+    "note": "ADS yaw is exact (0.07 x 0.5 / 1.25 = 0.028 deg/count) and W displacement matches the headless functional test (1.5409 m vs 1.541 m); gameplay code is unchanged from upstream except the Linux raw-input bridge and CachyOS rendering defaults (see LINUX.md)."
+  },
+  "settingsRealFlows": {
+    "report": "benchmarks/desktop-real/settings-report.json",
+    "checks": {
+      "sensitivity": true,
+      "zoomInputs": true,
+      "invertSwitch": true,
+      "videoFrameLimit": true,
+      "audio": true,
+      "finalDefaults": true
+    },
+    "sensitivity55": {
+      "input": 0.55,
+      "lobby": 0.55,
+      "localStorage": "0.55"
+    },
+    "sensitivity55Reload": {
+      "input": 0.55,
+      "lobby": 0.55
+    },
+    "sensitivityRestored": {
+      "lobby": 0.5,
+      "stored": null
+    },
+    "zoomInputs": {
+      "ads": {
+        "stored": 1.1,
+        "input": 1.1
+      },
+      "scoped": {
+        "stored": 0.9,
+        "input": 0.9
+      }
+    },
+    "zoomRestored": {
+      "ads": 1,
+      "scoped": 1
+    },
+    "invertSwitch": {
+      "on": true,
+      "off": false
+    },
+    "videoFrameLimit": {
+      "before": "unlimited",
+      "matchDisplay": "refresh",
+      "backUnlimited": "unlimited"
+    },
+    "audio": {
+      "input65": 65,
+      "keys": [
+        "al-audio-settings-v1"
+      ]
+    },
+    "afterReload": {
+      "sens": 0.5,
+      "ads": 1,
+      "scoped": 1,
+      "invert": false,
+      "frameMode": "unlimited",
+      "audio": [
+        [
+          "al-audio-settings-v1",
+          {
+            "enabled": true,
+            "fireKit": "gunVandal",
+            "hitSound": true,
+            "hitKit": "ding",
+            "killSound": true,
+            "killKit": "skinGaia",
+            "volume": 0.7
+          }
+        ]
+      ],
+      "lobbyOk": true
+    }
+  },
+  "backupsNativeDialogs": {
+    "report": "benchmarks/desktop-real/backups-report.json",
+    "checks": {
+      "create": true,
+      "export": true,
+      "openFolder": true,
+      "importRelaunch": true
+    },
+    "create": {
+      "status": "Backup saved.",
+      "dir": "/tmp/opencode/prof-desktop-real2/AimTrainer-Backups/2026-12-24_12-33-57 manual",
+      "listFirst": "Today 12:33 PM | Saved by you · 0.1 MB"
+    },
+    "export": {
+      "dialogTitle": "Choose where to save the backup",
+      "method": "KDE portal folder dialog navigated with real mouse clicks (cachyos -> tmp -> opencode -> backup-export -> Open)",
+      "dest": "/tmp/opencode/backup-export/AimTrainer backup 2026-12-24_12-42-38",
+      "files": [
+        "Local Storage/leveldb",
+        "backup.json"
+      ],
+      "status": "Exported to /tmp/opencode/backup-export/AimTrainer backup 2026-12-24_12-42-38",
+      "dolphinWindow": "AimTrainer backup 2026-12-24_12-42-38"
+    },
+    "openFolder": {
+      "dialogTitle": null,
+      "method": "Open backups folder button",
+      "window": "AimTrainer-Backups — Dolphin",
+      "path": "/tmp/opencode/prof-desktop-real2/AimTrainer-Backups"
+    },
+    "import": {
+      "confirm": "Import a backup folder? Your current data is backed up first, then the app restarts with the imported data.",
+      "dialogTitle": "Choose an AimTrainer backup folder",
+      "picked": "/tmp/opencode/backup-export/AimTrainer backup 2026-12-24_12-42-38",
+      "importedDir": "/tmp/opencode/prof-desktop-real2/AimTrainer-Backups/2026-12-24_12-45-14 imported",
+      "relaunch": {
+        "oldMount": "/tmp/.mount_openVa2zSpPg",
+        "newMount": "/tmp/.mount_openVagB9Uph",
+        "newPids": [
+          80512,
+          80530
+        ],
+        "relaunchedAt": "2026-12-24T12:45:14"
+      },
+      "afterRelaunch": {
+        "lobby": true,
+        "sens": 0.5,
+        "history": 2,
+        "raw": {
+          "available": true,
+          "devices": [
+            "event7",
+            "event25",
+            "event3"
+          ],
+          "testMode": false
+        },
+        "finder": "closed"
+      }
+    },
+    "listAfter": [
+      "Today 12:45 PM | Before a restore · 0.1 MB | RESTORE | EXPORT",
+      "Today 12:45 PM | Automatic (app start) · 0.1 MB | RESTORE | EXPORT",
+      "Today 12:45 PM | Imported · 0.1 MB | RESTORE | EXPORT",
+      "Today 12:42 PM | Exported · 0.1 MB | RESTORE | EXPORT",
+      "Today 12:33 PM | Saved by you · 0.1 MB | RESTORE | EXPORT",
+      "Today 11:45 AM | Automatic (app start) · 0.0 MB | RESTORE | EXPORT"
+    ]
+  },
+  "evidence": {
+    "screenshots": [
+      "benchmarks/desktop-real/01-lobby-cold.png",
+      "benchmarks/desktop-real/02-finder-intro.png",
+      "benchmarks/desktop-real/03-blank-trial-retry.png",
+      "benchmarks/desktop-real/04-auto-paused-esc.png",
+      "benchmarks/desktop-real/05-results-hipfire.png",
+      "benchmarks/desktop-real/06-sens-tools-applied.png",
+      "benchmarks/desktop-real/08-paused-after-reload.png",
+      "benchmarks/desktop-real/09-zoom-auto-paused.png",
+      "benchmarks/desktop-real/10-adsscope-results.png",
+      "benchmarks/desktop-real/11-adsscope-applied.png",
+      "benchmarks/desktop-real/12-backup-export-dialog.jpg",
+      "benchmarks/desktop-real/13-open-backups-folder.png",
+      "benchmarks/desktop-real/14-backups-after-import.png",
+      "benchmarks/desktop-real/15-backup-import-dialog.jpg"
+    ],
+    "logs": [
+      "benchmarks/desktop-real/cold-launch.log",
+      "benchmarks/desktop-real/real-session-helper.log",
+      "benchmarks/desktop-real/hipfire-session.log",
+      "benchmarks/desktop-real/adsscope-session.log",
+      "benchmarks/desktop-real/finder-flows.log"
+    ],
+    "rawReports": [
+      "benchmarks/desktop-real/keyboard-nav.json",
+      "benchmarks/desktop-real/hipfire-session.json",
+      "benchmarks/desktop-real/finder-flows.json",
+      "benchmarks/desktop-real/adsscope-session.json",
+      "benchmarks/desktop-real/parity-layout1.json",
+      "benchmarks/desktop-real/settings-report.json",
+      "benchmarks/desktop-real/backups-report.json"
+    ]
+  },
+  "checks": {
+    "coldLaunchRealWayland": true,
+    "coldLaunchNoTestModeEnv": true,
+    "coldLaunchPhysicalMice": true,
+    "coldLaunchZeroPageErrors": true,
+    "keyboardNavTabFocus": true,
+    "keyboardNavToolsMenu": true,
+    "keyboardNavFinderIntro": true,
+    "keyboardNavTabOrder": true,
+    "keyboardNavFocusTrap": true,
+    "keyboardNavRadioArrowsSpace": true,
+    "keyboardNavEscape": true,
+    "realClickPointerLock": true,
+    "realInputForwarded": true,
+    "escReleasesPointerLock": true,
+    "noStuckGrabWhilePaused": true,
+    "resumeReacquiresLock": true,
+    "hipfireYawExact": true,
+    "pitchExact": true,
+    "finderBlankTrialRejected": true,
+    "finderRetrySameTrial": true,
+    "finderEscAutoPause": true,
+    "finderEscAutoPauseRestoresSens": true,
+    "finderEscResumeSameTrial": true,
+    "finderZoomPauseRestoresMultiplier": true,
+    "finderZoomResumeRestoresMultiplier": true,
+    "finderHipfireFullRealSession": true,
+    "finderHipfireAccuracyNearHiddenOpt": true,
+    "finderAdsScopeFullRealSession": true,
+    "finderAdsScopeAccuracyNearHiddenOpt": true,
+    "finderAdsYawMathExact": true,
+    "finderScopeYawMathExact": true,
+    "finderApplySensToolsShowsApplied": true,
+    "finderUndoSensToolsRestores": true,
+    "finderDiscardAfterReload": true,
+    "finderAbortMidSession": true,
+    "finderManualPauseCloseReloadResume": true,
+    "finderAdsScopeApplyUndo": true,
+    "parityAdsYawExact": true,
+    "parityMovementMatchesHeadless": true,
+    "parityShootingRegistersHit": true,
+    "settingsRealFlows": true,
+    "backupsNativeDialogs": true
+  }
+}

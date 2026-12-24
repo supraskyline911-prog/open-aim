@@ -1,0 +1,39 @@
+11:10:24 connected
+11:10:24 start screen results done 25
+11:10:24 results {"recSens":0.346,"currentSens":0.5,"choseCurrent":false,"trialCount":25,"confidence":59,"confidenceLabel":"Medium"}
+11:10:25 applied {"status":"Applied 0.346 to the trainer.","sens":0.346,"stored":{},"history":"applied","undo":true}
+11:10:25 HOLD results-applied 3500ms
+11:10:31 sens tools {"title":"Sensitivity tools","val":0.346,"dpi":800,"edpi":"276.8","cm":"47.2","inch":"18.58"}
+11:10:31 HOLD sens-tools-applied 4500ms
+11:10:38 history view {"title":"Your sensitivity is ready.","undo":true,"applyDisabled":true,"status":"Applied 0.346 on Dec 24 12:10 PM."}
+11:10:40 undone {"status":"Reverted to 0.500 (the sensitivity before Apply).","sens":0.5,"stored":{},"history":null,"applyDisabled":false}
+11:10:42 sens tools {"title":"Sensitivity tools","val":0.5,"dpi":800,"edpi":"400","cm":"32.7","inch":"12.86"}
+11:10:42 HOLD sens-tools-undone 3500ms
+11:10:50 discard-session cue t1 flick sens 0.5 count 0
+11:10:57 played t1 score 52.324 valid true clicks 16
+11:11:01 before reload (discard) {"trial":"t2","count":1,"active":"running","sens":0.199}
+11:12:23 continue flows; state {"screen":"running","phase":"waiting","trial":"t2","count":1,"sens":0.199}
+11:12:23 before reload (discard, continue) {"trial":"t2","count":1,"active":"running","sens":0.199}
+11:12:59 continue flows; state {"screen":"running","phase":"waiting","trial":"t2","count":1,"sens":0.199}
+11:12:59 before reload (discard, continue) {"trial":"t2","count":1,"active":"running","sens":0.199}
+11:13:00 after reload (discard, continue) {"launcher":"Resume Finder","hasActive":true,"sens":0.199,"stored":{},"active":"running"}
+11:13:01 HOLD discard-banner 4500ms
+11:13:07 discarded {"screen":"intro","active":false,"sens":0.5,"stored":{},"banner":false}
+11:13:12 abort-session cue t1 flick sens 0.5 count 0
+11:15:11 pause/discard flows connected
+11:15:15 pause-session cue t1 flick sens 0.5 count 0
+11:15:21 played t1 score 60.265 valid true clicks 15
+11:15:26 manual paused {"count":1,"pending":"t2","sens":0.5,"lead":"Your progress is saved. Your original sensitivity (0.500) is active while paused"}
+11:15:26 HOLD paused-manual 4000ms
+11:15:33 after reload (paused) {"launcher":"Resume Finder","hasActive":true,"sens":0.5,"active":"paused","restoredPaused":{"ok":true,"sens":0.5,"waitedMs":0}}
+11:15:34 HOLD paused-after-reload 4500ms
+11:15:42 resumed t2 {"trial":"t2","sens":0.079,"liveSens":0.079,"count":1}
+11:15:44 pause check true
+11:15:49 discard2-session cue t1 flick sens 0.5 count 0
+11:15:56 played t1 score 65.23 valid true clicks 15
+11:15:59 before reload (discard2) {"trial":"t2","trialSens":0.079,"count":1,"active":"running","sens":0.079}
+11:16:01 after reload (discard2) {"launcher":"Resume Finder","hasActive":true,"sens":0.5,"stored":{},"active":"running","restored2":{"ok":true,"sens":0.5,"waitedMs":613}}
+11:16:02 HOLD discard-banner 4500ms
+11:16:08 discarded {"screen":"intro","active":false,"sens":0.5,"stored":{},"banner":false}
+11:16:09 checks {"apply":true,"undo":true,"discard":true,"abort":true,"pausePersistence":true}
+11:16:09 done

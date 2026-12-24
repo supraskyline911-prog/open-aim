@@ -447,8 +447,8 @@
     const id = "t" + (state.nextTrialId++);
     return { id, ...spec };
   }
-  function taskTrials(state, phase) { return state.trials.filter((t) => t.phase === phase); }
-  function countedHipTrials(state) { return state.trials.filter((t) => t.counted && HIP_TASKS.includes(t.taskId) && t.score !== null && t.phase !== "warmup"); }
+  function taskTrials(state, phase) { return state.trials.filter((t) => t.phase === phase && t.valid !== false); }
+  function countedHipTrials(state) { return state.trials.filter((t) => t.counted && HIP_TASKS.includes(t.taskId) && t.valid !== false && Number.isFinite(t.score) && t.phase !== "warmup"); }
 
   class FinderEngine {
     constructor(options = {}) {
@@ -503,14 +503,28 @@
     submitTrial(payload, options = {}) {
       const s = this.state;
       if (s.finished || !s.queue.length) throw new Error("No Finder trial is waiting for a result.");
-      const trial = s.queue.shift();
+      const trial = s.queue[0];
       const seq = s.trials.length;
       let scored;
       if (options.synthetic && payload && Number.isFinite(payload.score)) {
         scored = { taskId: trial.taskId, kind: TASKS[trial.taskId].kind, score: round3(clamp(payload.score, 0, 100)), valid: true, metrics: payload.metrics || {}, components: payload.components || {} };
       } else {
-        scored = scoreTrial(trial.taskId, payload, s.goal);
+        try { scored = scoreTrial(trial.taskId, payload, s.goal); }
+        catch (err) {
+          scored = { taskId: trial.taskId, kind: TASKS[trial.taskId].kind, score: 0, valid: false, metrics: {}, components: {}, error: String(err?.message || err) };
+        }
       }
+      // A blank/partial round (no shots for click tasks, no frames for tracking, or malformed args) is
+      // not evidence about sensitivity. Never shift the queue or record it: the UI offers Retry and
+      // resuming re-enters the same pending trial.
+      if (!scored.valid && !options.allowInvalid) {
+        return {
+          ...JSON.parse(JSON.stringify(trial)), seq, score: null, valid: false, invalid: true, taskKind: scored.kind,
+          metrics: scored.metrics || {}, components: scored.components || {}, reason: scored.error || "No valid shots or tracking frames were recorded.",
+          at: options.at || new Date().toISOString(),
+        };
+      }
+      s.queue.shift();
       const result = {
         ...trial, seq, score: scored.score, valid: scored.valid, taskKind: scored.kind,
         metrics: scored.metrics || {}, components: scored.components || {},

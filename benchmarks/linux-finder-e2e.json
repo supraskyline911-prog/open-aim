@@ -1,13 +1,13 @@
 {
-  "when": "2026-12-24T10:03:05.791Z",
+  "when": "2026-12-24T12:06:53.231Z",
   "ok": true,
-  "passed": 46,
-  "total": 46,
+  "passed": 50,
+  "total": 50,
   "appImage": {
     "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-    "bytes": 2052139555,
+    "bytes": 2052143608,
     "mib": 1957.1,
-    "sha256": "42c5bf9d477eebad16ad1601d8c969e406183f4ed52504288954b0dc0787c612"
+    "sha256": "5ce7a96b0f29a8dca42d4f9daa376d3d3bf84f51a9b8c9c41cf2f044a1a0c4fd"
   },
   "functional": {
     "passed": 7,
@@ -17,63 +17,63 @@
   "runs": {
     "hipfire": {
       "ok": true,
-      "passed": 29,
-      "total": 29,
-      "checks": 29,
+      "passed": 33,
+      "total": 33,
+      "checks": 33,
       "file": "benchmarks/linux-finder-e2e-hipfire.json",
-      "tag": "final-hipfire",
+      "tag": "hipfire-experienced",
       "mode": "hipfire",
       "goal": "experienced",
       "sens": 0.5,
       "dpi": 800,
-      "sessionSeconds": 392.6,
+      "sessionSeconds": 228.2,
       "result": {
         "version": 1,
-        "sessionId": "finder-1ocg6yy-my19wr1h",
-        "createdAt": "2026-12-24T08:02:00.293Z",
-        "finishedAt": "2026-12-24T08:08:32.215Z",
+        "sessionId": "finder-1t9zjus-my1ihk8o",
+        "createdAt": "2026-12-24T12:02:08.184Z",
+        "finishedAt": "2026-12-24T12:05:55.670Z",
         "goal": "experienced",
         "mode": "hipfire",
         "dpi": 800,
-        "seed": 3648881482,
+        "seed": 3947076676,
         "startSens": 0.5,
         "currentAds": 1,
         "currentScoped": 1,
         "currentSens": 0.5,
-        "recSens": 1.535,
-        "choseCurrent": false,
-        "hipSens": 1.535,
-        "edpi": 1228,
-        "cm360": 10.64,
-        "counts360": 3350,
+        "recSens": 0.5,
+        "choseCurrent": true,
+        "hipSens": 0.5,
+        "edpi": 400,
+        "cm360": 32.66,
+        "counts360": 10286,
         "confidence": 5,
         "confidenceLabel": "Low",
         "uncertainty": {
-          "lowSens": 0.418,
-          "highSens": 2,
-          "seLog": 0.7,
-          "seUi": 0.815,
-          "sigma": 11.718,
-          "r2": 0.372,
+          "lowSens": 0.136,
+          "highSens": 1.835,
+          "seLog": 0.634,
+          "seUi": 0.73,
+          "sigma": 1.738,
+          "r2": 0.33,
           "trials": 24,
-          "curvature": -218.671
+          "curvature": -1.303
         },
         "improvement": {
-          "points": 36.474,
-          "percent": 83.2,
+          "points": 0,
+          "percent": 0,
           "measured": true,
-          "predictedPoints": 21.378,
-          "beforeScore": 43.842,
-          "afterScore": 80.315,
-          "confirmDelta": 36.474
+          "predictedPoints": 0,
+          "beforeScore": 85.08,
+          "afterScore": 85.08,
+          "confirmDelta": -0.005
         },
         "confirmation": {
-          "recSens": 2,
+          "recSens": 0.358,
           "challengerSens": 0.5,
           "challengerIsCurrent": true,
-          "recScore": 80.315,
-          "challengerScore": 43.842,
-          "delta": 36.474,
+          "recScore": 85.075,
+          "challengerScore": 85.08,
+          "delta": -0.005,
           "tasks": [
             "switching",
             "micro"
@@ -82,9 +82,9 @@
         "ads": {
           "multiplier": 1,
           "effective": {
-            "vandalPhantom": 1.228,
-            "guardian": 1.023,
-            "spectreOdin": 1.335
+            "vandalPhantom": 0.4,
+            "guardian": 0.333,
+            "spectreOdin": 0.435
           },
           "note": "VALORANT default: zoomed aim scales with the weapon zoom (1.0 / zoom level).",
           "defaulted": true,
@@ -95,9 +95,9 @@
         "scoped": {
           "multiplier": 1,
           "effective": {
-            "operatorFirst": 0.614,
-            "operatorSecond": 0.307,
-            "marshalOutlaw": 0.439
+            "operatorFirst": 0.2,
+            "operatorSecond": 0.1,
+            "marshalOutlaw": 0.143
           },
           "note": "VALORANT default: scoped aim scales with the scope zoom.",
           "defaulted": true,
@@ -107,17 +107,17 @@
         },
         "guidance": {
           "dpi": 800,
-          "hipSens": 1.535,
-          "edpi": 1228,
-          "cm360": 10.64,
+          "hipSens": 0.5,
+          "edpi": 400,
+          "cm360": 32.66,
           "adsMultiplier": 1,
           "scopedMultiplier": 1,
           "ads": {
             "multiplier": 1,
             "effective": {
-              "vandalPhantom": 1.228,
-              "guardian": 1.023,
-              "spectreOdin": 1.335
+              "vandalPhantom": 0.4,
+              "guardian": 0.333,
+              "spectreOdin": 0.435
             },
             "note": "VALORANT default: zoomed aim scales with the weapon zoom (1.0 / zoom level).",
             "defaulted": true,
@@ -128,9 +128,9 @@
           "scoped": {
             "multiplier": 1,
             "effective": {
-              "operatorFirst": 0.614,
-              "operatorSecond": 0.307,
-              "marshalOutlaw": 0.439
+              "operatorFirst": 0.2,
+              "operatorSecond": 0.1,
+              "marshalOutlaw": 0.143
             },
             "note": "VALORANT default: scoped aim scales with the scope zoom.",
             "defaulted": true,
@@ -143,261 +143,261 @@
           "points": [
             {
               "sens": 0.05,
-              "predicted": 56.715
+              "predicted": 54.497
             },
             {
               "sens": 0.053,
-              "predicted": 56.715
+              "predicted": 54.563
             },
             {
               "sens": 0.057,
-              "predicted": 56.715
+              "predicted": 54.632
             },
             {
               "sens": 0.06,
-              "predicted": 56.715
+              "predicted": 54.705
             },
             {
               "sens": 0.064,
-              "predicted": 56.715
+              "predicted": 54.783
             },
             {
               "sens": 0.068,
-              "predicted": 56.715
+              "predicted": 54.864
             },
             {
               "sens": 0.072,
-              "predicted": 56.715
+              "predicted": 54.949
             },
             {
               "sens": 0.077,
-              "predicted": 56.715
+              "predicted": 55.038
             },
             {
               "sens": 0.082,
-              "predicted": 56.715
+              "predicted": 55.132
             },
             {
               "sens": 0.087,
-              "predicted": 56.715
+              "predicted": 55.23
             },
             {
               "sens": 0.092,
-              "predicted": 56.715
+              "predicted": 55.332
             },
             {
               "sens": 0.098,
-              "predicted": 56.715
+              "predicted": 55.439
             },
             {
               "sens": 0.105,
-              "predicted": 56.715
+              "predicted": 55.55
             },
             {
               "sens": 0.111,
-              "predicted": 56.715
+              "predicted": 55.665
             },
             {
               "sens": 0.118,
-              "predicted": 56.715
+              "predicted": 55.785
             },
             {
               "sens": 0.126,
-              "predicted": 56.715
+              "predicted": 55.909
             },
             {
               "sens": 0.134,
-              "predicted": 56.715
+              "predicted": 56.038
             },
             {
               "sens": 0.142,
-              "predicted": 56.715
+              "predicted": 56.17
             },
             {
               "sens": 0.151,
-              "predicted": 56.715
+              "predicted": 56.307
             },
             {
               "sens": 0.161,
-              "predicted": 56.715
+              "predicted": 56.448
             },
             {
               "sens": 0.171,
-              "predicted": 56.715
+              "predicted": 56.593
             },
             {
               "sens": 0.182,
-              "predicted": 56.715
+              "predicted": 56.742
             },
             {
               "sens": 0.193,
-              "predicted": 56.715
+              "predicted": 56.895
             },
             {
               "sens": 0.206,
-              "predicted": 56.715
+              "predicted": 57.051
             },
             {
               "sens": 0.219,
-              "predicted": 56.715
+              "predicted": 57.21
             },
             {
               "sens": 0.233,
-              "predicted": 56.715
+              "predicted": 57.373
             },
             {
               "sens": 0.247,
-              "predicted": 56.715
+              "predicted": 57.539
             },
             {
               "sens": 0.263,
-              "predicted": 56.715
+              "predicted": 57.707
             },
             {
               "sens": 0.28,
-              "predicted": 56.715
+              "predicted": 57.877
             },
             {
               "sens": 0.297,
-              "predicted": 56.715
+              "predicted": 58.05
             },
             {
               "sens": 0.316,
-              "predicted": 56.715
+              "predicted": 58.224
             },
             {
               "sens": 0.336,
-              "predicted": 56.715
+              "predicted": 58.4
             },
             {
               "sens": 0.358,
-              "predicted": 56.715
+              "predicted": 58.576
             },
             {
               "sens": 0.38,
-              "predicted": 56.715
+              "predicted": 58.754
             },
             {
               "sens": 0.404,
-              "predicted": 56.715
+              "predicted": 58.932
             },
             {
               "sens": 0.43,
-              "predicted": 56.715
+              "predicted": 59.109
             },
             {
               "sens": 0.457,
-              "predicted": 56.715
+              "predicted": 59.287
             },
             {
               "sens": 0.486,
-              "predicted": 56.715
+              "predicted": 59.463
             },
             {
               "sens": 0.517,
-              "predicted": 56.715
+              "predicted": 59.638
             },
             {
               "sens": 0.55,
-              "predicted": 56.716
+              "predicted": 59.811
             },
             {
               "sens": 0.585,
-              "predicted": 56.716
+              "predicted": 59.982
             },
             {
               "sens": 0.622,
-              "predicted": 56.718
+              "predicted": 60.15
             },
             {
               "sens": 0.661,
-              "predicted": 56.723
+              "predicted": 60.315
             },
             {
               "sens": 0.703,
-              "predicted": 56.74
+              "predicted": 60.477
             },
             {
               "sens": 0.748,
-              "predicted": 56.783
+              "predicted": 60.634
             },
             {
               "sens": 0.795,
-              "predicted": 56.889
+              "predicted": 60.787
             },
             {
               "sens": 0.846,
-              "predicted": 57.125
+              "predicted": 60.936
             },
             {
               "sens": 0.899,
-              "predicted": 57.603
+              "predicted": 61.078
             },
             {
               "sens": 0.956,
-              "predicted": 58.484
+              "predicted": 61.215
             },
             {
               "sens": 1.017,
-              "predicted": 59.956
+              "predicted": 61.346
             },
             {
               "sens": 1.081,
-              "predicted": 62.173
+              "predicted": 61.47
             },
             {
               "sens": 1.15,
-              "predicted": 65.165
+              "predicted": 61.587
             },
             {
               "sens": 1.223,
-              "predicted": 68.744
+              "predicted": 61.696
             },
             {
               "sens": 1.301,
-              "predicted": 72.456
+              "predicted": 61.798
             },
             {
               "sens": 1.383,
-              "predicted": 75.652
+              "predicted": 61.892
             },
             {
               "sens": 1.471,
-              "predicted": 77.66
+              "predicted": 61.977
             },
             {
               "sens": 1.564,
-              "predicted": 78.025
+              "predicted": 62.054
             },
             {
               "sens": 1.663,
-              "predicted": 76.84
+              "predicted": 62.121
             },
             {
               "sens": 1.769,
-              "predicted": 74.413
+              "predicted": 62.18
             },
             {
               "sens": 1.881,
-              "predicted": 71.207
+              "predicted": 62.229
             },
             {
               "sens": 2,
-              "predicted": 67.764
+              "predicted": 62.269
             }
           ],
           "observations": [
             {
-              "sens": 0.199,
-              "raw": 87.725,
-              "adjusted": 100,
+              "sens": 1.261,
+              "raw": 59.676,
+              "adjusted": 88.783,
               "taskId": "micro",
               "phase": "coarse",
               "blindCode": "D"
             },
             {
-              "sens": 1.261,
-              "raw": 72.738,
+              "sens": 0.199,
+              "raw": 77.12,
               "adjusted": 100,
               "taskId": "switching",
               "phase": "coarse",
@@ -405,39 +405,23 @@
             },
             {
               "sens": 0.079,
-              "raw": 23.411,
-              "adjusted": 84.405,
-              "taskId": "switching",
-              "phase": "coarse",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.079,
-              "raw": 87.892,
-              "adjusted": 100,
-              "taskId": "micro",
-              "phase": "coarse",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.501,
-              "raw": 87.592,
-              "adjusted": 100,
-              "taskId": "micro",
-              "phase": "coarse",
-              "blindCode": "A"
-            },
-            {
-              "sens": 0.199,
-              "raw": 42.742,
+              "raw": 71.529,
               "adjusted": 100,
               "taskId": "switching",
               "phase": "coarse",
-              "blindCode": "D"
+              "blindCode": "B"
             },
             {
               "sens": 1.261,
-              "raw": 87.54,
+              "raw": 85.081,
+              "adjusted": 100,
+              "taskId": "switching",
+              "phase": "coarse",
+              "blindCode": "D"
+            },
+            {
+              "sens": 0.199,
+              "raw": 83.109,
               "adjusted": 100,
               "taskId": "micro",
               "phase": "coarse",
@@ -445,15 +429,39 @@
             },
             {
               "sens": 0.501,
-              "raw": 77.478,
+              "raw": 82.295,
+              "adjusted": 100,
+              "taskId": "micro",
+              "phase": "coarse",
+              "blindCode": "A"
+            },
+            {
+              "sens": 0.501,
+              "raw": 83.148,
               "adjusted": 100,
               "taskId": "switching",
               "phase": "coarse",
               "blindCode": "A"
             },
             {
-              "sens": 0.386,
-              "raw": 41.317,
+              "sens": 0.079,
+              "raw": 87.9,
+              "adjusted": 100,
+              "taskId": "micro",
+              "phase": "coarse",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.501,
+              "raw": 32.556,
+              "adjusted": 100,
+              "taskId": "tracking",
+              "phase": "refine",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.65,
+              "raw": 35.027,
               "adjusted": 100,
               "taskId": "tracking",
               "phase": "refine",
@@ -461,15 +469,15 @@
             },
             {
               "sens": 0.65,
-              "raw": 10.953,
-              "adjusted": 58.592,
+              "raw": 50.376,
+              "adjusted": 100,
               "taskId": "flick",
               "phase": "refine",
-              "blindCode": "C"
+              "blindCode": "D"
             },
             {
-              "sens": 0.65,
-              "raw": 39.164,
+              "sens": 0.386,
+              "raw": 34.297,
               "adjusted": 100,
               "taskId": "tracking",
               "phase": "refine",
@@ -477,110 +485,102 @@
             },
             {
               "sens": 0.386,
-              "raw": 66.404,
+              "raw": 45.769,
               "adjusted": 100,
               "taskId": "flick",
               "phase": "refine",
-              "blindCode": "D"
+              "blindCode": "C"
             },
             {
               "sens": 0.501,
-              "raw": 34.123,
-              "adjusted": 100,
-              "taskId": "tracking",
-              "phase": "refine",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.501,
-              "raw": 79.675,
+              "raw": 76.218,
               "adjusted": 100,
               "taskId": "flick",
               "phase": "refine",
               "blindCode": "B"
             },
             {
-              "sens": 0.429,
-              "raw": 76.948,
+              "sens": 0.278,
+              "raw": 3.803,
+              "adjusted": 28.73,
+              "taskId": "micro",
+              "phase": "fine",
+              "blindCode": "A"
+            },
+            {
+              "sens": 0.431,
+              "raw": 80.722,
               "adjusted": 100,
               "taskId": "switching",
               "phase": "fine",
-              "blindCode": "C"
+              "blindCode": "B"
             },
             {
-              "sens": 0.479,
-              "raw": 75.729,
+              "sens": 0.431,
+              "raw": 86.629,
+              "adjusted": 100,
+              "taskId": "micro",
+              "phase": "fine",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.278,
+              "raw": 83.342,
+              "adjusted": 100,
+              "taskId": "switching",
+              "phase": "fine",
+              "blindCode": "A"
+            },
+            {
+              "sens": 0.346,
+              "raw": 87.981,
               "adjusted": 100,
               "taskId": "micro",
               "phase": "fine",
               "blindCode": "D"
             },
             {
-              "sens": 0.479,
-              "raw": 59.963,
+              "sens": 0.346,
+              "raw": 82.507,
               "adjusted": 100,
               "taskId": "switching",
               "phase": "fine",
               "blindCode": "D"
             },
             {
-              "sens": 0.385,
-              "raw": 10.953,
-              "adjusted": 68.407,
-              "taskId": "switching",
-              "phase": "fine",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.385,
-              "raw": 87.575,
+              "sens": 0.358,
+              "raw": 88.326,
               "adjusted": 100,
               "taskId": "micro",
-              "phase": "fine",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.429,
-              "raw": 88.547,
-              "adjusted": 100,
-              "taskId": "micro",
-              "phase": "fine",
-              "blindCode": "C"
-            },
-            {
-              "sens": 2,
-              "raw": 72.894,
-              "adjusted": 100,
-              "taskId": "switching",
-              "phase": "confirm",
-              "blindCode": "B"
-            },
-            {
-              "sens": 2,
-              "raw": 87.736,
-              "adjusted": 100,
-              "taskId": "micro",
-              "phase": "confirm",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.5,
-              "raw": 47.031,
-              "adjusted": 100,
-              "taskId": "switching",
               "phase": "confirm",
               "blindCode": "A"
             },
             {
               "sens": 0.5,
-              "raw": 40.652,
-              "adjusted": 71.494,
+              "raw": 81.923,
+              "adjusted": 100,
+              "taskId": "switching",
+              "phase": "confirm",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.5,
+              "raw": 88.236,
+              "adjusted": 100,
               "taskId": "micro",
+              "phase": "confirm",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.358,
+              "raw": 81.823,
+              "adjusted": 100,
+              "taskId": "switching",
               "phase": "confirm",
               "blindCode": "A"
             }
           ],
-          "recSens": 1.535,
+          "recSens": 0.5,
           "currentSens": 0.5
         },
         "perTask": [
@@ -588,37 +588,37 @@
             "taskId": "tracking",
             "label": "Strafe tracking",
             "trials": 3,
-            "observedMean": 38.201,
+            "observedMean": 33.96,
             "best": {
-              "sens": 0.386,
-              "score": 41.317,
+              "sens": 0.65,
+              "score": 35.027,
               "blindCode": "D"
             },
-            "predictedAtRec": 56.083,
-            "predictedAtCurrent": 34.705,
+            "predictedAtRec": 30.676,
+            "predictedAtCurrent": 30.676,
             "accuracyPct": null,
             "avgKillTime": null,
             "overshootPct": null,
             "undershootPct": null,
-            "coveragePct": 48.579,
+            "coveragePct": 41.07,
             "smoothnessPct": 33.333
           },
           {
             "taskId": "flick",
             "label": "Flicking",
             "trials": 3,
-            "observedMean": 52.344,
+            "observedMean": 57.454,
             "best": {
               "sens": 0.501,
-              "score": 79.675,
+              "score": 76.218,
               "blindCode": "B"
             },
-            "predictedAtRec": 83.97,
-            "predictedAtCurrent": 62.591,
-            "accuracyPct": 66.667,
-            "avgKillTime": 0.659,
-            "overshootPct": 45.833,
-            "undershootPct": 37.5,
+            "predictedAtRec": 45.177,
+            "predictedAtCurrent": 45.177,
+            "accuracyPct": 54.386,
+            "avgKillTime": 0.656,
+            "overshootPct": 22.857,
+            "undershootPct": 57.381,
             "coveragePct": null,
             "smoothnessPct": null
           },
@@ -626,18 +626,18 @@
             "taskId": "micro",
             "label": "Micro precision",
             "trials": 9,
-            "observedMean": 81.221,
+            "observedMean": 74.217,
             "best": {
-              "sens": 0.429,
-              "score": 88.547,
-              "blindCode": "C"
+              "sens": 0.358,
+              "score": 88.326,
+              "blindCode": "A"
             },
-            "predictedAtRec": 99.467,
-            "predictedAtCurrent": 78.088,
-            "accuracyPct": 87.831,
-            "avgKillTime": 0.609,
-            "overshootPct": 19.186,
-            "undershootPct": 73.26,
+            "predictedAtRec": 83.721,
+            "predictedAtCurrent": 83.721,
+            "accuracyPct": 75.317,
+            "avgKillTime": 0.437,
+            "overshootPct": 15.455,
+            "undershootPct": 68.535,
             "coveragePct": null,
             "smoothnessPct": null
           },
@@ -645,35 +645,35 @@
             "taskId": "switching",
             "label": "Target switching",
             "trials": 9,
-            "observedMean": 53.795,
+            "observedMean": 80.799,
             "best": {
-              "sens": 0.501,
-              "score": 77.478,
-              "blindCode": "A"
+              "sens": 1.261,
+              "score": 85.081,
+              "blindCode": "D"
             },
-            "predictedAtRec": 72.855,
-            "predictedAtCurrent": 51.477,
-            "accuracyPct": 69.213,
-            "avgKillTime": 0.812,
-            "overshootPct": 36.265,
-            "undershootPct": 56.944,
+            "predictedAtRec": 78.595,
+            "predictedAtCurrent": 78.595,
+            "accuracyPct": 100,
+            "avgKillTime": 0.572,
+            "overshootPct": 27.419,
+            "undershootPct": 61.675,
             "coveragePct": null,
             "smoothnessPct": null
           }
         ],
         "fit": {
           "n": 24,
-          "r2": 0.372,
-          "sigma": 11.718,
-          "peakLog": 0.429,
-          "curvature": -218.671,
+          "r2": 0.33,
+          "sigma": 1.738,
+          "peakLog": 0.693,
+          "curvature": -1.303,
           "flat": false,
-          "amplitude": 21.378,
+          "amplitude": 8.727,
           "taskBias": {
-            "tracking": -22.011,
-            "flick": 5.876,
-            "micro": 21.373,
-            "switching": -5.239
+            "tracking": -28.867,
+            "flick": -14.365,
+            "micro": 24.179,
+            "switching": 19.053
           }
         },
         "trialCount": 25,
@@ -688,31 +688,31 @@
             "tasks": [
               "flick"
             ],
-            "meanScore": 70.179
+            "meanScore": 56.078
           },
           {
             "phase": "coarse",
             "blindCode": "D",
-            "sens": 0.199,
+            "sens": 1.261,
             "multiplier": null,
             "trials": 2,
             "tasks": [
               "micro",
               "switching"
             ],
-            "meanScore": 65.233
+            "meanScore": 72.379
           },
           {
             "phase": "coarse",
             "blindCode": "C",
-            "sens": 1.261,
+            "sens": 0.199,
             "multiplier": null,
             "trials": 2,
             "tasks": [
               "switching",
               "micro"
             ],
-            "meanScore": 80.139
+            "meanScore": 80.114
           },
           {
             "phase": "coarse",
@@ -724,7 +724,7 @@
               "switching",
               "micro"
             ],
-            "meanScore": 55.652
+            "meanScore": 79.715
           },
           {
             "phase": "coarse",
@@ -736,31 +736,7 @@
               "micro",
               "switching"
             ],
-            "meanScore": 82.535
-          },
-          {
-            "phase": "refine",
-            "blindCode": "D",
-            "sens": 0.386,
-            "multiplier": null,
-            "trials": 2,
-            "tasks": [
-              "tracking",
-              "flick"
-            ],
-            "meanScore": 53.861
-          },
-          {
-            "phase": "refine",
-            "blindCode": "C",
-            "sens": 0.65,
-            "multiplier": null,
-            "trials": 2,
-            "tasks": [
-              "flick",
-              "tracking"
-            ],
-            "meanScore": 25.059
+            "meanScore": 82.721
           },
           {
             "phase": "refine",
@@ -772,59 +748,83 @@
               "tracking",
               "flick"
             ],
-            "meanScore": 56.899
+            "meanScore": 54.387
           },
           {
-            "phase": "fine",
-            "blindCode": "C",
-            "sens": 0.429,
+            "phase": "refine",
+            "blindCode": "D",
+            "sens": 0.65,
             "multiplier": null,
             "trials": 2,
             "tasks": [
-              "switching",
-              "micro"
+              "tracking",
+              "flick"
             ],
-            "meanScore": 82.748
+            "meanScore": 42.701
+          },
+          {
+            "phase": "refine",
+            "blindCode": "C",
+            "sens": 0.386,
+            "multiplier": null,
+            "trials": 2,
+            "tasks": [
+              "tracking",
+              "flick"
+            ],
+            "meanScore": 40.033
           },
           {
             "phase": "fine",
-            "blindCode": "D",
-            "sens": 0.479,
+            "blindCode": "A",
+            "sens": 0.278,
             "multiplier": null,
             "trials": 2,
             "tasks": [
               "micro",
               "switching"
             ],
-            "meanScore": 67.846
+            "meanScore": 43.573
           },
           {
             "phase": "fine",
             "blindCode": "B",
-            "sens": 0.385,
+            "sens": 0.431,
             "multiplier": null,
             "trials": 2,
             "tasks": [
               "switching",
               "micro"
             ],
-            "meanScore": 49.264
+            "meanScore": 83.676
           },
           {
-            "phase": "confirm",
-            "blindCode": "B",
-            "sens": 2,
+            "phase": "fine",
+            "blindCode": "D",
+            "sens": 0.346,
             "multiplier": null,
             "trials": 2,
             "tasks": [
-              "switching",
-              "micro"
+              "micro",
+              "switching"
             ],
-            "meanScore": 80.315
+            "meanScore": 85.244
           },
           {
             "phase": "confirm",
             "blindCode": "A",
+            "sens": 0.358,
+            "multiplier": null,
+            "trials": 2,
+            "tasks": [
+              "micro",
+              "switching"
+            ],
+            "meanScore": 85.075
+          },
+          {
+            "phase": "confirm",
+            "blindCode": "B",
             "sens": 0.5,
             "multiplier": null,
             "trials": 2,
@@ -832,7 +832,7 @@
               "switching",
               "micro"
             ],
-            "meanScore": 43.842
+            "meanScore": 85.08
           }
         ]
       },
@@ -906,12 +906,8 @@
             "hist": 0,
             "notes": [
               {
-                "at": 1798099296016,
+                "at": 1798113691988,
                 "text": "leaveRound click at attempt 0"
-              },
-              {
-                "at": 1798099296854,
-                "text": "leaveRound click at attempt 1"
               }
             ]
           },
@@ -933,16 +929,16 @@
             "active": true,
             "btn": "Resume Finder",
             "btnClass": "es-bar-btn es-finder-launch has-session is-open",
-            "sens": "0.199",
+            "sens": "1.261",
             "trial": {
               "id": "t2",
               "phase": "coarse",
               "taskId": "micro",
               "scenario": "micro",
-              "sens": 0.199,
+              "sens": 1.261,
               "zoom": false,
-              "blindCode": "C",
-              "candidateKey": "c2",
+              "blindCode": "A",
+              "candidateKey": "c4",
               "candidateRole": "coarse",
               "counted": true
             },
@@ -964,11 +960,11 @@
             "hist": 0,
             "notes": [
               {
-                "at": 1798099308773,
+                "at": 1798113701657,
                 "text": "leaveRound pressed Escape at attempt 5"
               },
               {
-                "at": 1798099308917,
+                "at": 1798113701803,
                 "text": "leaveRound click at attempt 6"
               }
             ]
@@ -1004,6 +1000,142 @@
             "title": "Sensitivity Finder",
             "hist": 0,
             "notes": []
+          }
+        },
+        "autoPause": {
+          "blankDetail": {
+            "screen": "running",
+            "phase": "interrupted",
+            "active": true,
+            "btn": "Resume Finder",
+            "btnClass": "es-bar-btn es-finder-launch is-open has-session",
+            "sens": "0.5",
+            "trial": {
+              "id": "t1",
+              "phase": "warmup",
+              "taskId": "flick",
+              "scenario": "flick",
+              "sens": 0.5,
+              "zoom": false,
+              "blindCode": "W",
+              "counted": false,
+              "warmup": true
+            },
+            "count": 0,
+            "train": true,
+            "hist": 0,
+            "notes": [
+              {
+                "at": 1798113719255,
+                "text": "invalid trial rejected: No valid shots or tracking frames were recorded."
+              }
+            ],
+            "retry": true,
+            "message": "No valid result was recorded for this trial (no shots or no tracking frames). Your progress is unchanged — retry this trial.",
+            "trials": 0
+          },
+          "retried": {
+            "screen": "running",
+            "phase": "in-round",
+            "active": true,
+            "btn": "Resume Finder",
+            "btnClass": "es-bar-btn es-finder-launch is-open has-session",
+            "sens": "0.5",
+            "trial": {
+              "id": "t1",
+              "phase": "warmup",
+              "taskId": "flick",
+              "scenario": "flick",
+              "sens": 0.5,
+              "zoom": false,
+              "blindCode": "W",
+              "counted": false,
+              "warmup": true
+            },
+            "count": 0,
+            "train": true,
+            "hist": 0,
+            "notes": [
+              {
+                "at": 1798113719255,
+                "text": "invalid trial rejected: No valid shots or tracking frames were recorded."
+              },
+              {
+                "at": 1798113719359,
+                "text": "leaveRound click at attempt 0"
+              }
+            ]
+          },
+          "autoPaused": {
+            "screen": "paused",
+            "phase": "paused",
+            "active": true,
+            "btn": "Resume Finder",
+            "btnClass": "es-bar-btn es-finder-launch is-open has-session",
+            "sens": "0.5",
+            "trial": null,
+            "count": 0,
+            "train": false,
+            "title": "Take a breather.",
+            "hist": 0,
+            "notes": [
+              {
+                "at": 1798113719359,
+                "text": "leaveRound click at attempt 0"
+              },
+              {
+                "at": 1798113722261,
+                "text": "auto-pause (focus)"
+              },
+              {
+                "at": 1798113723056,
+                "text": "leaveRound pressed Escape at attempt 5"
+              },
+              {
+                "at": 1798113723202,
+                "text": "leaveRound click at attempt 6"
+              }
+            ]
+          },
+          "resumedSame": {
+            "screen": "running",
+            "phase": "in-round",
+            "active": true,
+            "btn": "Resume Finder",
+            "btnClass": "es-bar-btn es-finder-launch is-open has-session",
+            "sens": "0.5",
+            "trial": {
+              "id": "t1",
+              "phase": "warmup",
+              "taskId": "flick",
+              "scenario": "flick",
+              "sens": 0.5,
+              "zoom": false,
+              "blindCode": "W",
+              "counted": false,
+              "warmup": true
+            },
+            "count": 0,
+            "train": true,
+            "hist": 0,
+            "notes": [
+              {
+                "at": 1798113719359,
+                "text": "leaveRound click at attempt 0"
+              },
+              {
+                "at": 1798113722261,
+                "text": "auto-pause (focus)"
+              },
+              {
+                "at": 1798113723056,
+                "text": "leaveRound pressed Escape at attempt 5"
+              },
+              {
+                "at": 1798113723202,
+                "text": "leaveRound click at attempt 6"
+              }
+            ]
           }
         },
         "responsiveResults": [
@@ -1070,687 +1202,711 @@
       "total": 10,
       "checks": 10,
       "file": "benchmarks/linux-finder-e2e-adsscope.json",
-      "tag": "final-adsscope",
+      "tag": "adsScope-novice",
       "mode": "adsScope",
       "goal": "novice",
       "sens": 0.4,
       "dpi": 1600,
-      "sessionSeconds": 422.2,
+      "sessionSeconds": 423.5,
       "result": {
         "version": 1,
-        "sessionId": "finder-1moa75o-my1c45af",
-        "createdAt": "2026-12-24T09:03:44.583Z",
-        "finishedAt": "2026-12-24T09:10:45.299Z",
+        "sessionId": "finder-169rm6t-my1i651w",
+        "createdAt": "2026-12-24T11:53:15.284Z",
+        "finishedAt": "2026-12-24T12:00:17.180Z",
         "goal": "novice",
         "mode": "adsScope",
         "dpi": 1600,
-        "seed": 3547824828,
+        "seed": 2555984405,
         "startSens": 0.4,
         "currentAds": 1,
         "currentScoped": 1,
         "currentSens": 0.4,
-        "recSens": 0.243,
+        "recSens": 1.249,
         "choseCurrent": false,
-        "hipSens": 0.243,
-        "edpi": 388.8,
-        "cm360": 33.6,
-        "counts360": 21164,
+        "hipSens": 1.249,
+        "edpi": 1998.4,
+        "cm360": 6.54,
+        "counts360": 4118,
         "confidence": 5,
         "confidenceLabel": "Low",
         "uncertainty": {
-          "lowSens": 0.105,
-          "highSens": 0.561,
+          "lowSens": 0.552,
+          "highSens": 2,
           "seLog": 0.35,
-          "seUi": 0.418,
-          "sigma": 10.9,
-          "r2": 0.29,
+          "seUi": 0.408,
+          "sigma": 5.722,
+          "r2": 0.372,
           "trials": 24,
           "curvature": 0
         },
         "improvement": {
-          "points": 31.008,
-          "percent": 164,
+          "points": 21.701,
+          "percent": 61.4,
           "measured": true,
           "predictedPoints": 0,
-          "beforeScore": 18.913,
-          "afterScore": 49.921,
-          "confirmDelta": 31.008
+          "beforeScore": 35.317,
+          "afterScore": 57.019,
+          "confirmDelta": 21.701
         },
         "confirmation": {
-          "recSens": 0.792,
+          "recSens": 0.35,
           "challengerSens": 0.4,
           "challengerIsCurrent": true,
-          "recScore": 49.921,
-          "challengerScore": 18.913,
-          "delta": 31.008,
+          "recScore": 57.019,
+          "challengerScore": 35.317,
+          "delta": 21.701,
           "tasks": [
             "flick",
             "tracking"
           ]
         },
         "ads": {
-          "multiplier": 1,
+          "multiplier": 1.2,
           "effective": {
-            "vandalPhantom": 0.194,
-            "guardian": 0.162,
-            "spectreOdin": 0.211
+            "vandalPhantom": 1.199,
+            "guardian": 0.999,
+            "spectreOdin": 1.303
           },
-          "note": "1.00 held up best in the ADS check (or was within noise); VALORANT default keeps zoomed aim proportional to zoom.",
-          "defaulted": true,
-          "tested": [
-            {
-              "multiplier": 0.8,
-              "score": 53.017,
-              "mean": 59.532,
-              "trials": 3,
-              "blindCode": "C"
-            },
-            {
-              "multiplier": 1,
-              "score": 78.75,
-              "mean": 78.891,
-              "trials": 3,
-              "blindCode": "A"
-            },
-            {
-              "multiplier": 1.2,
-              "score": 66.176,
-              "mean": 68.092,
-              "trials": 3,
-              "blindCode": "B"
-            }
-          ],
-          "margin": -12.574,
-          "confidence": "Medium",
-          "baseScore": 78.75,
-          "bestAlt": 1.2,
-          "observations": [
-            {
-              "multiplier": 0.8,
-              "score": 73.724,
-              "blindCode": "C"
-            },
-            {
-              "multiplier": 0.8,
-              "score": 51.856,
-              "blindCode": "C"
-            },
-            {
-              "multiplier": 1,
-              "score": 78.731,
-              "blindCode": "A"
-            },
-            {
-              "multiplier": 0.8,
-              "score": 53.017,
-              "blindCode": "C"
-            },
-            {
-              "multiplier": 1,
-              "score": 79.191,
-              "blindCode": "A"
-            },
-            {
-              "multiplier": 1,
-              "score": 78.75,
-              "blindCode": "A"
-            },
-            {
-              "multiplier": 1.2,
-              "score": 78.734,
-              "blindCode": "B"
-            },
-            {
-              "multiplier": 1.2,
-              "score": 59.366,
-              "blindCode": "B"
-            },
-            {
-              "multiplier": 1.2,
-              "score": 66.176,
-              "blindCode": "B"
-            }
-          ],
-          "hipSens": 0.243
-        },
-        "scoped": {
-          "multiplier": 0.8,
-          "effective": {
-            "operatorFirst": 0.078,
-            "operatorSecond": 0.039,
-            "marshalOutlaw": 0.056
-          },
-          "note": "This Scoped multiplier beat 1.00 in the blind check by 56.596 pts; effective sens = hip x 0.8 / zoom.",
+          "note": "This ADS multiplier beat 1.00 in the blind check by 9.312 pts; effective sens = hip x 1.2 / zoom.",
           "defaulted": false,
           "tested": [
             {
               "multiplier": 0.8,
-              "score": 80.613,
-              "mean": 73.834,
-              "trials": 3,
-              "blindCode": "A"
-            },
-            {
-              "multiplier": 1,
-              "score": 24.017,
-              "mean": 32.726,
+              "score": 68.731,
+              "mean": 69.842,
               "trials": 3,
               "blindCode": "B"
             },
             {
+              "multiplier": 1,
+              "score": 63.789,
+              "mean": 66.051,
+              "trials": 3,
+              "blindCode": "C"
+            },
+            {
               "multiplier": 1.2,
-              "score": 39.765,
-              "mean": 48.395,
+              "score": 73.101,
+              "mean": 73.069,
+              "trials": 3,
+              "blindCode": "A"
+            }
+          ],
+          "margin": 9.312,
+          "confidence": "Medium",
+          "baseScore": 63.789,
+          "bestAlt": 1.2,
+          "observations": [
+            {
+              "multiplier": 1,
+              "score": 56.367,
+              "blindCode": "C"
+            },
+            {
+              "multiplier": 1,
+              "score": 63.789,
+              "blindCode": "C"
+            },
+            {
+              "multiplier": 0.8,
+              "score": 68.731,
+              "blindCode": "B"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 68.225,
+              "blindCode": "A"
+            },
+            {
+              "multiplier": 1,
+              "score": 77.996,
+              "blindCode": "C"
+            },
+            {
+              "multiplier": 0.8,
+              "score": 77.852,
+              "blindCode": "B"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 73.101,
+              "blindCode": "A"
+            },
+            {
+              "multiplier": 0.8,
+              "score": 62.944,
+              "blindCode": "B"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 77.881,
+              "blindCode": "A"
+            }
+          ],
+          "hipSens": 1.249
+        },
+        "scoped": {
+          "multiplier": 0.8,
+          "effective": {
+            "operatorFirst": 0.4,
+            "operatorSecond": 0.2,
+            "marshalOutlaw": 0.285
+          },
+          "note": "This Scoped multiplier beat 1.00 in the blind check by 54.548 pts; effective sens = hip x 0.8 / zoom.",
+          "defaulted": false,
+          "tested": [
+            {
+              "multiplier": 0.8,
+              "score": 81.258,
+              "mean": 73.752,
+              "trials": 3,
+              "blindCode": "C"
+            },
+            {
+              "multiplier": 1,
+              "score": 26.71,
+              "mean": 23.787,
+              "trials": 3,
+              "blindCode": "A"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 39.687,
+              "mean": 33.387,
               "trials": 3,
               "blindCode": "D"
             }
           ],
-          "margin": 56.596,
+          "margin": 54.548,
           "confidence": "Medium",
-          "baseScore": 24.017,
+          "baseScore": 26.71,
           "bestAlt": 0.8,
           "observations": [
             {
-              "multiplier": 1.2,
-              "score": 31.53,
-              "blindCode": "D"
+              "multiplier": 0.8,
+              "score": 81.738,
+              "blindCode": "C"
             },
             {
               "multiplier": 1,
-              "score": 50.23,
-              "blindCode": "B"
-            },
-            {
-              "multiplier": 0.8,
-              "score": 80.613,
+              "score": 10.11,
               "blindCode": "A"
             },
             {
-              "multiplier": 1,
-              "score": 23.931,
-              "blindCode": "B"
-            },
-            {
               "multiplier": 1.2,
-              "score": 73.89,
+              "score": 10.11,
               "blindCode": "D"
             },
             {
               "multiplier": 1.2,
-              "score": 39.765,
+              "score": 39.687,
+              "blindCode": "D"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 50.364,
               "blindCode": "D"
             },
             {
               "multiplier": 0.8,
-              "score": 60.144,
-              "blindCode": "A"
+              "score": 58.261,
+              "blindCode": "C"
             },
             {
-              "multiplier": 0.8,
-              "score": 80.745,
+              "multiplier": 1,
+              "score": 34.542,
               "blindCode": "A"
             },
             {
               "multiplier": 1,
-              "score": 24.017,
-              "blindCode": "B"
+              "score": 26.71,
+              "blindCode": "A"
+            },
+            {
+              "multiplier": 0.8,
+              "score": 81.258,
+              "blindCode": "C"
             }
           ],
-          "hipSens": 0.243
+          "hipSens": 1.249
         },
         "guidance": {
           "dpi": 1600,
-          "hipSens": 0.243,
-          "edpi": 388.8,
-          "cm360": 33.6,
-          "adsMultiplier": 1,
+          "hipSens": 1.249,
+          "edpi": 1998.4,
+          "cm360": 6.54,
+          "adsMultiplier": 1.2,
           "scopedMultiplier": 0.8,
           "ads": {
-            "multiplier": 1,
+            "multiplier": 1.2,
             "effective": {
-              "vandalPhantom": 0.194,
-              "guardian": 0.162,
-              "spectreOdin": 0.211
+              "vandalPhantom": 1.199,
+              "guardian": 0.999,
+              "spectreOdin": 1.303
             },
-            "note": "1.00 held up best in the ADS check (or was within noise); VALORANT default keeps zoomed aim proportional to zoom.",
-            "defaulted": true,
-            "tested": [
-              {
-                "multiplier": 0.8,
-                "score": 53.017,
-                "mean": 59.532,
-                "trials": 3,
-                "blindCode": "C"
-              },
-              {
-                "multiplier": 1,
-                "score": 78.75,
-                "mean": 78.891,
-                "trials": 3,
-                "blindCode": "A"
-              },
-              {
-                "multiplier": 1.2,
-                "score": 66.176,
-                "mean": 68.092,
-                "trials": 3,
-                "blindCode": "B"
-              }
-            ],
-            "margin": -12.574,
-            "confidence": "Medium",
-            "baseScore": 78.75,
-            "bestAlt": 1.2,
-            "observations": [
-              {
-                "multiplier": 0.8,
-                "score": 73.724,
-                "blindCode": "C"
-              },
-              {
-                "multiplier": 0.8,
-                "score": 51.856,
-                "blindCode": "C"
-              },
-              {
-                "multiplier": 1,
-                "score": 78.731,
-                "blindCode": "A"
-              },
-              {
-                "multiplier": 0.8,
-                "score": 53.017,
-                "blindCode": "C"
-              },
-              {
-                "multiplier": 1,
-                "score": 79.191,
-                "blindCode": "A"
-              },
-              {
-                "multiplier": 1,
-                "score": 78.75,
-                "blindCode": "A"
-              },
-              {
-                "multiplier": 1.2,
-                "score": 78.734,
-                "blindCode": "B"
-              },
-              {
-                "multiplier": 1.2,
-                "score": 59.366,
-                "blindCode": "B"
-              },
-              {
-                "multiplier": 1.2,
-                "score": 66.176,
-                "blindCode": "B"
-              }
-            ],
-            "hipSens": 0.243
-          },
-          "scoped": {
-            "multiplier": 0.8,
-            "effective": {
-              "operatorFirst": 0.078,
-              "operatorSecond": 0.039,
-              "marshalOutlaw": 0.056
-            },
-            "note": "This Scoped multiplier beat 1.00 in the blind check by 56.596 pts; effective sens = hip x 0.8 / zoom.",
+            "note": "This ADS multiplier beat 1.00 in the blind check by 9.312 pts; effective sens = hip x 1.2 / zoom.",
             "defaulted": false,
             "tested": [
               {
                 "multiplier": 0.8,
-                "score": 80.613,
-                "mean": 73.834,
-                "trials": 3,
-                "blindCode": "A"
-              },
-              {
-                "multiplier": 1,
-                "score": 24.017,
-                "mean": 32.726,
+                "score": 68.731,
+                "mean": 69.842,
                 "trials": 3,
                 "blindCode": "B"
               },
               {
+                "multiplier": 1,
+                "score": 63.789,
+                "mean": 66.051,
+                "trials": 3,
+                "blindCode": "C"
+              },
+              {
                 "multiplier": 1.2,
-                "score": 39.765,
-                "mean": 48.395,
+                "score": 73.101,
+                "mean": 73.069,
+                "trials": 3,
+                "blindCode": "A"
+              }
+            ],
+            "margin": 9.312,
+            "confidence": "Medium",
+            "baseScore": 63.789,
+            "bestAlt": 1.2,
+            "observations": [
+              {
+                "multiplier": 1,
+                "score": 56.367,
+                "blindCode": "C"
+              },
+              {
+                "multiplier": 1,
+                "score": 63.789,
+                "blindCode": "C"
+              },
+              {
+                "multiplier": 0.8,
+                "score": 68.731,
+                "blindCode": "B"
+              },
+              {
+                "multiplier": 1.2,
+                "score": 68.225,
+                "blindCode": "A"
+              },
+              {
+                "multiplier": 1,
+                "score": 77.996,
+                "blindCode": "C"
+              },
+              {
+                "multiplier": 0.8,
+                "score": 77.852,
+                "blindCode": "B"
+              },
+              {
+                "multiplier": 1.2,
+                "score": 73.101,
+                "blindCode": "A"
+              },
+              {
+                "multiplier": 0.8,
+                "score": 62.944,
+                "blindCode": "B"
+              },
+              {
+                "multiplier": 1.2,
+                "score": 77.881,
+                "blindCode": "A"
+              }
+            ],
+            "hipSens": 1.249
+          },
+          "scoped": {
+            "multiplier": 0.8,
+            "effective": {
+              "operatorFirst": 0.4,
+              "operatorSecond": 0.2,
+              "marshalOutlaw": 0.285
+            },
+            "note": "This Scoped multiplier beat 1.00 in the blind check by 54.548 pts; effective sens = hip x 0.8 / zoom.",
+            "defaulted": false,
+            "tested": [
+              {
+                "multiplier": 0.8,
+                "score": 81.258,
+                "mean": 73.752,
+                "trials": 3,
+                "blindCode": "C"
+              },
+              {
+                "multiplier": 1,
+                "score": 26.71,
+                "mean": 23.787,
+                "trials": 3,
+                "blindCode": "A"
+              },
+              {
+                "multiplier": 1.2,
+                "score": 39.687,
+                "mean": 33.387,
                 "trials": 3,
                 "blindCode": "D"
               }
             ],
-            "margin": 56.596,
+            "margin": 54.548,
             "confidence": "Medium",
-            "baseScore": 24.017,
+            "baseScore": 26.71,
             "bestAlt": 0.8,
             "observations": [
               {
-                "multiplier": 1.2,
-                "score": 31.53,
-                "blindCode": "D"
+                "multiplier": 0.8,
+                "score": 81.738,
+                "blindCode": "C"
               },
               {
                 "multiplier": 1,
-                "score": 50.23,
-                "blindCode": "B"
-              },
-              {
-                "multiplier": 0.8,
-                "score": 80.613,
+                "score": 10.11,
                 "blindCode": "A"
               },
               {
-                "multiplier": 1,
-                "score": 23.931,
-                "blindCode": "B"
-              },
-              {
                 "multiplier": 1.2,
-                "score": 73.89,
+                "score": 10.11,
                 "blindCode": "D"
               },
               {
                 "multiplier": 1.2,
-                "score": 39.765,
+                "score": 39.687,
+                "blindCode": "D"
+              },
+              {
+                "multiplier": 1.2,
+                "score": 50.364,
                 "blindCode": "D"
               },
               {
                 "multiplier": 0.8,
-                "score": 60.144,
-                "blindCode": "A"
+                "score": 58.261,
+                "blindCode": "C"
               },
               {
-                "multiplier": 0.8,
-                "score": 80.745,
+                "multiplier": 1,
+                "score": 34.542,
                 "blindCode": "A"
               },
               {
                 "multiplier": 1,
-                "score": 24.017,
-                "blindCode": "B"
+                "score": 26.71,
+                "blindCode": "A"
+              },
+              {
+                "multiplier": 0.8,
+                "score": 81.258,
+                "blindCode": "C"
               }
             ],
-            "hipSens": 0.243
+            "hipSens": 1.249
           }
         },
         "curve": {
           "points": [
             {
               "sens": 0.05,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.053,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.057,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.06,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.064,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.068,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.072,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.077,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.082,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.087,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.092,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.098,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.105,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.111,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.118,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.126,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.134,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.142,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.151,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.161,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.171,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.182,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.193,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.206,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.219,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.233,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.247,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.263,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.28,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.297,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.316,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.336,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.358,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.38,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.404,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.43,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.457,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.486,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.517,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.55,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.585,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.622,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.661,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.703,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.748,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.795,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.846,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.899,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 0.956,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.017,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.081,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.15,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.223,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.301,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.383,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.471,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.564,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.663,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.769,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 1.881,
-              "predicted": 53.435
+              "predicted": 59.931
             },
             {
               "sens": 2,
-              "predicted": 53.435
+              "predicted": 59.931
             }
           ],
           "observations": [
             {
-              "sens": 0.501,
-              "raw": 80.677,
-              "adjusted": 100,
-              "taskId": "flick",
-              "phase": "coarse",
-              "blindCode": "D"
-            },
-            {
-              "sens": 0.079,
-              "raw": 57.184,
-              "adjusted": 100,
-              "taskId": "flick",
-              "phase": "coarse",
-              "blindCode": "A"
-            },
-            {
-              "sens": 0.501,
-              "raw": 32.092,
+              "sens": 0.199,
+              "raw": 40.108,
               "adjusted": 100,
               "taskId": "tracking",
               "phase": "coarse",
               "blindCode": "D"
             },
             {
+              "sens": 0.079,
+              "raw": 38.676,
+              "adjusted": 100,
+              "taskId": "tracking",
+              "phase": "coarse",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.501,
+              "raw": 46.053,
+              "adjusted": 100,
+              "taskId": "tracking",
+              "phase": "coarse",
+              "blindCode": "A"
+            },
+            {
+              "sens": 0.079,
+              "raw": 57.935,
+              "adjusted": 100,
+              "taskId": "flick",
+              "phase": "coarse",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.501,
+              "raw": 32.11,
+              "adjusted": 84.919,
+              "taskId": "flick",
+              "phase": "coarse",
+              "blindCode": "A"
+            },
+            {
               "sens": 0.199,
-              "raw": 43.692,
+              "raw": 71.317,
+              "adjusted": 100,
+              "taskId": "flick",
+              "phase": "coarse",
+              "blindCode": "D"
+            },
+            {
+              "sens": 1.261,
+              "raw": 41.796,
               "adjusted": 100,
               "taskId": "tracking",
               "phase": "coarse",
@@ -1758,166 +1914,142 @@
             },
             {
               "sens": 1.261,
-              "raw": 66.222,
+              "raw": 86.21,
               "adjusted": 100,
               "taskId": "flick",
               "phase": "coarse",
+              "blindCode": "C"
+            },
+            {
+              "sens": 1.635,
+              "raw": 82.189,
+              "adjusted": 100,
+              "taskId": "micro",
+              "phase": "refine",
+              "blindCode": "D"
+            },
+            {
+              "sens": 0.972,
+              "raw": 71.525,
+              "adjusted": 100,
+              "taskId": "switching",
+              "phase": "refine",
+              "blindCode": "A"
+            },
+            {
+              "sens": 1.261,
+              "raw": 78.357,
+              "adjusted": 100,
+              "taskId": "switching",
+              "phase": "refine",
               "blindCode": "B"
             },
             {
               "sens": 1.261,
-              "raw": 36.096,
-              "adjusted": 100,
-              "taskId": "tracking",
-              "phase": "coarse",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.079,
-              "raw": 48.774,
-              "adjusted": 100,
-              "taskId": "tracking",
-              "phase": "coarse",
-              "blindCode": "A"
-            },
-            {
-              "sens": 0.199,
-              "raw": 74.61,
-              "adjusted": 100,
-              "taskId": "flick",
-              "phase": "coarse",
-              "blindCode": "C"
-            },
-            {
-              "sens": 0.199,
-              "raw": 72.299,
-              "adjusted": 100,
-              "taskId": "switching",
-              "phase": "refine",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.258,
-              "raw": 10.11,
-              "adjusted": 54.403,
-              "taskId": "switching",
-              "phase": "refine",
-              "blindCode": "C"
-            },
-            {
-              "sens": 0.258,
-              "raw": 41.358,
-              "adjusted": 75.34,
-              "taskId": "micro",
-              "phase": "refine",
-              "blindCode": "C"
-            },
-            {
-              "sens": 0.199,
-              "raw": 82.093,
+              "raw": 82.367,
               "adjusted": 100,
               "taskId": "micro",
               "phase": "refine",
               "blindCode": "B"
             },
             {
-              "sens": 0.153,
-              "raw": 81.843,
-              "adjusted": 100,
-              "taskId": "micro",
-              "phase": "refine",
-              "blindCode": "A"
-            },
-            {
-              "sens": 0.153,
-              "raw": 68.31,
+              "sens": 1.635,
+              "raw": 73.102,
               "adjusted": 100,
               "taskId": "switching",
               "phase": "refine",
-              "blindCode": "A"
-            },
-            {
-              "sens": 0.187,
-              "raw": 30.5,
-              "adjusted": 100,
-              "taskId": "tracking",
-              "phase": "fine",
               "blindCode": "D"
             },
             {
-              "sens": 0.15,
-              "raw": 66,
+              "sens": 0.972,
+              "raw": 82.2,
               "adjusted": 100,
-              "taskId": "flick",
-              "phase": "fine",
-              "blindCode": "C"
+              "taskId": "micro",
+              "phase": "refine",
+              "blindCode": "A"
             },
             {
-              "sens": 0.167,
-              "raw": 65.585,
-              "adjusted": 100,
-              "taskId": "flick",
-              "phase": "fine",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.15,
-              "raw": 33.221,
+              "sens": 0.968,
+              "raw": 39.578,
               "adjusted": 100,
               "taskId": "tracking",
               "phase": "fine",
               "blindCode": "C"
             },
             {
-              "sens": 0.167,
-              "raw": 28.608,
-              "adjusted": 100,
-              "taskId": "tracking",
-              "phase": "fine",
-              "blindCode": "B"
-            },
-            {
-              "sens": 0.187,
-              "raw": 57.35,
+              "sens": 1.206,
+              "raw": 85.459,
               "adjusted": 100,
               "taskId": "flick",
               "phase": "fine",
               "blindCode": "D"
             },
             {
-              "sens": 0.792,
-              "raw": 35.592,
+              "sens": 1.206,
+              "raw": 36.306,
               "adjusted": 100,
               "taskId": "tracking",
-              "phase": "confirm",
+              "phase": "fine",
+              "blindCode": "D"
+            },
+            {
+              "sens": 1.502,
+              "raw": 68.331,
+              "adjusted": 100,
+              "taskId": "flick",
+              "phase": "fine",
               "blindCode": "B"
             },
             {
-              "sens": 0.4,
+              "sens": 0.968,
               "raw": 10.11,
-              "adjusted": 54.251,
+              "adjusted": 60.919,
               "taskId": "flick",
-              "phase": "confirm",
-              "blindCode": "A"
+              "phase": "fine",
+              "blindCode": "C"
+            },
+            {
+              "sens": 1.502,
+              "raw": 39.414,
+              "adjusted": 100,
+              "taskId": "tracking",
+              "phase": "fine",
+              "blindCode": "B"
             },
             {
               "sens": 0.4,
-              "raw": 27.716,
+              "raw": 33.302,
+              "adjusted": 84.111,
+              "taskId": "flick",
+              "phase": "confirm",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.35,
+              "raw": 35.664,
               "adjusted": 100,
               "taskId": "tracking",
               "phase": "confirm",
               "blindCode": "A"
             },
             {
-              "sens": 0.792,
-              "raw": 64.25,
+              "sens": 0.4,
+              "raw": 37.333,
+              "adjusted": 100,
+              "taskId": "tracking",
+              "phase": "confirm",
+              "blindCode": "B"
+            },
+            {
+              "sens": 0.35,
+              "raw": 78.373,
               "adjusted": 100,
               "taskId": "flick",
               "phase": "confirm",
-              "blindCode": "B"
+              "blindCode": "A"
             }
           ],
-          "recSens": 0.243,
+          "recSens": 1.249,
           "currentSens": 0.4
         },
         "perTask": [
@@ -1925,37 +2057,37 @@
             "taskId": "tracking",
             "label": "Strafe tracking",
             "trials": 9,
-            "observedMean": 35.143,
+            "observedMean": 39.436,
             "best": {
-              "sens": 0.079,
-              "score": 48.774,
+              "sens": 0.501,
+              "score": 46.053,
               "blindCode": "A"
             },
-            "predictedAtRec": 29.046,
-            "predictedAtCurrent": 29.046,
+            "predictedAtRec": 33.816,
+            "predictedAtCurrent": 33.816,
             "accuracyPct": null,
             "avgKillTime": null,
             "overshootPct": null,
             "undershootPct": null,
-            "coveragePct": 42.249,
+            "coveragePct": 48.968,
             "smoothnessPct": 33.333
           },
           {
             "taskId": "flick",
             "label": "Flicking",
             "trials": 9,
-            "observedMean": 60.221,
+            "observedMean": 58.127,
             "best": {
-              "sens": 0.501,
-              "score": 80.677,
-              "blindCode": "D"
+              "sens": 1.261,
+              "score": 86.21,
+              "blindCode": "C"
             },
-            "predictedAtRec": 58.229,
-            "predictedAtCurrent": 58.229,
-            "accuracyPct": 88.889,
-            "avgKillTime": 0.82,
-            "overshootPct": 21.31,
-            "undershootPct": 70.45,
+            "predictedAtRec": 64.553,
+            "predictedAtCurrent": 64.553,
+            "accuracyPct": 67.836,
+            "avgKillTime": 0.692,
+            "overshootPct": 22.985,
+            "undershootPct": 52.233,
             "coveragePct": null,
             "smoothnessPct": null
           },
@@ -1963,18 +2095,18 @@
             "taskId": "micro",
             "label": "Micro precision",
             "trials": 3,
-            "observedMean": 68.431,
+            "observedMean": 82.252,
             "best": {
-              "sens": 0.199,
-              "score": 82.093,
+              "sens": 1.261,
+              "score": 82.367,
               "blindCode": "B"
             },
-            "predictedAtRec": 68.388,
-            "predictedAtCurrent": 68.388,
-            "accuracyPct": 71.93,
-            "avgKillTime": 0.495,
-            "overshootPct": 24.444,
-            "undershootPct": 68.889,
+            "predictedAtRec": 74.648,
+            "predictedAtCurrent": 74.648,
+            "accuracyPct": 100,
+            "avgKillTime": 0.439,
+            "overshootPct": 9.764,
+            "undershootPct": 86.069,
             "coveragePct": null,
             "smoothnessPct": null
           },
@@ -1982,35 +2114,35 @@
             "taskId": "switching",
             "label": "Target switching",
             "trials": 3,
-            "observedMean": 50.24,
+            "observedMean": 74.328,
             "best": {
-              "sens": 0.199,
-              "score": 72.299,
+              "sens": 1.261,
+              "score": 78.357,
               "blindCode": "B"
             },
-            "predictedAtRec": 58.078,
-            "predictedAtCurrent": 58.078,
-            "accuracyPct": 66.667,
-            "avgKillTime": 0.659,
-            "overshootPct": 8.333,
-            "undershootPct": 91.667,
+            "predictedAtRec": 66.706,
+            "predictedAtCurrent": 66.706,
+            "accuracyPct": 92.857,
+            "avgKillTime": 0.563,
+            "overshootPct": 16.061,
+            "undershootPct": 60.909,
             "coveragePct": null,
             "smoothnessPct": null
           }
         ],
         "fit": {
           "n": 24,
-          "r2": 0.29,
-          "sigma": 10.9,
-          "peakLog": -1.416,
+          "r2": 0.372,
+          "sigma": 5.722,
+          "peakLog": 0.222,
           "curvature": 0,
           "flat": true,
           "amplitude": 0,
           "taskBias": {
-            "tracking": -24.39,
-            "flick": 4.794,
-            "micro": 14.953,
-            "switching": 4.643
+            "tracking": -26.115,
+            "flick": 4.622,
+            "micro": 14.717,
+            "switching": 6.776
           }
         },
         "trialCount": 43,
@@ -2025,35 +2157,11 @@
             "tasks": [
               "flick"
             ],
-            "meanScore": 74.163
+            "meanScore": 28.127
           },
           {
             "phase": "coarse",
             "blindCode": "D",
-            "sens": 0.501,
-            "multiplier": null,
-            "trials": 2,
-            "tasks": [
-              "flick",
-              "tracking"
-            ],
-            "meanScore": 56.385
-          },
-          {
-            "phase": "coarse",
-            "blindCode": "A",
-            "sens": 0.079,
-            "multiplier": null,
-            "trials": 2,
-            "tasks": [
-              "flick",
-              "tracking"
-            ],
-            "meanScore": 52.979
-          },
-          {
-            "phase": "coarse",
-            "blindCode": "C",
             "sens": 0.199,
             "multiplier": null,
             "trials": 2,
@@ -2061,107 +2169,119 @@
               "tracking",
               "flick"
             ],
-            "meanScore": 59.151
+            "meanScore": 55.712
           },
           {
             "phase": "coarse",
             "blindCode": "B",
+            "sens": 0.079,
+            "multiplier": null,
+            "trials": 2,
+            "tasks": [
+              "tracking",
+              "flick"
+            ],
+            "meanScore": 48.306
+          },
+          {
+            "phase": "coarse",
+            "blindCode": "A",
+            "sens": 0.501,
+            "multiplier": null,
+            "trials": 2,
+            "tasks": [
+              "tracking",
+              "flick"
+            ],
+            "meanScore": 39.082
+          },
+          {
+            "phase": "coarse",
+            "blindCode": "C",
             "sens": 1.261,
             "multiplier": null,
             "trials": 2,
             "tasks": [
-              "flick",
-              "tracking"
+              "tracking",
+              "flick"
             ],
-            "meanScore": 51.159
+            "meanScore": 64.003
           },
           {
             "phase": "refine",
-            "blindCode": "B",
-            "sens": 0.199,
-            "multiplier": null,
-            "trials": 2,
-            "tasks": [
-              "switching",
-              "micro"
-            ],
-            "meanScore": 77.196
-          },
-          {
-            "phase": "refine",
-            "blindCode": "C",
-            "sens": 0.258,
-            "multiplier": null,
-            "trials": 2,
-            "tasks": [
-              "switching",
-              "micro"
-            ],
-            "meanScore": 25.734
-          },
-          {
-            "phase": "refine",
-            "blindCode": "A",
-            "sens": 0.153,
+            "blindCode": "D",
+            "sens": 1.635,
             "multiplier": null,
             "trials": 2,
             "tasks": [
               "micro",
               "switching"
             ],
-            "meanScore": 75.077
+            "meanScore": 77.646
           },
           {
-            "phase": "fine",
-            "blindCode": "D",
-            "sens": 0.187,
+            "phase": "refine",
+            "blindCode": "A",
+            "sens": 0.972,
             "multiplier": null,
             "trials": 2,
             "tasks": [
-              "tracking",
-              "flick"
+              "switching",
+              "micro"
             ],
-            "meanScore": 43.925
+            "meanScore": 76.863
+          },
+          {
+            "phase": "refine",
+            "blindCode": "B",
+            "sens": 1.261,
+            "multiplier": null,
+            "trials": 2,
+            "tasks": [
+              "switching",
+              "micro"
+            ],
+            "meanScore": 80.362
           },
           {
             "phase": "fine",
             "blindCode": "C",
-            "sens": 0.15,
-            "multiplier": null,
-            "trials": 2,
-            "tasks": [
-              "flick",
-              "tracking"
-            ],
-            "meanScore": 49.611
-          },
-          {
-            "phase": "fine",
-            "blindCode": "B",
-            "sens": 0.167,
-            "multiplier": null,
-            "trials": 2,
-            "tasks": [
-              "flick",
-              "tracking"
-            ],
-            "meanScore": 47.097
-          },
-          {
-            "phase": "confirm",
-            "blindCode": "B",
-            "sens": 0.792,
+            "sens": 0.968,
             "multiplier": null,
             "trials": 2,
             "tasks": [
               "tracking",
               "flick"
             ],
-            "meanScore": 49.921
+            "meanScore": 24.844
+          },
+          {
+            "phase": "fine",
+            "blindCode": "D",
+            "sens": 1.206,
+            "multiplier": null,
+            "trials": 2,
+            "tasks": [
+              "flick",
+              "tracking"
+            ],
+            "meanScore": 60.883
+          },
+          {
+            "phase": "fine",
+            "blindCode": "B",
+            "sens": 1.502,
+            "multiplier": null,
+            "trials": 2,
+            "tasks": [
+              "flick",
+              "tracking"
+            ],
+            "meanScore": 53.873
           },
           {
             "phase": "confirm",
-            "blindCode": "A",
+            "blindCode": "B",
             "sens": 0.4,
             "multiplier": null,
             "trials": 2,
@@ -2169,73 +2289,85 @@
               "flick",
               "tracking"
             ],
-            "meanScore": 18.913
+            "meanScore": 35.317
+          },
+          {
+            "phase": "confirm",
+            "blindCode": "A",
+            "sens": 0.35,
+            "multiplier": null,
+            "trials": 2,
+            "tasks": [
+              "tracking",
+              "flick"
+            ],
+            "meanScore": 57.019
           },
           {
             "phase": "ads",
             "blindCode": "C",
-            "sens": 0.243,
-            "multiplier": 0.8,
-            "trials": 3,
-            "tasks": [
-              "ads"
-            ],
-            "meanScore": 59.532
-          },
-          {
-            "phase": "ads",
-            "blindCode": "A",
-            "sens": 0.243,
+            "sens": 1.249,
             "multiplier": 1,
             "trials": 3,
             "tasks": [
               "ads"
             ],
-            "meanScore": 78.891
+            "meanScore": 66.051
           },
           {
             "phase": "ads",
             "blindCode": "B",
-            "sens": 0.243,
+            "sens": 1.249,
+            "multiplier": 0.8,
+            "trials": 3,
+            "tasks": [
+              "ads"
+            ],
+            "meanScore": 69.842
+          },
+          {
+            "phase": "ads",
+            "blindCode": "A",
+            "sens": 1.249,
             "multiplier": 1.2,
             "trials": 3,
             "tasks": [
               "ads"
             ],
-            "meanScore": 68.092
+            "meanScore": 73.069
+          },
+          {
+            "phase": "scope",
+            "blindCode": "C",
+            "sens": 1.249,
+            "multiplier": 0.8,
+            "trials": 3,
+            "tasks": [
+              "scope"
+            ],
+            "meanScore": 73.752
+          },
+          {
+            "phase": "scope",
+            "blindCode": "A",
+            "sens": 1.249,
+            "multiplier": 1,
+            "trials": 3,
+            "tasks": [
+              "scope"
+            ],
+            "meanScore": 23.787
           },
           {
             "phase": "scope",
             "blindCode": "D",
-            "sens": 0.243,
+            "sens": 1.249,
             "multiplier": 1.2,
             "trials": 3,
             "tasks": [
               "scope"
             ],
-            "meanScore": 48.395
-          },
-          {
-            "phase": "scope",
-            "blindCode": "B",
-            "sens": 0.243,
-            "multiplier": 1,
-            "trials": 3,
-            "tasks": [
-              "scope"
-            ],
-            "meanScore": 32.726
-          },
-          {
-            "phase": "scope",
-            "blindCode": "A",
-            "sens": 0.243,
-            "multiplier": 0.8,
-            "trials": 3,
-            "tasks": [
-              "scope"
-            ],
-            "meanScore": 73.834
+            "meanScore": 33.387
           }
         ]
       },
@@ -2294,14 +2426,14 @@
       "ok": true,
       "detail": {
         "from": [
-          2.64,
+          -4.27,
           -10.57
         ],
         "to": [
-          2.2133001422243077,
-          -9.089400301631079
+          -4.687821005740201,
+          -9.120208902585713
         ],
-        "meters": 1.5408595768063806
+        "meters": 1.5087970768063803
       },
       "run": "functional"
     },
@@ -2309,16 +2441,16 @@
       "name": "functional: shooting: aiming at the bot and firing registers hits",
       "ok": true,
       "detail": {
-        "attempt": 2,
-        "before": "SCORE | 0 | TIME | 4:53 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 404 | FPS",
-        "after": "SCORE | 0 | TIME | 4:53 | HIT RATE | 33% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 404 | FPS",
-        "hitRatePct": 33,
+        "attempt": 0,
+        "before": "SCORE | 0 | TIME | 4:57 | HIT RATE | — | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 659 | FPS",
+        "after": "SCORE | 0 | TIME | 4:56 | HIT RATE | 100% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 636 | FPS",
+        "hitRatePct": 100,
         "aim": {
-          "botId": 3919,
-          "bx": -0.0004997604702113629,
-          "by": -0.003798011714166243,
-          "yaw": -148.19666076989535,
-          "pitch": -11.452000000000002
+          "botId": 4415,
+          "bx": -0.0025610636304707426,
+          "by": -0.001626139294473581,
+          "yaw": 169.88733923010463,
+          "pitch": -2.0720000000000005
         }
       },
       "run": "functional"
@@ -2328,7 +2460,7 @@
       "ok": true,
       "detail": {
         "preCard": "A Main attackAscentPre-aim",
-        "excerpt": "SCORE | 0 | TIME | 0:00 | HIT RATE | — | Reloading | ∞ | 50 | 50 | 100 | N CHANGE AGENT · B BUY MENU | VALORANT TRAINING · COMPLETE | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Time 60.0s · No shots fired this run | TIME'S UP | Time ran out · 14 left standing | 0 pts | Your first time on this task | New personal best | 0% | You just set a new record. | Last 1 runs | Play two more runs to see your trend. | Pre-aim score |"
+        "excerpt": "SCORE | 0 | TIME | 0:00 | HIT RATE | — | Reloading | ∞ | 50 | 50 | 100 | N CHANGE AGENT · B BUY MENU | TIME'S UP | TIME RAN OUT · 14 LEFT STANDING | VALORANT TRAINING · COMPLETE | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Time 60.0s · No shots fired this run | TIME'S UP | Time ran out · 14 left standing | 0 pts | Your first time on this task | New personal best | 0% | You just set a new record. | Last 1 runs | Play two "
       },
       "run": "functional"
     },
@@ -2478,8 +2610,8 @@
       "ok": true,
       "detail": {
         "trial": "t2",
-        "sens": "0.199",
-        "trialSens": 0.199,
+        "sens": "1.261",
+        "trialSens": 1.261,
         "count": 1
       },
       "run": "hipfire"
@@ -2523,6 +2655,50 @@
       "run": "hipfire"
     },
     {
+      "name": "blank/zero-shot trial is rejected without entering the fit and offers Retry for the same trial",
+      "ok": true,
+      "detail": {
+        "phase": "interrupted",
+        "count": 0,
+        "trial": "t1",
+        "retry": true,
+        "message": "No valid result was recorded for this trial (no shots or no tracking frames). Your progress is unchanged — retry this trial."
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Retry re-enters the same pending trial without consuming it",
+      "ok": true,
+      "detail": {
+        "trial": "t1",
+        "count": 0,
+        "sens": "0.5"
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Losing focus mid-trial auto-pauses safely without scoring/consuming the trial and restores original sens",
+      "ok": true,
+      "detail": {
+        "screen": "paused",
+        "count": 0,
+        "sens": "0.5",
+        "lead": "Paused automatically because openVaim lost focus. Your progress is saved and the interrupted trial was not counted. Your"
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Resume after auto-pause re-enters the same trial with blind sensitivity restored",
+      "ok": true,
+      "detail": {
+        "trial": "t1",
+        "count": 0,
+        "sens": "0.5",
+        "trialSens": 0.5
+      },
+      "run": "hipfire"
+    },
+    {
       "name": "full session ran the documented number of real-engine trials",
       "ok": true,
       "detail": {
@@ -2535,7 +2711,7 @@
       "name": "session finished on the results screen with curve, 4 task rows, recommendation and Apply/Keep",
       "ok": true,
       "detail": {
-        "rec": 1.535,
+        "rec": 0.5,
         "curvePoints": 61,
         "perTask": 4
       },
@@ -2588,8 +2764,8 @@
       "name": "Export JSON writes a readable result file with the full recommendation",
       "ok": true,
       "detail": {
-        "path": "/tmp/opencode/prof-polish-E2E/AimTrainer/finder-exports/openvaim-sensitivity-finder-1_535-2026-12-24-08-08-35.json",
-        "status": "Exported JSON → /tmp/opencode/prof-polish-E2E/AimTrainer/finder-exports/openvaim-sensitivity-finder-1_535-2026-12-24-08-08-35.json"
+        "path": "/tmp/opencode/prof-e2e-hip2/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_500-2026-12-24-12-05-58.json",
+        "status": "Exported JSON → /tmp/opencode/prof-e2e-hip2/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_500-2026-12-24-12-05-58.json"
       },
       "run": "hipfire"
     },
@@ -2600,8 +2776,8 @@
         "status": "Share summary copied to the clipboard.",
         "excerpt": [
           "openVaim Sensitivity Finder — 2026-12-24",
-          "VALORANT sensitivity: 1.535  |  confidence Low (5%)",
-          "eDPI 1228  |  10.64 cm/360  |  DPI 800  |  3350 counts/360°"
+          "VALORANT sensitivity: 0.500 (current kept)  |  confidence Low (5%)",
+          "eDPI 400  |  32.66 cm/360  |  DPI 800  |  10286 counts/360°"
         ]
       },
       "run": "hipfire"
@@ -2610,9 +2786,9 @@
       "name": "Apply sets the trainer sensitivity to the recommendation (and tested ADS/scope multipliers) with Undo available",
       "ok": true,
       "detail": {
-        "sens": 1.535,
+        "sens": 0.5,
         "history": "applied",
-        "status": "Applied 1.535 to the trainer."
+        "status": "Applied 0.500 to the trainer."
       },
       "run": "hipfire"
     },
@@ -2754,7 +2930,7 @@
       "name": "session finished on the results screen with curve, 4 task rows, recommendation and Apply/Keep",
       "ok": true,
       "detail": {
-        "rec": 0.243,
+        "rec": 1.249,
         "curvePoints": 61,
         "perTask": 4
       },
@@ -2766,78 +2942,78 @@
       "detail": {
         "ads": [
           [
-            0.8,
-            73.724
-          ],
-          [
-            0.8,
-            51.856
+            1,
+            56.367
           ],
           [
             1,
-            78.731
+            63.789
           ],
           [
             0.8,
-            53.017
+            68.731
+          ],
+          [
+            1.2,
+            68.225
           ],
           [
             1,
-            79.191
+            77.996
           ],
           [
-            1,
-            78.75
-          ],
-          [
-            1.2,
-            78.734
+            0.8,
+            77.852
           ],
           [
             1.2,
-            59.366
+            73.101
+          ],
+          [
+            0.8,
+            62.944
           ],
           [
             1.2,
-            66.176
+            77.881
           ]
         ],
         "scope": [
           [
-            1.2,
-            31.53
+            0.8,
+            81.738
           ],
           [
             1,
-            50.23
-          ],
-          [
-            0.8,
-            80.613
-          ],
-          [
-            1,
-            23.931
+            10.11
           ],
           [
             1.2,
-            73.89
+            10.11
           ],
           [
             1.2,
-            39.765
+            39.687
+          ],
+          [
+            1.2,
+            50.364
           ],
           [
             0.8,
-            60.144
-          ],
-          [
-            0.8,
-            80.745
+            58.261
           ],
           [
             1,
-            24.017
+            34.542
+          ],
+          [
+            1,
+            26.71
+          ],
+          [
+            0.8,
+            81.258
           ]
         ]
       },
@@ -2847,7 +3023,7 @@
       "name": "ADS/scope result guidance exposes tested multipliers, effective sens and notes",
       "ok": true,
       "detail": {
-        "adsMult": 1,
+        "adsMult": 1.2,
         "scopedMult": 0.8
       },
       "run": "adsScope"
@@ -2856,8 +3032,8 @@
       "name": "Export JSON writes a readable result file with the full recommendation",
       "ok": true,
       "detail": {
-        "path": "/tmp/opencode/prof-polish-E2E/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_243-2026-12-24-09-10-47.json",
-        "status": "Exported JSON → /tmp/opencode/prof-polish-E2E/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_243-2026-12-24-09-10-47.json"
+        "path": "/tmp/opencode/prof-e2e-new/AimTrainer/finder-exports/openvaim-sensitivity-finder-1_249-2026-12-24-12-00-19.json",
+        "status": "Exported JSON → /tmp/opencode/prof-e2e-new/AimTrainer/finder-exports/openvaim-sensitivity-finder-1_249-2026-12-24-12-00-19.json"
       },
       "run": "adsScope"
     },
@@ -2868,8 +3044,8 @@
         "status": "Share summary copied to the clipboard.",
         "excerpt": [
           "openVaim Sensitivity Finder — 2026-12-24",
-          "VALORANT sensitivity: 0.243  |  confidence Low (5%)",
-          "eDPI 388.8  |  33.60 cm/360  |  DPI 1600  |  21164 counts/360°"
+          "VALORANT sensitivity: 1.249  |  confidence Low (5%)",
+          "eDPI 1998.4  |  6.54 cm/360  |  DPI 1600  |  4118 counts/360°"
         ]
       },
       "run": "adsScope"
@@ -2878,11 +3054,11 @@
       "name": "Apply sets the trainer sensitivity to the recommendation (and tested ADS/scope multipliers) with Undo available",
       "ok": true,
       "detail": {
-        "sens": 0.243,
+        "sens": 1.249,
         "history": "applied",
-        "ads": 1,
+        "ads": 1.2,
         "scoped": 0.8,
-        "status": "Applied 0.243 to the trainer · Scoped 0.80."
+        "status": "Applied 1.249 to the trainer · ADS 1.20 · Scoped 0.80."
       },
       "run": "adsScope"
     },

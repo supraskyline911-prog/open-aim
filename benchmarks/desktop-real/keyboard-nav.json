@@ -1,0 +1,245 @@
+{
+  "when": "2026-12-24T11:47:19.607Z",
+  "steps": [
+    {
+      "name": "tab-focuses-lobby-control",
+      "first": {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Hide Discord support",
+        "cls": "es-discord-toggle",
+        "name": "",
+        "value": "",
+        "type": "button",
+        "checked": false,
+        "inDialog": false,
+        "x": 2271,
+        "y": 1249
+      },
+      "order": {
+        "idx": 152,
+        "toolsIdx": 9,
+        "n": 154
+      }
+    },
+    {
+      "name": "navigate-to-tools",
+      "steps": 27,
+      "atTools": {
+        "tag": "BUTTON",
+        "text": "Tools",
+        "aria": "",
+        "cls": "es-bar-btn es-tools-btn",
+        "name": "",
+        "value": "",
+        "type": "button",
+        "checked": false,
+        "inDialog": false,
+        "x": 2019,
+        "y": 31
+      },
+      "curIdx": 9
+    },
+    {
+      "name": "enter-opens-tools-menu",
+      "open": true,
+      "items": [
+        "Sensitivity Finder",
+        "Sens tools",
+        "Backups"
+      ],
+      "active": "Tools"
+    },
+    {
+      "name": "enter-opens-finder-intro",
+      "menuItem": {
+        "tag": "BUTTON",
+        "text": "Sensitivity Finder",
+        "aria": "",
+        "cls": "es-bar-btn",
+        "name": "",
+        "value": "",
+        "type": "button",
+        "checked": false,
+        "inDialog": false,
+        "x": 1951,
+        "y": 89
+      },
+      "intro": {
+        "screen": "intro",
+        "phase": "idle",
+        "rootHidden": false,
+        "goal": [
+          "novice:false",
+          "experienced:true"
+        ],
+        "mode": [
+          "hipfire:false",
+          "adsScope:true"
+        ],
+        "total": "43 trials · ~12 min",
+        "focusedInDialog": true
+      },
+      "introActive": {
+        "tag": "SECTION",
+        "text": "Guided blind calibration Sensitivity Finder Find",
+        "aria": "",
+        "cls": "sf-dialog",
+        "name": "",
+        "value": "",
+        "type": "",
+        "checked": false,
+        "inDialog": true,
+        "x": 1280,
+        "y": 720
+      }
+    },
+    {
+      "name": "dialog-tab-order-and-focus-trap",
+      "count": 13,
+      "firstLabel": "BUTTON:Close Sensitivity Finder",
+      "lastLabel": "BUTTON:Retest",
+      "seq": [
+        "BUTTON:Close Sensitivity Finder",
+        "INPUT:dpi",
+        "INPUT:sens",
+        "INPUT:sf-goal",
+        "INPUT:sf-mode",
+        "BUTTON:Start calibration →",
+        "BUTTON:Clear history",
+        "BUTTON:View",
+        "BUTTON:Retest",
+        "BUTTON:View"
+      ],
+      "guardTabs": 1,
+      "atLast": "BUTTON:Retest",
+      "wrapFwd": "BUTTON:Close Sensitivity Finder",
+      "wrapBack": "BUTTON:Retest",
+      "fwdWraps": true,
+      "backWraps": true,
+      "focusedInDialog": true
+    },
+    {
+      "name": "radio-arrows-space",
+      "radioSteps": 4,
+      "onGoal": {
+        "name": "sf-goal",
+        "value": "experienced",
+        "checked": true
+      },
+      "afterLeft": [
+        "novice:true",
+        "experienced:false"
+      ],
+      "afterRight": [
+        "novice:false",
+        "experienced:true"
+      ],
+      "onMode": {
+        "name": "sf-mode",
+        "value": "adsScope",
+        "checked": true
+      },
+      "leftMode": {
+        "mode": [
+          "hipfire:true",
+          "adsScope:false"
+        ],
+        "total": "25 trials · ~6 min"
+      },
+      "rightMode": {
+        "mode": [
+          "hipfire:false",
+          "adsScope:true"
+        ],
+        "total": "43 trials · ~12 min"
+      },
+      "afterSpace": {
+        "mode": [
+          "hipfire:false",
+          "adsScope:true"
+        ],
+        "total": "43 trials · ~12 min"
+      }
+    },
+    {
+      "name": "escape-closes-finder",
+      "closed": {
+        "screen": "closed",
+        "phase": "idle",
+        "rootHidden": true,
+        "goal": [
+          "novice:false",
+          "experienced:true"
+        ],
+        "mode": [
+          "hipfire:false",
+          "adsScope:true"
+        ],
+        "total": "43 trials · ~12 min",
+        "focusedInDialog": false
+      }
+    }
+  ],
+  "checks": {
+    "tabFocus": true,
+    "toolsMenu": true,
+    "finderIntro": true,
+    "tabOrder": true,
+    "focusTrap": true,
+    "radios": true,
+    "escape": true
+  },
+  "start": {
+    "finder": {
+      "screen": "closed",
+      "phase": "idle",
+      "rootHidden": true,
+      "goal": [
+        "novice:false",
+        "experienced:true"
+      ],
+      "mode": [
+        "hipfire:false",
+        "adsScope:true"
+      ],
+      "total": "43 trials · ~12 min",
+      "focusedInDialog": false
+    },
+    "active": {
+      "tag": "BODY",
+      "text": "open-aimAim training on real maps VALORANT Train",
+      "aria": "",
+      "cls": "",
+      "name": "",
+      "value": "",
+      "type": "",
+      "checked": false,
+      "inDialog": false,
+      "x": 1280,
+      "y": 720
+    }
+  },
+  "tabFirst": {
+    "first": {
+      "tag": "BUTTON",
+      "text": "",
+      "aria": "Hide Discord support",
+      "cls": "es-discord-toggle",
+      "name": "",
+      "value": "",
+      "type": "button",
+      "checked": false,
+      "inDialog": false,
+      "x": 2271,
+      "y": 1249
+    },
+    "order": {
+      "idx": 152,
+      "toolsIdx": 9,
+      "n": 154
+    }
+  },
+  "ok": true,
+  "completedAt": "2026-12-24T11:47:28.746Z"
+}

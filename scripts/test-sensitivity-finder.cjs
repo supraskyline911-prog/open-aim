@@ -292,6 +292,47 @@ test("uncertainty widens with residual noise and confidence does not overstate n
   assert.notEqual(noisy.confidenceLabel, "High");
 });
 
+test("blank or malformed trial payloads are rejected without consuming the queue or entering the fit", () => {
+  const eng = new core.FinderEngine({ currentSens: 0.5, dpi: 800, goal: "experienced", mode: "hipfire", seed: 4242 });
+  const first = eng.nextTrial();
+  assert.equal(first.id, "t1");
+  const blank = eng.submitTrial({ result: { duration: 6, shots: 0, hits: 0 }, outcome: { kills: [] }, livesArg: null });
+  assert.equal(blank.invalid, true);
+  assert.equal(blank.valid, false);
+  assert.equal(blank.score, null);
+  assert.equal(blank.id, "t1");
+  assert.equal(eng.state.trials.length, 0);
+  assert.equal(eng.pendingTrial().id, "t1");
+  assert.equal(eng.nextTrial().id, "t1");
+  assert.equal(eng.progress().completed, 0);
+  // Malformed payload (no args at all) is treated the same way.
+  const malformed = eng.submitTrial(null);
+  assert.equal(malformed.invalid, true);
+  assert.equal(eng.state.trials.length, 0);
+  assert.equal(eng.state.queue[0].id, "t1");
+  // A valid real round is consumed normally and moves to trial 2.
+  const good = eng.submitTrial({ result: { duration: 6, shots: 3, hits: 3, headshots: 1, humanoidHits: 3 }, outcome: { kills: [0, 1, 2] }, livesArg: null });
+  assert.equal(good.valid, true);
+  assert.equal(good.invalid, undefined);
+  assert.equal(eng.state.trials.length, 1);
+  assert.ok(Number.isFinite(good.score));
+  assert.notEqual(eng.pendingTrial().id, "t1");
+  // Legacy saved states carrying an invalid counted row never enter the model fit.
+  const s = eng.toJSON();
+  s.trials = [
+    { id: "v1", phase: "coarse", taskId: "flick", sens: 0.3, score: 50, valid: true, counted: true, seq: 0, metrics: {}, components: {}, weight: 1 },
+    { id: "v2", phase: "coarse", taskId: "flick", sens: 0.4, score: 55, valid: true, counted: true, seq: 1, metrics: {}, components: {}, weight: 1 },
+    { id: "v3", phase: "coarse", taskId: "micro", sens: 0.5, score: 58, valid: true, counted: true, seq: 2, metrics: {}, components: {}, weight: 1 },
+    { id: "v4", phase: "coarse", taskId: "micro", sens: 0.6, score: 52, valid: true, counted: true, seq: 3, metrics: {}, components: {}, weight: 1 },
+    { id: "legacy-invalid", phase: "coarse", taskId: "switching", sens: 0.5, score: 0, valid: false, counted: true, seq: 99, metrics: {}, components: {}, weight: 1 },
+  ];
+  const rec = core.buildRecommendation(s);
+  assert.equal(rec.trialCount, 5);
+  assert.equal(rec.countedTrials, 4);
+  assert.equal(rec.fit.n, 4);
+  assert.ok(Number.isFinite(rec.recSens));
+});
+
 test("flat plateau and exact tie keep the current sensitivity", () => {
   const flatObs = [];
   let seq = 0;

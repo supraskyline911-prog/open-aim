@@ -175,6 +175,11 @@ async function runAudit() {
 
   log("audit: pause -> close -> reload -> resume -> end");
   await submitForm("hipfire", "experienced", SENS, DPI);
+  // With invalid-trial rejection, a zero-shot warm-up is (correctly) interrupted rather than
+  // scored. Fire one real test-harness shot mid-round so the warm-up scores as a valid trial and
+  // the audit can pause during the transition as before.
+  await waitFor("warmup in round", async () => { const s = await state(); return s.screen === "running" && s.phase === "in-round" && s.trial?.id === "t1"; }, 35000, 150);
+  await mouse("mousePressed", "left", 1); await sleep(45); await mouse("mouseReleased", "left", 0);
   await waitFor("transition after warmup", async () => (await state()).phase === "transition", 35000, 150);
   await shot("hud-transition");
   await clickSel('[data-action="pause"]');
@@ -218,6 +223,35 @@ async function runAudit() {
   const discarded = await snap();
   check("Intro shows Resume banner for a mid-round reload; Discard clears it and restores sens", banner.screen === "intro" && banner.banner && banner.startDisabled && !discarded.active && Number(discarded.sens) === SENS && discarded.btn === "Sensitivity Finder", { banner, discarded: { active: discarded.active, sens: discarded.sens, btn: discarded.btn } });
   report.audit.reloadDiscard = { leftover, banner, discarded };
+
+  log("audit: blank trial rejected -> retry -> focus-loss auto-pause -> resume same trial");
+  await submitForm("hipfire", "experienced", SENS, DPI);
+  await waitFor("blank trial running", async () => { const s = await state(); return s.screen === "running" && s.phase === "in-round" && s.trial?.id === "t1"; }, 35000, 150);
+  await waitFor("blank trial rejected", async () => { const s = await state(); return s.screen === "running" && s.phase === "interrupted"; }, 25000, 150);
+  const blank = await snap();
+  const blankDetail = {
+    ...blank, retry: await evaljs(`!!document.querySelector('[data-action="retry-trial"]')`),
+    message: await evaljs(`document.querySelector('.sf-transition-title')?.textContent || ''`),
+    trials: await evaljs(`window.__aimFinder.engineState()?.trials?.length || 0`),
+  };
+  check("blank/zero-shot trial is rejected without entering the fit and offers Retry for the same trial", blankDetail.phase === "interrupted" && blankDetail.count === 0 && blankDetail.trial?.id === "t1" && blankDetail.retry && /No valid result/i.test(blankDetail.message), { phase: blankDetail.phase, count: blankDetail.count, trial: blankDetail.trial?.id, retry: blankDetail.retry, message: blankDetail.message });
+  await clickSel('[data-action="retry-trial"]');
+  await waitFor("retry same trial running", async () => { const s = await state(); return s.screen === "running" && s.phase === "in-round" && s.trial?.id === "t1"; }, 35000, 150);
+  const retried = await snap();
+  check("Retry re-enters the same pending trial without consuming it", retried.trial?.id === "t1" && retried.count === 0 && Math.abs(Number(retried.sens) - Number(retried.trial.sens)) < 0.001, { trial: retried.trial?.id, count: retried.count, sens: retried.sens });
+  await evaljs(`window.dispatchEvent(new Event("blur")); 1`);
+  await waitFor("auto paused after focus loss", async () => (await state()).screen === "paused", 20000, 150);
+  const autoPaused = await snap();
+  const autoLead = await evaljs(`document.querySelector('.sf-paused .sf-lead')?.textContent || ''`);
+  check("Losing focus mid-trial auto-pauses safely without scoring/consuming the trial and restores original sens", autoPaused.screen === "paused" && autoPaused.count === 0 && Number(autoPaused.sens) === SENS && !autoPaused.train && /Paused automatically/i.test(autoLead), { screen: autoPaused.screen, count: autoPaused.count, sens: autoPaused.sens, lead: autoLead.slice(0, 120) });
+  await clickSel('[data-action="resume"]');
+  await waitFor("resume same trial after auto-pause", async () => { const s = await state(); return s.screen === "running" && s.phase === "in-round" && s.trial?.id === "t1"; }, 35000, 150);
+  const resumedSame = await snap();
+  check("Resume after auto-pause re-enters the same trial with blind sensitivity restored", resumedSame.trial?.id === "t1" && resumedSame.count === 0 && Math.abs(Number(resumedSame.sens) - Number(resumedSame.trial.sens)) < 0.001, { trial: resumedSame.trial?.id, count: resumedSame.count, sens: resumedSame.sens, trialSens: resumedSame.trial?.sens });
+  await evaljs(`(()=>{const b=[...document.querySelectorAll('[data-action="open-confirm-abort"]')].find(x=>x.offsetParent!==null); b?.click(); return !!b})()`); await sleep(250);
+  await clickSel('[data-action="confirm-abort"]'); await sleep(300);
+  await waitFor("intro after auto-pause audit", async () => (await state()).screen === "intro", 20000);
+  report.audit.autoPause = { blankDetail, retried, autoPaused, resumedSame };
   await clickSel('[data-action="close"]'); await sleep(300);
   return a11yOk;
 }
