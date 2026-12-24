@@ -1,12 +1,12 @@
 {
-  "when": "2026-12-24T18:42:58.470Z",
+  "when": "2026-12-24T19:07:15.875Z",
   "appImage": {
     "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-    "bytes": 2051430402,
+    "bytes": 2051430513,
     "mib": 1956.4,
-    "sha256": "c5dbef4dbd164d8b488969f5f22b921e203a02e82a78b1b1c4242aa854f8fe8b"
+    "sha256": "3b7166cc9c6e6b40e2a903d6bd935a8a7d438a974ffcffff64de9c42e99a8f79"
   },
-  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation, per-trial log and noise diagnostics (LINUX.md §8-§9)",
+  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation, per-trial log, noise diagnostics and centre-aim precision data (LINUX.md §8-§9)",
   "codeChanges": [
     "worker shot analysis: app/site/local/aim-analysis-core.js + aim-shot-analysis.mjs wired via app/linux-main.cjs",
     "persistence/UI: app/aim-analysis.js + aim-analysis.css (Tools > Aim Analysis, results card, es-aim-analysis-v1)",
@@ -15,7 +15,8 @@
     "first-seen -> first-hit -> kill timing, per-target timing, true-aim separation from spray recoil/moving targets; surfaced in Finder trial metrics",
     "moving-target lead/lag + cross-track decomposition per moving shot and moving-target miss summary; Finder recommendation anchored to blind-tested candidate with low-confidence coaching guidance",
     "Finder per-trial log/export with phase/code/task/sens/score/coaching metrics; keep-current primary action and blind-tested chip",
-    "Finder noise diagnostics: residual scatter/outlier summary, per-trial fit residual/noisy flags, low-confidence noise explanations in UI and share text"
+    "Finder noise diagnostics: residual scatter/outlier summary, per-trial fit residual/noisy flags, low-confidence noise explanations in UI and share text",
+    "Centre-relative crosshair aim error on every aimed shot (hits included), true-aim precision summary (mean/median error, bias, first-shot), surfaced in Aim Analysis and Finder trial/per-task metrics"
   ],
   "feelParity": "No changes to movement, weapon handling, recoil/spread, abilities, scenarios or rendering; worker only observes existing snapshots/events. Existing lives shape unchanged; shotAnalysis added alongside.",
   "cleanup": "Removed legacy third-party social, donation and supporter UI, old-owner branding/links, bundled docs/changelog and the old workshop backend URL; rebuilt and revalidated on the cleanup build.",
@@ -34,14 +35,14 @@
     },
     "aimAnalysisE2E": {
       "ok": true,
-      "passed": 35,
-      "total": 35,
+      "passed": 36,
+      "total": 36,
       "file": "benchmarks/linux-aim-analysis-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051430402,
+        "bytes": 2051430513,
         "mib": 1956.4,
-        "sha256": "c5dbef4dbd164d8b488969f5f22b921e203a02e82a78b1b1c4242aa854f8fe8b"
+        "sha256": "3b7166cc9c6e6b40e2a903d6bd935a8a7d438a974ffcffff64de9c42e99a8f79"
       }
     },
     "finderE2E": {
@@ -51,9 +52,9 @@
       "file": "benchmarks/linux-finder-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051430402,
+        "bytes": 2051430513,
         "mib": 1956.4,
-        "sha256": "c5dbef4dbd164d8b488969f5f22b921e203a02e82a78b1b1c4242aa854f8fe8b"
+        "sha256": "3b7166cc9c6e6b40e2a903d6bd935a8a7d438a974ffcffff64de9c42e99a8f79"
       }
     },
     "realDesktopFinderUiRecheck": {

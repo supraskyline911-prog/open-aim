@@ -1247,7 +1247,7 @@
       const delta = (p.predictedAtRec ?? 0) - (p.predictedAtCurrent ?? 0);
       const metrics = p.taskId === "tracking"
         ? `Coverage ${p.coveragePct == null ? "–" : Number(p.coveragePct).toFixed(0) + "%"} · Smoothness ${p.smoothnessPct == null ? "–" : Number(p.smoothnessPct).toFixed(0) + "%"}`
-        : `Accuracy ${p.accuracyPct == null ? "–" : Number(p.accuracyPct).toFixed(0) + "%"} · Kill ${p.avgKillTime == null ? "–" : Number(p.avgKillTime).toFixed(2) + "s"}${p.avgTimeToFirstHitMs != null ? ` · Seen→1st hit ${Number(p.avgTimeToFirstHitMs).toFixed(0)} ms` : ""}${p.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(p.avgFirstHitToKillMs).toFixed(0)} ms` : ""} · Over ${p.overshootPct == null ? "–" : Number(p.overshootPct).toFixed(0) + "%"}`;
+        : `Accuracy ${p.accuracyPct == null ? "–" : Number(p.accuracyPct).toFixed(0) + "%"} · Kill ${p.avgKillTime == null ? "–" : Number(p.avgKillTime).toFixed(2) + "s"}${p.avgTimeToFirstHitMs != null ? ` · Seen→1st hit ${Number(p.avgTimeToFirstHitMs).toFixed(0)} ms` : ""}${p.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(p.avgFirstHitToKillMs).toFixed(0)} ms` : ""}${p.trueAimCenterMeanTotalDeg != null ? ` · Center ${Number(p.trueAimCenterMeanTotalDeg).toFixed(2)}°` : ""} · Over ${p.overshootPct == null ? "–" : Number(p.overshootPct).toFixed(0) + "%"}`;
       return `<tr>
         <th scope="row"><b>${esc(task.label)}</b><small>${esc(metrics)}</small></th>
         <td>${p.trials}</td><td>${fmtScore(p.observedMean)}</td>
@@ -1268,7 +1268,7 @@
       const task = core.TASKS[t.taskId]?.label || t.taskId || "Trial";
       const metric = t.taskId === "tracking"
         ? `Cov ${m.coveragePct == null ? "–" : Number(m.coveragePct).toFixed(0) + "%"} · Smooth ${m.smoothnessPct == null ? "–" : Number(m.smoothnessPct).toFixed(0) + "%"}`
-        : `Acc ${m.accuracyPct == null ? "–" : Number(m.accuracyPct).toFixed(0) + "%"}${m.avgKillTime != null ? ` · Kill ${Number(m.avgKillTime).toFixed(2)}s` : ""}${m.avgTimeToFirstHitMs != null ? ` · 1st hit ${Number(m.avgTimeToFirstHitMs).toFixed(0)}ms` : ""}${m.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(m.avgFirstHitToKillMs).toFixed(0)}ms` : ""}${m.trueAimAccuracyPct != null ? ` · True aim ${Number(m.trueAimAccuracyPct).toFixed(0)}%` : ""}`;
+        : `Acc ${m.accuracyPct == null ? "–" : Number(m.accuracyPct).toFixed(0) + "%"}${m.avgKillTime != null ? ` · Kill ${Number(m.avgKillTime).toFixed(2)}s` : ""}${m.avgTimeToFirstHitMs != null ? ` · 1st hit ${Number(m.avgTimeToFirstHitMs).toFixed(0)}ms` : ""}${m.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(m.avgFirstHitToKillMs).toFixed(0)}ms` : ""}${m.trueAimAccuracyPct != null ? ` · True aim ${Number(m.trueAimAccuracyPct).toFixed(0)}%` : ""}${m.trueAimCenterMeanTotalDeg != null ? ` · Center ${Number(m.trueAimCenterMeanTotalDeg).toFixed(2)}°` : ""}`;
       const mult = t.multiplier != null ? ` ×${Number(t.multiplier).toFixed(2)}` : "";
       const fitCol = t.predicted != null && t.residual != null ? `${fmtScore(t.predicted)} → ${signed(t.residual)}${t.noisy ? " (!)" : ""}` : "–";
       return `<tr${t.noisy ? ' class="is-noisy"' : ""}><td>${esc(t.phase || "–")}</td><td><span class="sf-mini-code">${esc(t.blindCode || "–")}</span></td><td>${esc(task)}</td><td>${fmtSens(t.sens)}${esc(mult)}</td><td>${fmtScore(t.score)}</td><td>${esc(fitCol)}</td><td>${t.counted ? "counted" : "not counted"}</td><td>${esc(metric)}</td></tr>`;

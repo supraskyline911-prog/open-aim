@@ -386,6 +386,9 @@
     const resultSub = (s.kind === "spare" ? (s.spareReason === "after-kill" ? `after kill${s.afterKillMs != null ? ` +${s.afterKillMs} ms` : ""}` : "no target") : (s.killShot ? "kill shot" : s.isFirstShot ? "first shot" : s.targetShotIndex != null ? `shot ${s.targetShotIndex + 1}` : "")) + firstHitTag;
     const direction = s.direction && s.direction !== "hit" ? core.directionLabel(s.direction) : "—";
     const aimDirection = s.aimDirection ? core.directionLabel(s.aimDirection) : "—";
+    const aimNumbers = s.kind === "hit" && s.aimCenterH != null
+      ? `center ${num(s.aimCenterH, 2)}° / ${num(s.aimCenterV, 2)}°`
+      : `${num(s.aimH, 2)}° / ${num(s.aimV, 2)}°`;
     const notes = [];
     if (s.blinded) notes.push("blinded");
     if (s.playerMoving) notes.push("moving");
@@ -398,7 +401,7 @@
       <td><b class="es-aa-kind is-${escAttr(s.kind)}">${resultLabel}</b>${resultSub ? `<small>${esc(resultSub)}</small>` : ""}</td>
       <td>${s.targetId != null ? `#${esc(s.targetId)}` : "—"}<small>${esc(s.part || s.hitPart || "")}</small></td>
       <td><b>${esc(direction)}</b>${s.kind === "miss" ? `<small>${num(s.h, 2)}° / ${num(s.v, 2)}° · ${num(s.total, 2)}°</small>` : ""}</td>
-      <td>${esc(aimDirection)}<small>${num(s.aimH, 2)}° / ${num(s.aimV, 2)}°</small></td>
+      <td>${esc(aimDirection)}<small>${esc(aimNumbers)}</small></td>
       <td>${s.gapDeg != null ? `${num(s.gapDeg, 2)}°` : "—"}</td>
       <td>${num(s.recoilSpreadDeg, 2)}°<small>spread ${num(s.spreadDeg, 2)}°</small></td>
       <td>${s.targetMoving == null ? "—" : (s.targetMoving ? `moving ${num(s.targetSpeedMps, 1)}` : "still")}</td>
@@ -431,6 +434,7 @@
     const biases = sum.bias || {};
     const noise = sum.noise || {};
     const moving = sum.moving || {};
+    const precision = sum.trueAimPrecision || {};
     const biasInfo = dirMode === "trueAim"
       ? { label: "True-aim bias", value: biases.trueAim, note: "crosshair aim only; moving targets, spray/recoil and blinded shots excluded" }
       : dirMode === "aim"
@@ -463,7 +467,7 @@
         ${statTile("firstHitToKill", "Avg 1st hit → kill", kills.avgFirstHitToKillMs != null ? `${num(kills.avgFirstHitToKillMs, 0)} ms` : "–", `${kills.count ?? 0} kills · after first hit`)}
         ${statTile("efficiency", "Avg path efficiency", kills.avgStraightnessPct != null ? pct(kills.avgStraightnessPct, 1) : "–", kills.avgPathDeg != null ? `${num(kills.avgPathDeg, 1)}° avg path` : "")}
         ${statTile("readjust", "Avg readjustments", kills.avgCorrections != null ? num(kills.avgCorrections, 2) : "–", `${kills.totalCorrections ?? 0} total · settle ${kills.avgSettleMs != null ? Math.round(kills.avgSettleMs) + " ms" : "–"}`)}
-        ${statTile("trueAim", "True aim (still, clean)", pct(shots.trueAimAccuracyPct, 1), `${shots.trueAimHits ?? 0}/${shots.trueAimShots ?? 0} shots · ${shots.trueAimMisses ?? 0} misses`)}
+        ${statTile("trueAim", "True aim (still, clean)", pct(shots.trueAimAccuracyPct, 1), `${shots.trueAimHits ?? 0}/${shots.trueAimShots ?? 0} shots · ${shots.trueAimMisses ?? 0} misses${precision.meanTotalDeg != null ? ` · ±${num(precision.meanTotalDeg, 2)}° center` : ""}`)}
         ${statTile("trueAimKills", "True-aim kills", String(kills.trueAim?.count ?? 0), `${pct(kills.trueAim?.avgStraightnessPct, 1)} path · ${num(kills.trueAim?.avgCorrections, 2)} corr`)}
       </div>
 
@@ -485,13 +489,14 @@
         <div class="es-aa-context">
           <div><span>First-shot accuracy</span><b>${pct(shots.firstShotAccuracyPct, 1)}</b><small>${shots.firstHits ?? 0}/${shots.firstShots ?? 0} first shots</small></div>
           <div><span>Follow-up hit rate</span><b>${pct(shots.followUpHitPct, 1)}</b><small>${shots.followUpShots ?? 0} follow-up shots</small></div>
-          <div><span>True-aim accuracy</span><b>${pct(shots.trueAimAccuracyPct, 1)}</b><small>${shots.trueAimHits ?? 0}/${shots.trueAimShots ?? 0} still, low-recoil shots</small></div>
+          <div><span>True-aim accuracy</span><b>${pct(shots.trueAimAccuracyPct, 1)}</b><small>${shots.trueAimHits ?? 0}/${shots.trueAimShots ?? 0} still, low-recoil${precision.meanTotalDeg != null ? ` · ±${num(precision.meanTotalDeg, 2)}° center` : ""}</small></div>
           <div><span>True-aim misses</span><b>${shots.trueAimMisses ?? 0}</b><small>still, low recoil · of ${shots.misses ?? 0} misses</small></div>
           <div><span>Moving-target misses</span><b>${shots.movingMisses ?? 0}</b><small>${moving.shots ? `${moving.behind ?? 0} behind · ${moving.ahead ?? 0} ahead · ${moving.crossing ?? 0} cross-track` : `${shots.movingShots ?? 0} shots at moving targets`}</small></div>
           <div><span>Recoil-heavy misses</span><b>${shots.recoilHeavyMisses ?? 0}</b><small>${num(noise.missRecoilSpreadDeg, 2)}° avg recoil+spread on misses</small></div>
           <div><span>Still-target misses</span><b>${shots.stillMisses ?? 0}</b><small>${shots.stillShots ?? 0} shots at still targets</small></div>
           <div><span>Blinded misses</span><b>${shots.blindedMisses ?? 0}</b><small>${shots.blindedShots ?? 0} shots while blinded</small></div>
         </div>
+        ${precision.shots ? `<p class="es-aa-note">True-aim precision across ${precision.shots} still, low-recoil shots: mean centre error ${num(precision.meanTotalDeg, 2)}° (median ${num(precision.medianTotalDeg, 2)}°), bias ${num(precision.meanH, 2)}° horizontal / ${num(precision.meanV, 2)}° vertical; first shots ${num(precision.firstShotMeanTotalDeg, 2)}°. Hitting the edge still counts as a hit — this shows how centred your aim was.</p>` : ""}
         ${moving.shots ? `<p class="es-aa-note">Moving-target aim: ${moving.shots} tracked shots · misses ${moving.behind ?? 0} behind, ${moving.ahead ?? 0} ahead, ${moving.crossing ?? 0} cross-track${moving.meanLeadLagDeg != null ? ` · mean ${num(moving.meanLeadLagDeg, 2)}° lead/lag` : ""}${moving.meanAbsLeadLagDeg != null ? ` (abs ${num(moving.meanAbsLeadLagDeg, 2)}°)` : ""}. Positive lead/lag = crosshair ahead of the target's motion; negative = behind it.</p>` : ""}
       </section>
 

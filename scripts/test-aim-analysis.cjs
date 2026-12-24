@@ -128,8 +128,8 @@ test("core: trail downsampling keeps endpoints and millisecond timing relative t
 
 test("core: round summary separates spares, miss directions, noise and kill paths", () => {
   const shots = [
-    { kind: "hit", tick: 10, h: 0.1, v: 0.1, total: 0.14, aimH: 0.1, aimV: 0.1, aimTotal: 0.14, direction: "hit", aimDirection: "above-right", targetId: 1, targetBorn: 1, isFirstShot: true, isFirstHit: true, targetSeenTick: 0, targetMoving: false, recoilSpreadDeg: 0.2, spreadDeg: 0.25, hitPart: "body", killShot: true },
-    { kind: "miss", tick: 20, h: 1.2, v: 0.1, total: 1.204, direction: "right", aimH: 1.3, aimV: 0.0, aimTotal: 1.3, aimDirection: "right", targetId: 2, targetBorn: 2, isFirstShot: true, targetSeenTick: 12, targetMoving: false, recoilSpreadDeg: 0.1, spreadDeg: 0.25 },
+    { kind: "hit", tick: 10, h: 0.1, v: 0.1, total: 0.14, aimH: 0.1, aimV: 0.1, aimTotal: 0.14, aimCenterH: 0.2, aimCenterV: -0.1, aimCenterTotal: 0.2236, shotCenterH: 0.1, shotCenterV: 0.1, shotCenterTotal: 0.14, direction: "hit", aimDirection: "above-right", targetId: 1, targetBorn: 1, isFirstShot: true, isFirstHit: true, targetSeenTick: 0, targetMoving: false, recoilSpreadDeg: 0.2, spreadDeg: 0.25, hitPart: "body", killShot: true },
+    { kind: "miss", tick: 20, h: 1.2, v: 0.1, total: 1.204, direction: "right", aimH: 1.3, aimV: 0.0, aimTotal: 1.3, aimCenterH: 1.4, aimCenterV: 0.1, aimCenterTotal: 1.4036, shotCenterH: 1.3, shotCenterV: 0.1, shotCenterTotal: 1.304, aimDirection: "right", targetId: 2, targetBorn: 2, isFirstShot: true, targetSeenTick: 12, targetMoving: false, recoilSpreadDeg: 0.1, spreadDeg: 0.25 },
     { kind: "miss", tick: 25, h: 0.1, v: 2.0, total: 2.002, direction: "above", aimH: 0.0, aimV: 1.9, aimTotal: 1.9, aimDirection: "above", targetId: 2, targetBorn: 2, isFirstShot: false, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.2, targetAngularSpeedDegPerSec: 12, leadLagDeg: 0.4, crossTrackDeg: 1.9, motionClass: "crossing", recoilSpreadDeg: 2.4, spreadDeg: 1.0 },
     { kind: "miss", tick: 30, h: -1.0, v: -1.0, total: 1.414, direction: "below-left", aimH: -0.9, aimV: -0.8, aimTotal: 1.2, aimDirection: "below-left", targetId: 2, targetBorn: 2, isFirstShot: false, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.1, targetAngularSpeedDegPerSec: 11, leadLagDeg: -1.2, crossTrackDeg: -0.8, motionClass: "behind", recoilSpreadDeg: 0.4, spreadDeg: 0.25 },
     { kind: "hit", tick: 40, h: 0.2, v: -0.1, total: 0.22, aimH: 0.2, aimV: -0.1, aimTotal: 0.22, direction: "hit", aimDirection: "below-right", targetId: 2, targetBorn: 2, isFirstShot: false, isFirstHit: true, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.0, targetAngularSpeedDegPerSec: 10, leadLagDeg: 0.3, crossTrackDeg: 0.1, motionClass: "ahead", recoilSpreadDeg: 1.5, spreadDeg: 1.0, hitPart: "head", killShot: true },
@@ -190,6 +190,20 @@ test("core: round summary separates spares, miss directions, noise and kill path
   close(sum.moving.meanAbsCrossTrackDeg, 1.35, 0.001);
   close(sum.moving.hitMeanAbsLeadLagDeg, 0.3, 0.001);
   close(sum.moving.meanTargetAngularSpeedDegPerSec, 11, 0.001);
+  // Centre-relative aim precision works on hits too (not only surface misses) for true-aim shots.
+  assert.equal(sum.trueAimPrecision.shots, 2);
+  assert.equal(sum.trueAimPrecision.hits, 1);
+  assert.equal(sum.trueAimPrecision.misses, 1);
+  close(sum.trueAimPrecision.meanTotalDeg, 0.814, 0.002);
+  close(sum.trueAimPrecision.medianTotalDeg, 0.814, 0.002);
+  close(sum.trueAimPrecision.meanAbsH, 0.8, 0.001);
+  close(sum.trueAimPrecision.meanAbsV, 0.1, 0.001);
+  close(sum.trueAimPrecision.meanH, 0.8, 0.001);
+  close(sum.trueAimPrecision.meanV, 0, 0.001);
+  assert.equal(sum.trueAimPrecision.firstShotShots, 2);
+  close(sum.trueAimPrecision.firstShotMeanTotalDeg, 0.814, 0.002);
+  close(sum.shots.trueAimCenterMeanTotal, 0.814, 0.002);
+  close(sum.shots.trueAimCenterBiasH, 0.8, 0.001);
   assert.equal(sum.shots.movingMisses, 2);
   assert.equal(sum.shots.stillMisses, 1);
   assert.equal(sum.byTarget.length, 2);
@@ -500,6 +514,10 @@ test("worker tracker: spray recoil and moving targets are excluded from true-aim
   assert.ok(bMisses[0].leadLagDeg < -0.5 && bMisses[0].crossTrackDeg != null);
   assert.ok(bMisses[1].leadLagDeg > 0.5);
   assert.ok(bMisses.every((s) => s.targetMoving === true && s.trueAim === false && s.targetAngularSpeedDegPerSec > 1));
+  assert.ok(bMisses.every((s) => Number.isFinite(s.aimCenterH) && Number.isFinite(s.aimCenterV) && Number.isFinite(s.aimCenterTotal) && s.aimCenterTotal > 1));
+  assert.ok(res.shots.filter((s) => s.kind === "hit").every((s) => Number.isFinite(s.aimCenterTotal) && Number.isFinite(s.shotCenterTotal)));
+  assert.equal(res.summary.trueAimPrecision.shots, 2); // the two clean hits on the still target
+  assert.ok(res.summary.trueAimPrecision.meanTotalDeg <= 0.05);
   // The only miss is the 1.5 deg spray shot on A: never true aim.
   const miss = res.shots.find((s) => s.kind === "miss");
   assert.equal(miss.recoilHeavy, true);

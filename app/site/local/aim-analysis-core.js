@@ -432,6 +432,23 @@
       return a.length ? roundTo(mean(a), 3) : null;
     };
     const motionCount = (cls) => motionMisses.filter((s) => s.motionClass === cls).length;
+    // Centre-relative crosshair precision on true-aim shots (works for hits too, not only surface misses).
+    const centerShots = trueAimShots.filter((s) => hasNum(s.aimCenterH) && hasNum(s.aimCenterV) && hasNum(s.aimCenterTotal));
+    const centerStat = (list, key, absolute = false) => {
+      const a = list.map((s) => Number(s[key])).filter(Number.isFinite).map((v) => (absolute ? Math.abs(v) : v));
+      return a.length ? roundTo(mean(a), 3) : null;
+    };
+    const firstCenterShots = centerShots.filter((s) => s.isFirstShot === true);
+    const trueAimPrecision = {
+      shots: centerShots.length, hits: centerShots.filter((s) => s.kind === "hit").length, misses: centerShots.filter((s) => s.kind === "miss").length,
+      meanTotalDeg: centerStat(centerShots, "aimCenterTotal", true),
+      medianTotalDeg: centerShots.length ? roundTo(median(centerShots.map((s) => Math.abs(Number(s.aimCenterTotal)))), 3) : null,
+      meanAbsH: centerStat(centerShots, "aimCenterH", true), meanAbsV: centerStat(centerShots, "aimCenterV", true),
+      meanH: centerStat(centerShots, "aimCenterH"), meanV: centerStat(centerShots, "aimCenterV"),
+      firstShotShots: firstCenterShots.length,
+      firstShotMeanTotalDeg: centerStat(firstCenterShots, "aimCenterTotal", true),
+      firstShotMeanH: centerStat(firstCenterShots, "aimCenterH"), firstShotMeanV: centerStat(firstCenterShots, "aimCenterV"),
+    };
     const moving = {
       shots: motionShots.length, hits: motionHits.length, misses: motionMisses.length,
       ahead: motionCount("ahead"), behind: motionCount("behind"), crossing: motionCount("crossing"), inline: motionCount("inline"),
@@ -584,6 +601,11 @@
         trueAimHits: trueAimHits.length,
         trueAimMisses: trueAimMisses.length,
         trueAimAccuracyPct: pct(trueAimHits.length, trueAimShots.length),
+        trueAimCenterMeanTotal: trueAimPrecision.meanTotalDeg,
+        trueAimCenterMedianTotal: trueAimPrecision.medianTotalDeg,
+        trueAimCenterBiasH: trueAimPrecision.meanH,
+        trueAimCenterBiasV: trueAimPrecision.meanV,
+        trueAimFirstShotCenterMeanTotal: trueAimPrecision.firstShotMeanTotalDeg,
         recoilHeavyShots: recoilHeavyShots.length,
         recoilHeavyMisses: recoilHeavyMisses.length,
         movingShots: movingShots.length,
@@ -601,6 +623,7 @@
       firstShotAimDirections: firstAimDirections,
       cleanAimDirections,
       trueAimDirections,
+      trueAimPrecision,
       moving,
       bias: {
         bullet: { meanH: bulletDirections.meanH, meanV: bulletDirections.meanV, meanTotal: bulletDirections.meanTotal, count: bulletDirections.count },

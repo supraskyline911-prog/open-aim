@@ -447,6 +447,11 @@ export function createShotAnalysisTracker(helpers) {
     const sinceSeenMs = targetSeenTick !== null && t >= targetSeenTick ? core.roundTo((t - targetSeenTick) * ts * 1000, 1) : null;
     const pSpeed = Number(player.velocity) || 0;
     const motion = (kind === "hit" || kind === "miss") && targetRec && geom && targetMoving === true ? targetMotion(geom, origin, aimDir, targetRec) : null;
+    const aimCenterOff = geom?.center && (kind === "hit" || kind === "miss") ? core.offsetToPoint(origin, geom.center, aimDir) : null;
+    const shotCenterOff = geom?.center && (kind === "hit" || kind === "miss") ? core.offsetToPoint(origin, geom.center, shotDir) : null;
+    const centerH = aimCenterOff ? core.roundTo(aimCenterOff.h, 3) : null;
+    const centerV = aimCenterOff ? core.roundTo(aimCenterOff.v, 3) : null;
+    const centerT = aimCenterOff ? core.roundTo(aimCenterOff.total, 3) : null;
 
     const shot = {
       index: shotSeq++,
@@ -468,7 +473,10 @@ export function createShotAnalysisTracker(helpers) {
       targetSpeedMps: core.roundTo(targetSpeedMps, 3), targetMoving,
       targetAngularSpeedDegPerSec: motion ? motion.angularSpeedDegPerSec : null,
       targetAngularH: motion ? motion.angularH : null, targetAngularV: motion ? motion.angularV : null,
-      aimCenterH: motion ? motion.aimCenterH : null, aimCenterV: motion ? motion.aimCenterV : null,
+      aimCenterH: centerH, aimCenterV: centerV, aimCenterTotal: centerT,
+      shotCenterH: shotCenterOff ? core.roundTo(shotCenterOff.h, 3) : null,
+      shotCenterV: shotCenterOff ? core.roundTo(shotCenterOff.v, 3) : null,
+      shotCenterTotal: shotCenterOff ? core.roundTo(shotCenterOff.total, 3) : null,
       leadLagDeg: motion ? motion.leadLagDeg : null, crossTrackDeg: motion ? motion.crossTrackDeg : null,
       motionClass: motion ? motion.motionClass : null,
       playerMoving: pSpeed > 0.5, playerSpeedMps: core.roundTo(pSpeed, 3),

@@ -172,7 +172,7 @@ try {
 
   const dirs = sum?.directions?.counts || {};
   const axes = sum?.directions?.axes || {};
-  const validMissFields = misses.every((s) => s.targetId != null && typeof s.direction === "string" && s.direction !== "hit" && Number.isFinite(s.h) && Number.isFinite(s.v) && Number.isFinite(s.total) && Number.isFinite(s.gapDeg) && Number.isFinite(s.aimH) && Number.isFinite(s.aimV) && Number.isFinite(s.aimTotal) && Number.isFinite(s.recoilSpreadDeg));
+  const validMissFields = misses.every((s) => s.targetId != null && typeof s.direction === "string" && s.direction !== "hit" && Number.isFinite(s.h) && Number.isFinite(s.v) && Number.isFinite(s.total) && Number.isFinite(s.gapDeg) && Number.isFinite(s.aimH) && Number.isFinite(s.aimV) && Number.isFinite(s.aimTotal) && Number.isFinite(s.recoilSpreadDeg) && Number.isFinite(s.aimCenterH) && Number.isFinite(s.aimCenterV) && Number.isFinite(s.aimCenterTotal) && Number.isFinite(s.shotCenterTotal));
   check("every real miss has target, direction, signed h/v, angles, gap and aim vector", validMissFields && misses.length >= 4, misses.map((s) => ({ dir: s.direction, h: s.h, v: s.v, total: s.total, gap: s.gapDeg, aim: [s.aimH, s.aimV], part: s.part })));
   const signOk = misses.every((s) => {
     if (s.direction === "right") return s.h > 0 && Math.abs(s.h) >= Math.abs(s.v);
@@ -190,6 +190,8 @@ try {
   check("crosshair aim directions and bullet directions are both reported", sum.aimDirections?.count === misses.length && misses.every((s) => typeof s.aimDirection === "string"), { aimAxes: sum.aimDirections?.axes, bias: sum.bias });
   const cleanMisses = misses.filter((s) => s.trueAim === true);
   check("true-aim directions exclude moving targets, spray/recoil and blinded shots", cleanMisses.length === misses.length && sum.trueAimDirections?.count === cleanMisses.length && misses.every((s) => s.recoilHeavy === false && s.targetMoving === false && Number.isFinite(s.targetSeenTick) && Number.isFinite(s.sinceSeenMs)), { trueAimCount: sum.trueAimDirections?.count, cleanMisses: cleanMisses.length, trueAimShots: ss.trueAimShots, trueAimMisses: ss.trueAimMisses, bias: sum.bias?.trueAim });
+  const precision = sum.trueAimPrecision || {};
+  check("true-aim centre precision is recorded for hits and misses", precision.shots === ss.trueAimShots && precision.hits === ss.trueAimHits && precision.misses === ss.trueAimMisses && Number.isFinite(precision.meanTotalDeg) && Number.isFinite(precision.meanH) && Number.isFinite(precision.meanV) && Number.isFinite(precision.firstShotMeanTotalDeg) && hits.every((s) => Number.isFinite(s.aimCenterH) && Number.isFinite(s.aimCenterV) && Number.isFinite(s.aimCenterTotal) && Number.isFinite(s.shotCenterH) && Number.isFinite(s.shotCenterV) && Number.isFinite(s.shotCenterTotal)), { precision, hits: hits.map((s) => ({ center: [s.aimCenterH, s.aimCenterV, s.aimCenterTotal], shot: [s.shotCenterH, s.shotCenterV, s.shotCenterTotal] })) });
 
   const kills = analysis?.kills || [];
   const k0 = kills[0], k1 = kills[1];
