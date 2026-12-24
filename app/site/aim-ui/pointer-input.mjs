@@ -16,3 +16,13 @@ export function attachPointerInput(target, consume, { rawPointer = true } = {}) 
   doc.addEventListener(eventName, move, { passive: true });
   return () => doc.removeEventListener(eventName, move);
 }
+
+export function attachRawInput(target, consume) {
+  const doc = target.ownerDocument;
+  const rawMouse = globalThis.__aimDesktop?.rawMouse;
+  if (!rawMouse?.available) return null;
+  return rawMouse.onDelta((dx, dy, tEpochMs) => {
+    if (doc.pointerLockElement !== target) return;
+    consume({ movementX: dx, movementY: dy, pointerType: 'mouse', timeStamp: Number.isFinite(tEpochMs) ? tEpochMs : performance.timeOrigin + performance.now(), isTrusted: true });
+  });
+}

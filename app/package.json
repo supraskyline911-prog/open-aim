@@ -1,28 +1,24 @@
 {
-  "name": "aim-trainer",
+  "name": "openvaim-linux",
   "productName": "openVaim",
   "version": "1.6.2",
-  "description": "Offline desktop version of the open-aim trainer",
-  "main": "main.js",
+  "description": "openVaim VALORANT aim trainer, CachyOS/Linux build",
+  "main": "linux-main.cjs",
   "private": true,
   "license": "MIT",
   "scripts": {
     "prestart": "node ../scripts/build-scenarios.mjs",
     "start": "electron .",
-    "prebuild": "node ../scripts/build-scenarios.mjs && node ../scripts/content-list.mjs && node ../scripts/copy-vc-runtime.mjs",
-    "build": "electron-builder --win portable nsis",
-    "build:mac": "node ../scripts/build-scenarios.mjs && electron-builder --mac --config build/mac.cjs",
+    "prebuild": "node ../scripts/build-scenarios.mjs",
+    "build": "node ../scripts/linux-build.mjs",
     "check": "node ../scripts/build-scenarios.mjs --check",
     "test": "npm run check && node --test \"../scripts/test-*.cjs\""
   },
   "build": {
-    "appId": "local.aimtrainer.offline",
+    "appId": "local.aimtrainer.linux",
     "productName": "openVaim",
     "directories": {
       "output": "dist"
-    },
-    "extraMetadata": {
-      "main": "worker-test-main.cjs"
     },
     "files": [
       "*.js",
@@ -30,16 +26,14 @@
       "*.mjs",
       "*.css",
       "training-set.json",
-      "content-list.json",
       "i18n/**/*",
       "package.json",
       "studio/**/*",
-      "build/icon.ico",
-      "!worker-trace-main.cjs",
-      "!*.bak*",
-      "!**/*.bak*",
+      "build/icon.png",
       "!test-maps.mjs",
-      "!studio/__test*"
+      "!studio/__test*",
+      "!*.bak*",
+      "!**/*.bak*"
     ],
     "extraResources": [
       {
@@ -55,52 +49,42 @@
         "to": "site",
         "filter": [
           "**/*",
-          "!**/source.json",
-          "!aim-maps/**",
-          "!aim-viewmodel/**"
+          "!**/source.json"
         ]
       },
       {
-        "from": "../../native-push/build/release/apps/client",
-        "to": "native",
-        "filter": [
-          "aimval-engine.exe",
-          "*.dll",
-          "data/**/*"
-        ]
-      },
-      {
-        "from": "build/vc-runtime",
-        "to": "native",
-        "filter": [
-          "*.dll"
-        ]
+        "from": "../tools/rawinput/target/release/openvaim-rawinput",
+        "to": "rawinput/openvaim-rawinput"
       }
     ],
-    "win": {
+    "linux": {
       "target": [
-        "portable",
-        "nsis"
+        "AppImage"
       ],
-      "icon": "build/icon.ico"
+      "executableName": "openvaim",
+      "icon": "build/icon.png",
+      "category": "Game",
+      "synopsis": "VALORANT aim trainer for CachyOS",
+      "description": "openVaim aim trainer with real maps, recoil and movement accuracy, built for CachyOS Linux with raw evdev mouse input and Vulkan-backed WebGL.",
+      "desktop": {
+        "entry": {
+          "Name": "openVaim",
+          "Comment": "VALORANT aim trainer",
+          "Categories": "Game;SportsGame;",
+          "StartupWMClass": "openVaim",
+          "Terminal": "false"
+        }
+      },
+      "syncDesktopName": true
     },
-    "portable": {
-      "artifactName": "openVaim.exe"
-    },
-    "nsis": {
-      "artifactName": "openVaim-Setup.exe",
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "include": "build/installer.nsh",
-      "perMachine": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "openVaim",
-      "deleteAppDataOnUninstall": false
+    "appImage": {
+      "artifactName": "openVaim-CachyOS-x86_64.AppImage"
     }
   },
   "devDependencies": {
     "electron": "^44.9.2",
     "electron-builder": "^26.15.3"
-  }
+  },
+  "author": "openVaim Linux contributors",
+  "desktopName": "openVaim.desktop"
 }

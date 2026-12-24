@@ -73,13 +73,12 @@ test("variants inherit the parent pack and isolate invalid overrides", t => {
   assert.equal(warnings[0].feature, "variants");
 });
 
-test("reserved menu and native IDs stay protected before and after an asset download", t => {
-  const { add, put, root } = fixture(t);
-  put("app/content-list.json", { files: [["native/assets-local/content/viewmodels/later.pack", 32]] });
-  for (const id of ["stock", "reserved", "native-default", "later", "own"]) add(id);
+test("reserved menu and stock IDs stay protected in CustomSkins", t => {
+  const { add, root } = fixture(t);
+  for (const id of ["stock", "reserved", "own"]) add(id);
   const result = discover(path.join(root, "app"), root, path.join(root, "native"));
   assert.deepEqual(result.list.map(s => s.id), ["own"]);
-  assert.equal(result.errors.length, 4);
+  assert.equal(result.errors.length, 2);
 });
 
 test("all standard gun families and melee load independently, ability weapons stay excluded", t => {

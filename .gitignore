@@ -2,6 +2,8 @@
 /app/training-set.json
 
 # Installed packages and build output
+/tools/rawinput/target/
+/test-data/
 node_modules/
 /app/dist/
 

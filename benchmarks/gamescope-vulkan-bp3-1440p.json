@@ -1,0 +1,211 @@
+{
+  "label": "gamescope-vulkan-bp3-1440p",
+  "measuredAt": "2026-12-23T23:38:50.855Z",
+  "mode": "unlimited",
+  "pacing": "unlimited",
+  "lowLatencyInfo": {
+    "requested": false,
+    "desynchronized": false,
+    "antialias": false
+  },
+  "workload": {
+    "moveCount": 872,
+    "shotCount": 13,
+    "held": []
+  },
+  "measureMs": 15000,
+  "session": "/home/jan/Games/system/t3/scratch/2026-12-23-goal-fork-unkwsr-open-aim-369c9c19/open-aim/test-data/performance-runs/2026-12-23T23-38-24-022Z-f509cf",
+  "app": {
+    "testMode": true,
+    "rawAvailable": true,
+    "renderer": "ANGLE (Intel, Vulkan 1.4.363 (Intel(R) Arc(tm) B580 Graphics (BMG G21) (0x0000E20B)), Intel open-source Mesa driver)",
+    "vendor": "Google Inc. (Intel)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) openVaim/1.6.2 Chrome/152.0.7977.167 Electron/44.9.2 Safari/537.36",
+    "dpr": 1,
+    "w": 2560,
+    "h": 1440,
+    "savedSettings": null,
+    "backpressure": "3"
+  },
+  "map": "map:aimrush1",
+  "canvas": {
+    "width": 2560,
+    "height": 1440
+  },
+  "settings": {
+    "renderScale": 1,
+    "renderResolution": null,
+    "aspectRatio": 1.7777777777777777,
+    "renderEveryNthFrame": 1,
+    "frameMode": "refresh",
+    "maxFps": 0,
+    "lowLatency": false,
+    "shadows": true,
+    "viewModel": true,
+    "tracers": true,
+    "flashLook": {
+      "id": "full",
+      "softLuma": 0.4
+    }
+  },
+  "pacingContext": "unlimited",
+  "antiAliasing": {
+    "mode": "smaa",
+    "ready": true,
+    "passes": 3,
+    "width": 2560,
+    "height": 1440,
+    "error": null
+  },
+  "frames": {
+    "count": 9366,
+    "durationMs": 14996.200000000186,
+    "segments": 1,
+    "fpsMean": 624.5582214160843,
+    "onePercentLowFps": 185.36777755778178,
+    "pointOnePercentLowFps": 150.15015014889036,
+    "p50Ms": 1.2999999998137355,
+    "p95Ms": 3.5,
+    "p99Ms": 4.900000000372529,
+    "worstMs": 9,
+    "overBudget": {
+      "60": 0,
+      "120": 1,
+      "144": 1,
+      "165": 13,
+      "240": 256,
+      "280": 460
+    }
+  },
+  "cpuMs": {
+    "simulationCpuMs": {
+      "mean": 0.09964766175695561,
+      "p50": 0.5,
+      "p95": 0.7999999998137355,
+      "p99": 1,
+      "max": 4.7000000001862645,
+      "nonzero": 1932
+    },
+    "renderCpuMs": {
+      "mean": 1.1070254110606292,
+      "p50": 1,
+      "p95": 1.6000000005587935,
+      "p99": 2,
+      "max": 4.2000000001862645,
+      "nonzero": 9366
+    },
+    "drawCpuMs": {
+      "mean": 0.5475656630429784,
+      "p50": 0.5,
+      "p95": 0.900000000372529,
+      "p99": 1.1000000005587935,
+      "max": 1.8999999994412065,
+      "nonzero": 9366
+    },
+    "viewportCpuMs": {
+      "mean": 0.6300341661380313,
+      "p50": 0.599999999627471,
+      "p95": 1,
+      "p99": 1.2000000001862645,
+      "max": 2.800000000745058,
+      "nonzero": 9366
+    },
+    "stepCpuMs": {
+      "mean": 0.031080503947436236,
+      "p50": 0.10000000055879354,
+      "p95": 0.2999999998137355,
+      "p99": 0.5,
+      "max": 3.2000000001862645,
+      "nonzero": 1781
+    },
+    "snapshotCpuMs": {
+      "mean": 0.015065129192539248,
+      "p50": 0.09999999962747097,
+      "p95": 0.20000000018626451,
+      "p99": 0.20000000018626451,
+      "max": 0.20000000018626451,
+      "nonzero": 1283
+    },
+    "actorsCpuMs": {
+      "mean": 0.1321268417705833,
+      "p50": 0.10000000055879354,
+      "p95": 0.2999999998137355,
+      "p99": 0.40000000037252903,
+      "max": 1.3999999994412065,
+      "nonzero": 8223
+    },
+    "mapCullingCpuMs": {
+      "mean": 0.008936579116965566,
+      "p50": 0.09999999962747097,
+      "p95": 0.10000000055879354,
+      "p99": 0.10000000055879354,
+      "max": 0.10000000055879354,
+      "nonzero": 837
+    },
+    "schedulerWaitMs": {
+      "mean": 1.3116485159071538,
+      "p50": 1.199999999254942,
+      "p95": 2.1000000005587935,
+      "p99": 2.7000000001862645,
+      "max": 9.900000000372529,
+      "nonzero": 9366
+    },
+    "schedulerIdleMs": {
+      "mean": 0.2651185137728842,
+      "p50": 0.10000000055879354,
+      "p95": 1.1000000005587935,
+      "p99": 1.2000000001862645,
+      "max": 4.1000000005587935,
+      "nonzero": 6298
+    },
+    "rafDeliveryLagMs": {
+      "mean": -1,
+      "p50": -1,
+      "p95": -1,
+      "p99": -1,
+      "max": -1,
+      "nonzero": 9366
+    },
+    "mousePageDelayMaxMs": {
+      "mean": 0.0004701648999706385,
+      "p50": 0.10009765625,
+      "p95": 0.10009765625,
+      "p99": 0.199951171875,
+      "max": 0.199951171875,
+      "nonzero": 43
+    },
+    "mouseTransitMaxMs": {
+      "mean": 0.07504897409846786,
+      "p50": 0.800048828125,
+      "p95": 1.7001953125,
+      "p99": 2.599853515625,
+      "max": 4.699951171875,
+      "nonzero": 869
+    }
+  },
+  "mouse": {
+    "framesWithEvents": 869,
+    "eventsOnThoseFrames": 869,
+    "maxTransitMs": 4.699951171875,
+    "maxPageDelayMs": 0.199951171875
+  },
+  "gpu": {
+    "status": "available",
+    "count": 75,
+    "meanMs": 1.4781522133333331,
+    "p95Ms": 2.01677,
+    "maxMs": 2.910208
+  },
+  "hudEnd": "SCORE | 0 | TIME | 4:41 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | WORKER TEST · 668 FPS · unlimited · F8 · culling chunks · F9 · smooth aim off | 652 | FPS",
+  "system": {
+    "kernel": "7.3.9-1-cachyos",
+    "cpu": "AMD Ryzen 7 5700G with Radeon Graphics",
+    "logicalCpus": 16,
+    "loadavg": [
+      2.1,
+      2.59,
+      3.4
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "when": "2026-12-24T00:16:38.728Z",
+  "port": 9228,
+  "passed": 7,
+  "total": 7,
+  "results": [
+    {
+      "name": "app-image launches headless at 2560x1440",
+      "ok": true,
+      "detail": {
+        "testMode": true,
+        "rawAvailable": true,
+        "devices": [
+          "test"
+        ],
+        "gl": "ANGLE (Intel, Mesa Intel(R) Arc(tm) B580 Graphics (BMG G21), OpenGL ES 3.2)",
+        "w": 2560,
+        "h": 1440
+      }
+    },
+    {
+      "name": "round starts (Aim Rush - Layout 1)",
+      "ok": true,
+      "detail": {
+        "card": "Layout 1Aim RushAngle holding",
+        "hud": "SCORE | 0 | TIME | 5:00 | HIT RATE | — | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | FIRST WAVE IN 0.8 S | 1/1 | — | FPS"
+      }
+    },
+    {
+      "name": "raw aim: +300 counts -> -10.5 deg (0.07 deg/count at sens 0.5)",
+      "ok": true,
+      "detail": {
+        "yaw0": -179.97666076989537,
+        "yaw1": 169.52333923010465,
+        "deltaDeg": -10.5,
+        "expectedDeg": -10.500000000000002
+      }
+    },
+    {
+      "name": "ADS aim: +200 counts at Vandal 1.25x -> -5.6 deg (0.07 x 0.5 / 1.25)",
+      "ok": true,
+      "detail": {
+        "yawBefore": 169.52333923010465,
+        "yawAfter": 163.92333923010463,
+        "deltaDeg": -5.600000000000023,
+        "expectedDeg": -5.6000000000000005
+      }
+    },
+    {
+      "name": "movement: holding W moves the player",
+      "ok": true,
+      "detail": {
+        "from": [
+          3.66,
+          -10.57
+        ],
+        "to": [
+          3.242178994259799,
+          -9.120208902585713
+        ],
+        "meters": 1.5087970768063803
+      }
+    },
+    {
+      "name": "shooting: aiming at the bot and firing registers hits",
+      "ok": true,
+      "detail": {
+        "attempt": 2,
+        "before": "SCORE | 0 | TIME | 4:53 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 438 | FPS",
+        "after": "SCORE | 0 | TIME | 4:53 | HIT RATE | 33% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 436 | FPS",
+        "hitRatePct": 33,
+        "aim": {
+          "botId": 3671,
+          "bx": 0.013472142789999905,
+          "by": 0.013535355191053693,
+          "yaw": -162.30866076989537,
+          "pitch": -11.62
+        }
+      }
+    },
+    {
+      "name": "results: 60 s Ascent pre-aim drill ends with results",
+      "ok": true,
+      "detail": {
+        "preCard": "A Main attackAscentPre-aim",
+        "excerpt": "SCORE | 0 | TIME | 0:00 | HIT RATE | — | Reloading | ∞ | 50 | 50 | 100 | N CHANGE AGENT · B BUY MENU | VALORANT TRAINING · COMPLETE | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Time 60.0s · No shots fired this run | TIME'S UP | Time ran out · 14 left standing | 0 pts | Your first time on this task | New personal best | 0% | You just set a new record. | Last 1 runs | Play two more runs to see your trend. | Pre-aim score |"
+      }
+    }
+  ]
+}

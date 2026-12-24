@@ -31,6 +31,9 @@ export function createThreadedGame(host,settings,callbacks,options,runtimeURL){
     smooth-aim-setting-v1: Settings > Video > Smooth aim ('aim-smooth-aim-v1', off unless 'on'; video-settings.js). */
  const smoothAimOn=()=>{try{return localStorage.getItem('aim-smooth-aim-v1')==='on'}catch{return false}};let mouseRetime=smoothAimOn();
  const mouseRing=(()=>{try{if(typeof SharedArrayBuffer!=='function')return null;const N=1024,sab=new SharedArrayBuffer(16+N*32);return{N,sab,idx:new Int32Array(sab,0,4),slot:new Float64Array(sab,16,N*4)}}catch{return null}})();
+ // Linux raw mouse (app/raw-input.js): exact evdev REL_X/REL_Y counts, bypassing Chromium's
+ // accelerated pointer-lock deltas. rawPointer is true when the helper found a physical mouse.
+ const rawMouse=window.__aimDesktop?.rawMouse;const rawPointer=!!rawMouse?.available;
  let disposed=false,ready=false,prepared=false,id=0,replay=null,audio=null,latestReport=null,lastScene=null,paced=true,mapCulling=false;
  const pending=new Map(),listeners=[],fx=new Map(),lastInputs=new Map(),subscriptions=new Set();
  let resolveReady,rejectReady;const started=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject});started.catch(()=>{});
@@ -59,9 +62,13 @@ export function createThreadedGame(host,settings,callbacks,options,runtimeURL){
  // alt-tab-relock-v1 (16 Dec 2026): Windows/Chromium can refuse the mouse lock right after Alt+Tab; the round then ran with a
  // free mouse and clicks never asked again ("can't get back in"). The next click on the game (not on a button) asks again.
  let relockPending=false;
- async function lock(){if(document.pointerLockElement===canvas)return;await canvas.requestPointerLock({unadjustedMovement:true}).catch(async e=>{if(e.name==='NotSupportedError')return canvas.requestPointerLock();throw e});}
+ // Headless test mode (OPENVAIM_RAW_TEST=1): no OS pointer lock is requested; the test harness feeds raw
+ // deltas with rawMouse.testDelta((dx,dy) and CDP delivers keys and buttons. Real builds keep rawLocked=false.
+ const testLock=window.__aimDesktop?.rawMouse?.testMode===true;let rawLocked=false;
+ const isLocked=()=>rawLocked||document.pointerLockElement===canvas;
+ async function lock(){if(isLocked())return;if(testLock){rawLocked=true;return;}if(rawPointer)return canvas.requestPointerLock();await canvas.requestPointerLock({unadjustedMovement:true}).catch(async e=>{if(e.name==='NotSupportedError')return canvas.requestPointerLock();throw e});}
  function openingLoadout(){try{return plain(settings.openingLoadout?.current?.(lastScene)??[])}catch{return[]}}
- async function begin(method){try{window.__aimDesktop?.fullscreen?.();const locking=lock().catch(()=>false);await started;await locking;relockPending=document.pointerLockElement!==canvas;send({type:'event',event:'pointerlockchange',data:{locked:document.pointerLockElement===canvas}});if(method==='restart')await request('setOpening',[openingLoadout()]);return await request(method)}catch(e){error(e.message);throw e}}
+ async function begin(method){try{window.__aimDesktop?.fullscreen?.();const locking=lock().catch(()=>false);await started;await locking;relockPending=!isLocked();send({type:'event',event:'pointerlockchange',data:{locked:isLocked()}});if(method==='restart')await request('setOpening',[openingLoadout()]);return await request(method)}catch(e){error(e.message);throw e}}
  const audioReady=import(runtimeURL).then(module=>{if(disposed)throw new DOMException('Worker disposed','AbortError');audio=new module.__workerGameAudio(settings.audio);return audio});audioReady.catch(e=>{if(!disposed)error('Audio: '+e.message)});
  const restoreAudio=value=>{if(value?.$workerAudio)return audio;if(Array.isArray(value))return value.map(restoreAudio);return value};
  async function audioCall(message){await audioReady;if(disposed||failed)return;let target=message.domain==='audio'?audio:window[message.domain];const parts=message.method.split('.');for(const key of parts.slice(0,-1))target=target?.[key];const name=parts.at(-1),args=(message.args??[]).map(restoreAudio);if(typeof target?.[name]==='function')return target[name](...args);if(name==='ready')return target?.ready;}
@@ -87,7 +94,7 @@ export function createThreadedGame(host,settings,callbacks,options,runtimeURL){
   if(m.type==='progress'){pending.get(m.id)?.report?.(...m.args);return;}
   if(m.type==='audio-batch'){for(const call of m.calls)audioCall(call).catch(e=>console.warn('Worker audio',e));return;}
   if(m.type==='audio'||m.type==='audio-request'){try{const value=await audioCall(m);if(m.type==='audio-request')send({type:'host-reply',id:m.id,value:typeof value==='boolean'?value:null});}catch(e){if(m.type==='audio-request')send({type:'host-reply',id:m.id,error:{name:e.name,message:e.message}});else console.warn('Worker audio',e)}return;}
-  if(m.type==='host'){try{if(m.method==='lock')await lock();else if(m.method==='unlock'){relockPending=false;document.exitPointerLock();}if(m.id)send({type:'host-reply',id:m.id,value:true})}catch(e){send({type:'host-reply',id:m.id,error:{name:e.name,message:e.message}})}return;}
+  if(m.type==='host'){try{if(m.method==='lock')await lock();else if(m.method==='unlock'){relockPending=false;rawLocked=false;if(!testLock)document.exitPointerLock();}if(m.id)send({type:'host-reply',id:m.id,value:true})}catch(e){send({type:'host-reply',id:m.id,error:{name:e.name,message:e.message}})}return;}
   if(m.type==='subscribe'&&!subscriptions.has(m.event)){subscriptions.add(m.event);on(window,m.event,e=>{refreshPreferences();send({type:'event',event:m.event,target:'window',data:{detail:plain(e.detail)}})});return;}
   if(m.type==='storage'){storageFromWorker=true;try{if(m.value===null)localStorage.removeItem(m.key);else localStorage.setItem(m.key,m.value)}finally{storageFromWorker=false}return;}
   if(m.type==='shot'){window.__aimShot?.(m.shot);return;}
@@ -116,10 +123,22 @@ export function createThreadedGame(host,settings,callbacks,options,runtimeURL){
  on(window,'aim-map-culling-change',()=>{const want=__aimCullWant();mapCulling=want!=='off';send({type:'map-visibility',mode:want});});
  on(window,'keydown',e=>{if(e.code!=='F9'||e.repeat||editable(e.target))return;e.preventDefault();/* F9 cycles chunks > ranges (Corrode, Haven only) > off */const now=__aimCullWant();const next=now==='chunks'?(__aimRangesPossible?'ranges':'off'):now==='ranges'?'off':'chunks';try{localStorage.setItem('aim-map-culling-v1',next==='off'?'off':'on');if(next!=='off')localStorage.setItem('aim-map-culling-method-v2',next)}catch{}dispatchEvent(new Event('aim-map-culling-change'));badge.textContent='WORKER TEST · map culling '+next+' · F9 to switch';});
  for(const type of ['keydown','keyup','mousedown','mouseup','wheel','contextmenu'])on(document,type,e=>{if(editable(e.target))return;if(e.target===canvas&&(type==='wheel'||type==='contextmenu'))e.preventDefault();send({type:'event',event:type,target:e.target===canvas?'canvas':'document',data:{aimInputAt:e.timeStamp>1e12?e.timeStamp:performance.timeOrigin+e.timeStamp,key:e.key,code:e.code,button:e.button,buttons:e.buttons,deltaY:e.deltaY,repeat:e.repeat,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,altKey:e.altKey,metaKey:e.metaKey}});},{passive:false});
- const pointerType='onpointerrawupdate'in window?'pointerrawupdate':'mousemove';on(document,pointerType,e=>{if(document.pointerLockElement===canvas){const now=performance.now();if(mouseRing){const w=Atomics.load(mouseRing.idx,0);if(w-Atomics.load(mouseRing.idx,1)<mouseRing.N){const o=(w%mouseRing.N)*4;mouseRing.slot[o]=e.movementX;mouseRing.slot[o+1]=e.movementY;mouseRing.slot[o+2]=performance.timeOrigin+e.timeStamp;mouseRing.slot[o+3]=performance.timeOrigin+now;Atomics.store(mouseRing.idx,0,w+1);/* native-render-v5 */if(nativeMouse?.readyState===1){nativeMouseI[1]=w;nativeMouseF[2]=e.movementX;nativeMouseF[3]=e.movementY;nativeMouse.send(nativeMouseB)}return;}}/* mouse-timing-log-v1: how long the event waited on the page before it was forwarded, and when it was sent (epoch ms) */send({type:'event',event:pointerType,data:{movementX:e.movementX,movementY:e.movementY,pointerType:'mouse',aimPageDelayMs:now-e.timeStamp,aimSentAt:performance.timeOrigin+now}})}},{passive:true});
- on(document,'mousedown',e=>{if(!relockPending||e.button!==0||document.pointerLockElement===canvas)return;if(e.target?.closest?.('button,a,input,select,textarea,[role="button"],[contenteditable]'))return;lock().catch(()=>{})},true);
-on(document,'pointerlockchange',()=>{if(document.pointerLockElement===canvas)relockPending=false;});
-on(document,'pointerlockchange',()=>send({type:'event',event:'pointerlockchange',data:{locked:document.pointerLockElement===canvas}}));
+ const pointerType='onpointerrawupdate'in window?'pointerrawupdate':'mousemove';
+ function lookDelta(dx,dy,eventEpochMs,now,pageDelay){
+  if(!Number.isFinite(dx)||!Number.isFinite(dy)||(dx===0&&dy===0))return;
+  if(mouseRing){const w=Atomics.load(mouseRing.idx,0);if(w-Atomics.load(mouseRing.idx,1)<mouseRing.N){const o=(w%mouseRing.N)*4;mouseRing.slot[o]=dx;mouseRing.slot[o+1]=dy;mouseRing.slot[o+2]=eventEpochMs;mouseRing.slot[o+3]=performance.timeOrigin+now;Atomics.store(mouseRing.idx,0,w+1);return;}}
+  /* mouse-timing-log-v1: how long the event waited before it was forwarded, and when it was sent (epoch ms) */
+  send({type:'event',event:pointerType,data:{movementX:dx,movementY:dy,pointerType:'mouse',aimPageDelayMs:pageDelay,aimSentAt:performance.timeOrigin+now}});
+ }
+ if(rawPointer){
+  const offRaw=rawMouse.onDelta((dx,dy,tEpochMs)=>{if(!isLocked())return;const now=performance.now();const sentAt=performance.timeOrigin+now;const at=Number.isFinite(tEpochMs)?tEpochMs:sentAt;lookDelta(dx,dy,at,now,Math.max(0,sentAt-at));});
+  listeners.push(offRaw);
+ }else{
+  on(document,pointerType,e=>{if(document.pointerLockElement===canvas){const now=performance.now();lookDelta(e.movementX,e.movementY,performance.timeOrigin+e.timeStamp,now,now-e.timeStamp);}},{passive:true});
+ }
+ on(document,'mousedown',e=>{if(!relockPending||e.button!==0||isLocked())return;if(e.target?.closest?.('button,a,input,select,textarea,[role="button"],[contenteditable]'))return;lock().catch(()=>{})},true);
+on(document,'pointerlockchange',()=>{if(isLocked())relockPending=false;});
+on(document,'pointerlockchange',()=>send({type:'event',event:'pointerlockchange',data:{locked:isLocked()}}));
  on(document,'visibilitychange',()=>send({type:'event',event:'visibilitychange',data:{visible:!document.hidden}}));
  for(const type of ['focus','blur'])on(window,type,()=>send({type:'event',event:type,target:'window'}));
  const observer=new ResizeObserver(()=>send({type:'resize',size:size()}));observer.observe(host);

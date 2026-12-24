@@ -18,8 +18,8 @@ const communityFeed = require("./community-feed");
 // game with no settings, drills or history (their data would still be there, but unread).
 const TEST_ROOT = path.join(__dirname, "..");
 if (!app.isPackaged) {
-  process.env.AIM_PROFILE = path.join(TEST_ROOT, "test-data");
-  process.env.AIM_PORT = "8137";
+  if (!process.env.AIM_PROFILE) process.env.AIM_PROFILE = path.join(TEST_ROOT, "test-data");
+  if (!process.env.AIM_PORT) process.env.AIM_PORT = "8137";
 }
 
 // Testing only: AIM_PROFILE=<folder> keeps all player data and backups in that folder,
@@ -97,7 +97,6 @@ const DRILL_3D_DIR = () => path.join(app.getPath("userData"), "drill-3d");
 // <code>.json = { item, scene }. They are listed in VALORANT Training (lobby map "My scenarios"), so playlists can use them,
 // and their scene is served from disk: playing one costs no workshop read.
 const DOWNLOAD_DIR = () => path.join(app.getPath("userData"), "workshop-downloads");
-let nativeRoundApi = null; // run-replay-v1: native-round.js register() result (run files, Watch)
 let downloadedDrills = null; // Map code -> { item, scene, downloaded: true }
 function downloads() {
   if (downloadedDrills) return downloadedDrills;
@@ -128,11 +127,10 @@ const FRAME_METER_JS = fs.readFileSync(path.join(__dirname, "frame-meter.js"), "
 const AGENT_PICKER_JS = fs.readFileSync(path.join(__dirname, "agent-picker.js"), "utf-8");
 // Settings › General › Mouse: "2x zoom (toggle scope)" choice (second click or 2x key only).
 const SCOPE_ZOOM_SETTING_JS = fs.readFileSync(path.join(__dirname, "scope-zoom-setting.js"), "utf-8");
-const NATIVE_VIDEO_SETTING_JS = fs.readFileSync(path.join(__dirname, "native-video-setting.js"), "utf-8"); // native-video-v1
-const AUTO_EQUIP_SETTING_JS = fs.readFileSync(path.join(__dirname, "auto-equip-setting.js"), "utf-8"); // auto-equip-v1
+const DISPLAY_SETTING_JS = fs.readFileSync(path.join(__dirname, "display-setting.js"), "utf-8");
+const LINUX_CSS = fs.readFileSync(path.join(__dirname, "linux.css"), "utf-8");
 const AUDIO_MIX_JS = fs.readFileSync(path.join(__dirname, "audio-mix.js"), "utf-8"); // audio-mix-v1
 const DISCORD_STATUS_SETTING_JS = fs.readFileSync(path.join(__dirname, "discord-status-setting.js"), "utf-8"); // discord-status-v1
-const SKIP_DEATH_SETTING_JS = fs.readFileSync(path.join(__dirname, "skip-death-setting.js"), "utf-8"); // skip-death-anim-v1
 // Detailed recording wraps every GPU draw and times every tick; enable only for diagnosis.
 const FRAME_LOG_ENABLED = process.env.AIM_FRAME_LOG === "1";
 const FRAME_LOG_JS = FRAME_LOG_ENABLED ? fs.readFileSync(path.join(__dirname, "frame-log.js"), "utf-8") : "";
@@ -142,7 +140,6 @@ const STARTUP_SCREEN_JS = fs.readFileSync(path.join(__dirname, "startup-screen.j
 const PAGE_WATCH_JS = fs.readFileSync(path.join(__dirname, "page-watch.js"), "utf-8");
 // Keep lobby wheel input native so Chromium can scroll without a JavaScript frame loop.
 const VIDEO_SETTINGS_JS = fs.readFileSync(path.join(__dirname, "video-settings.js"), "utf-8");
-const NATIVE_ROUND_UI_JS = fs.readFileSync(path.join(__dirname, "native-round-ui.js"), "utf-8"); // native-round-v1
 // Interface: Performance / Enhanced (Settings > Video > Smoothness).
 const INTERFACE_MODE_JS = fs.readFileSync(path.join(__dirname, "interface-mode.js"), "utf-8");
 // exit-button-v1: X in the top-right corner of the lobby that closes the app (open-aim PR 11 by s-bawaskar, + confirm).
@@ -182,12 +179,6 @@ const STUDIO_PATH = "/studio/";
 const STUDIO_LAUNCH_JS = fs.readFileSync(path.join(__dirname, "studio-launch.js"), "utf-8");
 const COMMUNITY_WORKSHOP_JS = fs.readFileSync(path.join(__dirname, "community-workshop.js"), "utf-8");
 const WORKSHOP_3D_JS = fs.readFileSync(path.join(__dirname, "workshop-3d-covers.js"), "utf-8"); // workshop-3d-v1
-// From release 1.3.0 (14 Nov 2026): VALORANT settings import and the in-app updater (GitHub releases).
-const VALORANT_IMPORT_JS = ["valorant-import.js", "valorant-import-ui.js"]
-  .map(name => fs.readFileSync(path.join(__dirname, name), "utf-8")).join("\n");
-const VALORANT_IMPORT_CSS = fs.readFileSync(path.join(__dirname, "valorant-import.css"), "utf-8");
-const RELEASE_UPDATES_JS = fs.readFileSync(path.join(__dirname, "release-updates-ui.js"), "utf-8");
-const RELEASE_UPDATES_CSS = fs.readFileSync(path.join(__dirname, "release-updates.css"), "utf-8");
 
 // Shooting error graph (shooting-error.js). The game's frame loop is served with one extra
 // call that hands every shot (its total spread and the spray part) to the graph.
@@ -219,7 +210,7 @@ const langScripts = new Map();
 // insertCSS sheets are not in document.styleSheets, where the translator looks (i18n/css-content.cjs).
 const { cssContentRules } = require("./i18n/css-content.cjs");
 let langCss = null;
-const langCssRules = () => langCss ??= [HIDE_CSS, UI_CSS, THEME_CSS, OFFLINE_CSS, VALORANT_IMPORT_CSS, RELEASE_UPDATES_CSS]
+const langCssRules = () => langCss ??= [HIDE_CSS, UI_CSS, THEME_CSS, OFFLINE_CSS, LINUX_CSS]
   .map(cssContentRules).filter(Boolean).join("\n");
 function langScript(code) {
   if (!langScripts.has(code)) {
@@ -285,9 +276,9 @@ const UI_SCRIPTS = [
   // Normal gameplay skips recording; the diagnostic launcher sets AIM_FRAME_LOG=1.
   ...(FRAME_LOG_ENABLED ? [["FRAME LOG", FRAME_LOG_JS]] : []),
   ["FRAME METER", FRAME_METER_JS],
-  // release-no-dev-tools-v1: the detailed recorder (Ctrl+Shift+P/R/C/L, automatic per-frame logs on disk) is a
-  // test tool; installed builds leave it out.
-  ...(app.isPackaged ? [] : [["DETAILED PERFORMANCE", "import('/local/performance-meter.mjs').catch(error => console.error('Performance meter:', error));"]]),
+  // Detailed recorder (Ctrl+Shift+P details, Ctrl+Shift+R on/off). Off by default; set AIM_PERF_METER=1 to
+  // record frame times in an installed AppImage, or run from source.
+  ...((!app.isPackaged || process.env.AIM_PERF_METER === "1") ? [["DETAILED PERFORMANCE", "import('/local/performance-meter.mjs').catch(error => console.error('Performance meter:', error));"]] : []),
   ["VIDEO SETTINGS", VIDEO_SETTINGS_JS],
   ["LOBBY BAR", LOBBY_BAR_JS],
   ["COLLECTION", COLLECTION_JS],
@@ -298,22 +289,17 @@ const UI_SCRIPTS = [
   ["BUDDY COLLECTION", BUDDY_COLLECTION_JS],
   ["AIM RUSH BOTS", AIM_RUSH_BOTS_JS],
   ["MATCH LOBBY", MATCH_LOBBY_JS],
-  ["NATIVE ROUND", NATIVE_ROUND_UI_JS],
   ["PLAYLIST", PLAYLIST_JS],
   ["AGENT PICKER", AGENT_PICKER_JS],
   ["SCOPE ZOOM SETTING", SCOPE_ZOOM_SETTING_JS],
-  ["NATIVE VIDEO SETTING", NATIVE_VIDEO_SETTING_JS],
-  ["AUTO EQUIP SETTING", AUTO_EQUIP_SETTING_JS],
+  ["DISPLAY SETTING", DISPLAY_SETTING_JS],
   ["DISCORD STATUS SETTING", DISCORD_STATUS_SETTING_JS],
-  ["SKIP DEATH SETTING", SKIP_DEATH_SETTING_JS],
   ["STUDIO LAUNCH", STUDIO_LAUNCH_JS],
   ["COMMUNITY WORKSHOP", COMMUNITY_WORKSHOP_JS],
   ["WORKSHOP LAYOUT", WORKSHOP_LAYOUT_JS],
   ["WORKSHOP 3D COVERS", WORKSHOP_3D_JS],
   ["SHOT GRAPH", SHOT_GRAPH_JS],
   ["MOVEMENT HUD", MOVEMENT_HUD_JS],
-  ["RELEASE UPDATES", RELEASE_UPDATES_JS],
-  ["VALORANT IMPORT", VALORANT_IMPORT_JS],
   ["BRAND NAME", BRAND_NAME_JS],
 ];
 // The startup screen goes in on its own, straight away (see createWindow).
@@ -356,7 +342,7 @@ function registerSkinLibrary() {
     if (pending) return {error:"A skin change is already in progress."};
     pending = true;
     function beforeCommit() {
-      if (!trusted(event) || nativeRoundApi?.inRound()) throw Error("Finish the current round first.");
+      if (!trusted(event)) throw Error("Skin changes need the openVaim window.");
     }
     try {
       beforeCommit();
@@ -372,7 +358,6 @@ function registerSkinLibrary() {
       await library.change(action,id,{count:list.length,progress,beforeCommit});
       const fresh = loader.refresh();
       prepareLobbyScripts(fresh);
-      nativeRoundApi?.skinsChanged();
       return {list:fresh.list};
     } catch (error) {
       if (error.name === "AbortError") return {cancelled:true};
@@ -739,16 +724,6 @@ if (!app.requestSingleInstanceLock()) {
   process.exit(0);
 }
 
-if (app.isPackaged && process.platform === "win32" && !process.env.PORTABLE_EXECUTABLE_FILE) {
-  try {
-    const { recoverInterruptedPatch } = require("./patch-apply.cjs");
-    if (!recoverInterruptedPatch(path.dirname(app.getPath("exe")), app.getPath("userData"))) process.exit(0);
-  } catch (error) {
-    dialog.showErrorBox("openVaim", `Could not recover the interrupted update. Run the full installer to repair the game.\n\n${error.message}`);
-    process.exit(1);
-  }
-}
-
 // Desktop shell settings saved on this PC (Discord status). video-rows-v1 (15 Dec 2026): the VSync (desktop) row is
 // gone (it only changed how the menus are drawn, never native rounds); VSync is always off, old saves are ignored.
 const SHELL_FILE = path.join(app.getPath("userData"), "shell-settings.json");
@@ -808,6 +783,7 @@ app.commandLine.appendSwitch("force-prefers-no-reduced-motion");
 
 let meta = {};
 let mainWindow = null;
+let rawInput = null;
 
 // path-guard-v1 (14 Nov 2026): Windows also splits paths on "\" and accepts "C:" drive parts, so a
 // request like "/%5C..%5C..%5CWindows%5Cwin.ini" used to reach any file on the PC. Split on both
@@ -1347,11 +1323,22 @@ function createWindow(url) {
   // fullscreen-start-v1 (16 Dec 2026): made fullscreen from the start for Display mode 0/1. It used to open
   // maximized and switch to fullscreen right after showing, and that resize held up the loading screen.
   const startFull = displayMode() !== 2;
+  // Size the native window to the display before showing. Some Wayland compositors (gamescope nested)
+  // ignore a fullscreen request on an unmapped surface; this keeps the game at native resolution even
+  // then, and avoids a default 800x600 window flashing up before fullscreen is acknowledged.
+  const primaryBounds = screen.getPrimaryDisplay().bounds;
   const win = new BrowserWindow({
     show: false,
-    fullscreen: startFull && process.platform !== "darwin", // mac-main.cjs: set when shown
+    width: primaryBounds.width,
+    height: primaryBounds.height,
+    // Fullscreen/borderless modes are frameless so compositors that defer fullscreen still show the
+    // exact native viewport (and a 2560x1440 borderless surface has no title bar to lose).
+    frame: !startFull,
+    // Linux/Ozone Wayland rejects pointer lock on an aura window that was made fullscreen before it
+    // was shown. Create it as a normal window, show it, then enter fullscreen in show() below.
+    fullscreen: false,
     backgroundColor: "#0f1923",
-    icon: path.join(__dirname, "build", "icon.ico"),
+    icon: path.join(__dirname, "build", "icon.png"),
     webPreferences: { backgroundThrottling: false, preload: path.join(__dirname, "preload.js") },
   });
   if (!startFull) win.maximize();
@@ -1359,7 +1346,22 @@ function createWindow(url) {
   // half-loaded lobby never flashes first. The fallback keeps it from staying hidden.
   let shown = false;
   const show = () => {
-    if (!shown && !win.isDestroyed()) { shown = true; win.show(); applyDisplayMode(win); }
+    if (!shown && !win.isDestroyed()) {
+      shown = true; win.show();
+      if (startFull) {
+        // Wayland compositors (KWin, gamescope) may ignore a fullscreen request issued before the
+        // surface is mapped. Re-assert it after show, then twice more as the surface settles.
+        const goFull = () => {
+          if (win.isDestroyed()) return;
+          const [cw, ch] = win.getContentSize();
+          if (cw !== primaryBounds.width || ch !== primaryBounds.height) win.setContentSize(primaryBounds.width, primaryBounds.height);
+          if (!win.isFullScreen()) win.setFullScreen(true);
+        };
+        goFull();
+        setTimeout(goFull, 150);
+        setTimeout(goFull, 600);
+      } else applyDisplayMode(win);
+    }
   };
   win.once("ready-to-show", () => setTimeout(show, new URL(url).pathname.startsWith(STUDIO_PATH) ? 0 : 3000));
   // alt-tab-relock-v1 (16 Dec 2026): a tester could not get back into the game after Alt+Tab. When the window
@@ -1389,8 +1391,7 @@ function createWindow(url) {
       win.webContents.mainFrame.executeJavaScript("window.__aimLang?.code")
         .catch(() => "en").then(code => win.webContents.insertCSS(themeFor(code))),
       win.webContents.insertCSS(OFFLINE_CSS),
-      win.webContents.insertCSS(VALORANT_IMPORT_CSS),
-      win.webContents.insertCSS(RELEASE_UPDATES_CSS),
+      win.webContents.insertCSS(LINUX_CSS),
       win.webContents.mainFrame.executeJavaScript(STARTUP_SCREEN_RUN).catch((err) => console.log(`STARTUP SCREEN: ${err}`)),
     ]).catch(() => {}).finally(show);
     win.webContents.executeJavaScript(UI_SCRIPT_BATCH).catch((err) => console.log(`UI SCRIPTS: ${err}`));
@@ -1497,13 +1498,11 @@ ipcMain.on("aim:frame-log", (_event, report) => {
     console.log(`FRAME LOG: ${err}`);
   }
 });
-// The portable build runs from a temporary copy, so relaunch the .exe itself. Settings
-// saved in the page's localStorage just before (map culling) are flushed first, since
-// app.exit skips Chromium's normal shutdown.
+// Flush settings saved in the page's localStorage just before restarting.
 ipcMain.on("aim:shell:restart", () => {
-  const exe = process.env.PORTABLE_EXECUTABLE_FILE;
   session.defaultSession.flushStorageData();
-  app.relaunch(exe ? { execPath: exe } : undefined);
+  if (process.env.APPIMAGE) app.relaunch({ execPath: process.env.APPIMAGE, args: process.argv.slice(1).filter((a) => !a.startsWith("--appimage")) });
+  else app.relaunch();
   app.exit(0);
 });
 
@@ -1515,11 +1514,6 @@ app.on("second-instance", () => {
 
 // Player data backups (backups.js): restore a scheduled backup, then back up, before the window opens.
 backups.register(ipcMain, () => mainWindow);
-// VALORANT import (from 1.3.0): file picker for the settings files; VSync is saved like the shell's own setting.
-require("./valorant-import-ipc").register(() => mainWindow, on => {
-  shellSettings.vsync = on === true;
-  fs.writeFileSync(SHELL_FILE, JSON.stringify(shellSettings, null, 2));
-});
 studio.register(ipcMain);
 ipcMain.handle("aim:workshop:login", async () => {
   const health = await workshopRequest("/v1/health");
@@ -1769,8 +1763,6 @@ ipcMain.handle("aim:workshop:boards", async () => {
 ipcMain.handle("aim:workshop:submitScore", async (_event, code, round, played) => {
   if (!/^[a-f0-9]{16}$/i.test(String(code || "")) || !round || typeof round !== "object") throw new Error("Invalid round.");
   code = String(code).toLowerCase();
-  // run-replay-v1: a watched run is someone else's round played back; it never goes on the board.
-  if (played?.engine === "native" && nativeRoundApi?.watching()) return { ok: false, notSent: true, watched: true, reason: "that was a replay" };
   // score-gate-v1: a round of a changed drill never goes on the leaderboard (what was served, plus the picks now).
   const changed = [...new Set([...(servedChanges.get(code) || []), ...drillChanges(code, null).filter((r) => r !== "enemy rank was changed")])];
   if (changed.length) return { ok: false, notSent: true, reason: changed[0] };
@@ -1781,9 +1773,9 @@ ipcMain.handle("aim:workshop:submitScore", async (_event, code, round, played) =
     communitySceneCache.set(code, published);
     if (stableJson(published) !== stableJson(servedCopies.get(code))) return { ok: false, notSent: true, reason: "your downloaded copy of this drill was changed" };
   }
-  // drill-locks-v1: the native engine always plays the locked agent; the web engine plays the saved one.
+  // drill-locks-v1: a locked drill only scores when the matching agent was played.
   const lock = servedLocks.get(code);
-  if (lock && played?.engine !== "native" && played?.agent !== lock) return { ok: false, notSent: true, reason: lock === "none" ? "this drill has no agent" : "this drill is locked to " + lock[0].toUpperCase() + lock.slice(1) };
+  if (lock && played?.agent !== lock) return { ok: false, notSent: true, reason: lock === "none" ? "this drill has no agent" : "this drill is locked to " + lock[0].toUpperCase() + lock.slice(1) };
   const pick = (value) => (typeof value === "number" && Number.isFinite(value) ? value : null);
   const body = { score: pick(round.score), seconds: pick(round.seconds), accuracy: pick(round.accuracy),
     killed: Number.isInteger(round.killed) ? round.killed : null, total: Number.isInteger(round.total) ? round.total : null };
@@ -1797,40 +1789,13 @@ ipcMain.handle("aim:workshop:submitScore", async (_event, code, round, played) =
     return { ...known.board, ok: true, best: false, kept: true }; // not a new best: nothing sent
   }
   const posted = await workshopRequest("/v1/workshop/" + code + "/scores", { method: "POST", authorized: true, body });
-  // run-replay-v1: in the top 10 of a ranked board with no watchable run yet: send this round's recording.
-  if (played?.engine === "native" && posted?.me && posted.me.rank <= 10 && !posted.me.run && communityItems.get(code)?.ranked !== false) {
-    try { if (await uploadRun(code, posted.me.score)) posted.me.run = true; } catch (error) { console.warn("[runs] upload failed:", error.message); }
-  }
   return keepBoard(code, posted);
 });
-async function uploadRun(code, boardScore) {
-  const file = nativeRoundApi?.lastRun(code);
-  if (!file) return false;
-  const text = fs.readFileSync(file, "utf8");
-  const run = JSON.parse(text);
-  if (Math.round(Number(run?.result?.score)) !== boardScore) return false; // not the round that made the place
-  // run-upload-no-paths-v1 (17 Dec 2026): the engine's local folders (recordDir, the map's collision file path)
-  // name the player's Windows account and never leave this PC. Watching needs neither field.
-  delete run.recordDir;
-  if (typeof run.collision === "string") run.collision = path.basename(run.collision.replace(/\\/g, "/"));
-  const gz = require("zlib").gzipSync(Buffer.from(JSON.stringify(run), "utf8")).toString("base64");
-  const res = await workshopRequest("/v1/workshop/" + code + "/run", { method: "POST", authorized: true, body: { run: gz } });
-  return !!res?.kept;
-}
-// run-replay-v1: Watch #place on a ranked board. The run is saved where the engine can read it, and the next
-// native round of this drill plays it (native-round.js); the page then starts the drill as Play does.
-ipcMain.handle("aim:workshop:watchRun", async (_event, code, place, name) => {
-  if (!/^[a-f0-9]{16}$/i.test(String(code || "")) || !(Number.isInteger(place) && place >= 1 && place <= 10)) throw new Error("Invalid run.");
-  if (!nativeRoundApi) throw new Error("Watch needs the native 3D engine.");
-  code = String(code).toLowerCase();
-  const data = await workshopRequest("/v1/workshop/" + code + "/run?place=" + place, {});
-  const text = require("zlib").gunzipSync(Buffer.from(String(data?.gz || ""), "base64")).toString("utf8");
-  const run = JSON.parse(text);
-  fs.mkdirSync(nativeRoundApi.runDir, { recursive: true });
-  const file = path.join(nativeRoundApi.runDir, "watch-" + code + "-" + place + ".json");
-  fs.writeFileSync(file, text);
-  nativeRoundApi.watch({ code, file, agent: run.agent, place, name: String(name || "").slice(0, 60) });
-  return { ok: true, score: data.score, agent: run.agent };
+// Run replays are recorded by the Windows-only native engine; the Linux web engine records its own
+// timeline for the results screen, so watching a top-10 run is not available here.
+async function uploadRun() { return false; }
+ipcMain.handle("aim:workshop:watchRun", async () => {
+  throw new Error("Run replay is not available in the Linux build. Play the drill to set a score.");
 });
 // Moderator: set a drill's cover (base64 JPEG/PNG/WebP) or reset it (image null).
 ipcMain.handle("aim:workshop:cover", async (_event, code, image, type) => {
@@ -1988,37 +1953,11 @@ function keepAddedWalls(drill, doc, published) {
   }
   return { ...doc, rules, blocks: [...doc.blocks, ...walls] };
 }
-// The engine reads the published scene back into a Studio drill (aimval-engine.exe --studio-import).
-async function rebuildStudioDrill(published, doc, target) {
-  const dir = fs.mkdtempSync(path.join(app.getPath("temp"), "openvaim-drill-"));
-  const from = path.join(dir, "published.json"), to = path.join(dir, "studio.json");
-  try {
-    fs.writeFileSync(from, JSON.stringify({
-      item: { name: String(published.name || "My drill"), description: "", shareCode: target, sceneKey: String(published.sceneKey || target),
-        mapId: doc.environment?.map ?? null, type: "basic", sort: 0, status: 1, featured: false, playCount: 0,
-        createTime: String(published.createTime || ""), updateTime: String(published.updateTime || "") },
-      scene: { authorNickname: "", authorUid: "", blockCount: (doc.blocks || []).length, description: "", doc },
-    }));
-    await new Promise((resolve) => {
-      const child = require("child_process").execFile(require("./native-round").EXE, ["--studio-import", from, to],
-        { timeout: 30000, windowsHide: true }, (error) => { if (error) console.warn("Studio import:", error.message); resolve(); });
-      child.on("error", () => {});
-    });
-    const result = JSON.parse(fs.readFileSync(to, "utf-8"));
-    if (result.error) console.warn("Studio import:", result.error);
-    if (!Array.isArray(result.drill?.items)) return null;
-    const drill = result.drill;
-    delete drill.code; delete drill.shareCode; delete drill.createTime;
-    const { finish } = await import(require("url").pathToFileURL(path.join(__dirname, "studio-rebuild.mjs")).href);
-    const { lost } = finish(drill, doc); // paint, arrows, hold dot, colors, round switches
-    if (lost) console.warn("Studio import:", lost, "painted marks could not be read back");
-    return drill;
-  } catch (error) {
-    console.warn("Studio import:", error.message);
-    return null;
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+// Rebuilding a Studio drill from a published scene used the Windows-only native engine; keep the
+// local/backup recovery path and explain the limit when neither exists.
+async function rebuildStudioDrill() {
+  console.warn("Studio import: rebuilding a published drill needs its Studio copy on this PC.");
+  return null;
 }
 async function editFromThisPc(target) {
   const published = (await workshopRequest(`/v1/scenes/${target}`)).data;
@@ -2219,13 +2158,11 @@ app.whenReady().then(async () => {
     app.quit();
     return;
   }
-  // game-files-v1: the setup leaves out the big files (maps, skins, native packs); fetch any that are missing.
-  let gameFilesWindow = { close() {} };
-  if (app.isPackaged && process.platform !== "darwin") { // mac-setup.js did this
-    const testServer = /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(process.env.OPENVAIM_UPDATE_TEST_SERVER || "") ? process.env.OPENVAIM_UPDATE_TEST_SERVER : null;
-    gameFilesWindow = await require("./game-files").ensure({ app, BrowserWindow, ipcMain,
-      fetchImpl: testServer ? (url, init) => globalThis.fetch(String(url).replace("https://github.com", testServer), init) : globalThis.fetch });
-  }
+  // Raw mouse: start the evdev reader before the window exists so the preload bridge knows
+  // whether unaccelerated counts are available for this session.
+  ipcMain.on("aim:rawmouse:info", (event) => { event.returnValue = rawInput.state; });
+  rawInput = require("./raw-input").createRawInput({ getWindow: () => mainWindow });
+  await rawInput.start();
   const skinProgress = require("./skin-progress.js").create(BrowserWindow);
   try {
     prepareLobbyScripts(await require("./custom-skins.js").prepare(app, skinProgress.update, skinProgress.signal));
@@ -2238,8 +2175,7 @@ app.whenReady().then(async () => {
     const msg = err && err.code === "EADDRINUSE"
       ? `Port ${PORT} is already in use by another program.\n\nClose it (for example a running aim_offline.py) and start AimTrainer again, or start it on another port with --port=<number> (for example --port=8001). Settings and training history are saved per port, and Discord sign-in for the Community Workshop only works on the usual port.`
       : err && err.code === "EACCES"
-      // odd-pcs-v1: Hyper-V, WSL and Docker make Windows reserve port ranges that can include ours.
-      ? `Windows does not let openVaim use port ${PORT}. This usually happens when Hyper-V, WSL, Docker or a VPN has reserved it.\n\nRestart your PC and start openVaim again. If it still happens, open Command Prompt as administrator and run these two lines, then start openVaim:\nnet stop winnat\nnet start winnat`
+      ? `Linux does not let openVaim use port ${PORT}. Start it on another port with --port=<number> (for example --port=8001).`
       : `Could not start the local game server on port ${PORT}:\n${err && err.message}`;
     dialog.showErrorBox("openVaim", msg);
     app.quit();
@@ -2247,18 +2183,9 @@ app.whenReady().then(async () => {
   }
   registerSkinLibrary();
   mainWindow = createWindow(ORIGIN + START_PATH);
-  skinProgress.close();
-  gameFilesWindow.close();
-  // In-app updater (from 1.3.0): checks GitHub releases in the installed app only.
-  require(process.platform === "darwin" ? "./mac-update" : "./release-updates").register(() => mainWindow);
-  // native-round-v1 (bridge step 4): Video > 3D engine Native plays rounds in aimval-engine.exe (native-round.js).
-  nativeRoundApi = require("./native-round").register({
-    app, ipcMain, getWindow: () => mainWindow, appId: "local.aimtrainer.offline",
-    itemFor: (code) => trainingSet.items.find((i) => i.shareCode === code)
-      || [...studio.all(), ...downloadedList()].find((e) => e && e.item && e.item.shareCode === code)?.item,
-  });
   mainWindow.on("closed", () => app.quit());
   discordStatus.setEnabled(discordStatusOn());
 });
 
 app.on("window-all-closed", () => app.quit());
+app.on("will-quit", () => { try { rawInput?.stop(); } catch {} });

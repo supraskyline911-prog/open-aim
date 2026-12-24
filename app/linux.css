@@ -1,0 +1,3 @@
+/* Linux-only styles. The raw evdev reader supplies unaccelerated counts, so Chromium's
+   "system mouse acceleration is on" notice no longer applies. */
+.al-raw-input-notice { display: none !important; }

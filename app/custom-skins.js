@@ -303,19 +303,7 @@ function reservedIds(appDir, nativeDir) {
   const reserved=new Set([...weapons,"default","viewmodel","holo-meridian","silkleaf-fan","orange-butterfly"]);
   const collection=fs.readFileSync(path.join(appDir,"collection.js"),"utf8");
   for(const m of collection.matchAll(/\bid["']?\s*:\s*["']([a-z0-9_-]+)["']/g)) reserved.add(m[1]);
-  // On first installed launch the stock packs may still be downloading.
-  const contentList = path.join(appDir, "content-list.json");
-  if (fs.existsSync(contentList)) {
-    try {
-      for (const [rel] of JSON.parse(fs.readFileSync(contentList, "utf8")).files) {
-        if (rel.startsWith("native/assets-local/content/viewmodels/") && rel.endsWith(".pack"))
-          reserved.add(path.basename(rel, ".pack"));
-      }
-    } catch (e) { console.warn("Stock skin list:", e.message); }
-  }
-  const viewmodels=path.join(nativeDir,"assets-local/content/viewmodels");
-  try { for(const f of fs.readdirSync(viewmodels)) reserved.add(path.basename(f,".pack")); }
-  catch(e) { console.warn("Stock skins:",e.message); }
+  // The Windows native engine viewmodel packs are not part of the Linux build.
   return reserved;
 }
 function discover(appDir, home=path.resolve(appDir,".."), nativeDir=path.join(home,"native")) {

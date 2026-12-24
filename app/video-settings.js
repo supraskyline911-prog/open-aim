@@ -26,25 +26,22 @@
  // puts back each one that is still as Compatibility left it (a choice the player changed afterwards stays).
  // video-rows-v1 (15 Dec 2026): the web Anti-aliasing row is gone; anti-aliasing here is the Native engine row
  // (aim-native-video-v1 .aa: 0 None, 1 FXAA, 2 MSAA 2x, 3 MSAA 4x; unset = None).
- const lampsKey='aim-map-lamps-v1',nvKey='aim-native-video-v1',compatPrevKey='aim-compat-prev-v1';
- const readNv=()=>{try{const v=JSON.parse(lsGet(nvKey)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}};
- const nativeAa=()=>{const v=readNv();return Number.isInteger(v.aa)?v.aa:null};
- const setNativeAa=aa=>{const v=readNv();if(Number.isInteger(aa))v.aa=aa;else delete v.aa;lsSet(nvKey,JSON.stringify(v))};
- function notifySplit(){window.dispatchEvent(new Event('aim-map-culling-change'));for(const key of [lampsKey,nvKey])window.__aimWorkerStorageEvent?.(key);window.dispatchEvent(new Event('aim-potato-change'));}
+ const lampsKey='aim-map-lamps-v1',compatPrevKey='aim-compat-prev-v1';
+ function notifySplit(){window.dispatchEvent(new Event('aim-map-culling-change'));window.__aimWorkerStorageEvent?.(lampsKey);window.dispatchEvent(new Event('aim-potato-change'));}
  function setCompat(on){
   if(on){
-   if(!lsGet(compatPrevKey))lsSet(compatPrevKey,JSON.stringify({cull:lsGet(cullKey),ui:lsGet(uiKey),aa:nativeAa(),lamps:lsGet(lampsKey)}));
-   lsSet(cullKey,'on');setUiMode('performance');setNativeAa(0);lsSet(lampsKey,'few');
+   if(!lsGet(compatPrevKey))lsSet(compatPrevKey,JSON.stringify({cull:lsGet(cullKey),ui:lsGet(uiKey),lamps:lsGet(lampsKey)}));
+   lsSet(cullKey,'on');setUiMode('performance');lsSet(lampsKey,'few');
   }else{
    let prev=null;try{prev=JSON.parse(lsGet(compatPrevKey)||'null')}catch{}lsSet(compatPrevKey,null);if(!prev)return;
    if(lsGet(cullKey)==='on')lsSet(cullKey,prev.cull);if(lsGet(uiKey)==='performance')setUiMode(prev.ui==='performance'?'performance':'enhanced');
-   if(nativeAa()===0)setNativeAa(Number.isInteger(prev.aa)?prev.aa:null);if(lsGet(lampsKey)==='few')lsSet(lampsKey,prev.lamps);
+   if(lsGet(lampsKey)==='few')lsSet(lampsKey,prev.lamps);
   }
   notifySplit();
  }
- // An old Potato save becomes the same separate choices once (shadows, culling and Interface were already set by it).
- if(potatoIsOn()){const byPreset=lsGet(potatoByPresetKey)==='1',aaBefore=nativeAa();lsSet(lampsKey,'few');setNativeAa(0);lsSet(cullKey,'on');
-  if(byPreset){let prev=null;try{prev=JSON.parse(lsGet(potatoPrevKey)||'null')}catch{}lsSet(compatPrevKey,JSON.stringify({cull:prev?.cull??null,ui:prev?.ui??null,aa:aaBefore,lamps:null}));}
+ // An old Potato save becomes the same separate choices once (culling and Interface were already set by it).
+ if(potatoIsOn()){const byPreset=lsGet(potatoByPresetKey)==='1';lsSet(lampsKey,'few');lsSet(cullKey,'on');
+  if(byPreset){let prev=null;try{prev=JSON.parse(lsGet(potatoPrevKey)||'null')}catch{}lsSet(compatPrevKey,JSON.stringify({cull:prev?.cull??null,ui:prev?.ui??null,lamps:null}));}
   lsSet(potatoKey,null);lsSet(potatoByPresetKey,null);lsSet(potatoPrevKey,null);}
  // Graphics preset buttons are the game's own (Vue); this runs after them, so the preset values are already set.
  document.addEventListener('click',event=>{
@@ -119,22 +116,13 @@
   for(const [value,label]of [['on','On'],['off','Off']]){const button=document.createElement('button');button.type='button';button.role='radio';button.dataset.smooth=value;button.textContent=label;button.onclick=()=>{try{localStorage.setItem(smoothKey,value);}catch{}window.dispatchEvent(new Event('aim-smooth-aim-change'));renderSmooth();};smoothRow.lastElementChild.append(button);}
   for(const element of [smoothRow,...smoothRow.querySelectorAll('*')])for(const attr of scopeAttributes)element.setAttribute(attr,'');
   addEventListener('aim-smooth-aim-change',()=>{if(smoothRow.isConnected)renderSmooth();});renderSmooth();
-  // native-round-v1 (8 Dec 2026): 3D engine, Web | Native (native-round-ui.js). Web by default; saved as
-  // 'aim-3d-engine-v1' = 'native' | 'web'. Only in the desktop app; Native is greyed out when the engine is not built.
-  const engineKey='aim-3d-engine-v1';
-  const engineRow=document.createElement('div');engineRow.className='hall-field hall-choice aim-3d-engine-row';engineRow.dataset.setting='engine3d';
-  engineRow.innerHTML='<span class="hall-field-text"><span class="hall-field-head"><b>3D engine</b></span><small>Native plays rounds in the native engine (test). If a round cannot load there, it plays in Web instead. Restart the game after changing.</small></span><div class="hall-choice-options" role="radiogroup" aria-label="3D engine"></div>';
-  function renderEngine(){const value=lsGet(engineKey)==='native'?'native':'web';for(const button of engineRow.querySelectorAll('button')){const isActive=button.dataset.engine===value;button.classList.toggle('is-active',isActive);button.setAttribute('aria-checked',String(isActive));}}
-  for(const [value,label]of [['web','Web'],['native','Native']]){const button=document.createElement('button');button.type='button';button.role='radio';button.dataset.engine=value;button.textContent=label;button.onclick=()=>{if(button.disabled)return;lsSet(engineKey,value);window.dispatchEvent(new Event('aim-3d-engine-change'));renderEngine();};engineRow.lastElementChild.append(button);}
-  for(const element of [engineRow,...engineRow.querySelectorAll('*')])for(const attr of scopeAttributes)element.setAttribute(attr,'');
-  window.__aimDesktop?.native?.state?.().then(st=>{const b=engineRow.querySelector('[data-engine="native"]');if(b&&!st?.available){b.disabled=true;b.title='Native engine not built';}}).catch(()=>{});renderEngine();
-  // potato-split-v1 (24 Nov 2026): Map lamps, All | 2 nearest (site/local/potato.mjs). Was only part of Potato graphics.
+   // potato-split-v1 (24 Nov 2026): Map lamps, All | 2 nearest (site/local/potato.mjs). Was only part of Potato graphics.
   const lampsRow=document.createElement('div');lampsRow.className='hall-field hall-choice aim-lamps-row';lampsRow.dataset.setting='mapLamps';
   lampsRow.innerHTML='<span class="hall-field-text"><span class="hall-field-head"><b>Map lamps</b></span><small>2 nearest lights only the closest map lamps (no spotlights) for more FPS on weak PCs. Restart the game after changing.</small></span><div class="hall-choice-options" role="radiogroup" aria-label="Map lamps"></div>';
   function renderLamps(){const value=lsGet(lampsKey)==='few'?'few':'all';for(const button of lampsRow.querySelectorAll('button')){const isActive=button.dataset.lamps===value;button.classList.toggle('is-active',isActive);button.setAttribute('aria-checked',String(isActive));}}
   for(const [value,label]of [['all','All'],['few','2 nearest']]){const button=document.createElement('button');button.type='button';button.role='radio';button.dataset.lamps=value;button.textContent=label;button.onclick=()=>{lsSet(lampsKey,value);window.__aimWorkerStorageEvent?.(lampsKey);renderLamps();};lampsRow.lastElementChild.append(button);}
   for(const element of [lampsRow,...lampsRow.querySelectorAll('*')])for(const attr of scopeAttributes)element.setAttribute(attr,'');
-  const onSplitChange=()=>{if(!lampsRow.isConnected){removeEventListener('aim-potato-change',onSplitChange);return;}renderLamps();renderAntiAliasing();};addEventListener('aim-potato-change',onSplitChange);renderLamps();
+  const onSplitChange=()=>{if(!lampsRow.isConnected){removeEventListener('aim-potato-change',onSplitChange);return;}renderLamps();};addEventListener('aim-potato-change',onSplitChange);renderLamps();
   // map-style-v1 (23 Nov 2026): Map textures, Normal | Flat (site/local/map-style.mjs). Normal by default; saved as
   // 'aim-map-textures-v1' = 'flat' | 'normal'. Map shaders are built once per game start: restart to apply.
   const mapTexturesKey='aim-map-textures-v1';

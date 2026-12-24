@@ -1,0 +1,392 @@
+{
+  "label": "final-appimage-defaults",
+  "measuredAt": "2026-12-24T00:17:53.617Z",
+  "count": 50,
+  "matched": 50,
+  "gapMs": 90,
+  "settings": {
+    "renderScale": 1,
+    "renderResolution": null,
+    "aspectRatio": 1.7777777777777777,
+    "renderEveryNthFrame": 1,
+    "frameMode": "unlimited",
+    "maxFps": 0,
+    "lowLatency": false,
+    "shadows": true,
+    "viewModel": true,
+    "tracers": true,
+    "flashLook": {
+      "id": "full",
+      "softLuma": 0.4
+    }
+  },
+  "gpuQueue": {
+    "maxInFlight": 3,
+    "inFlight": 3,
+    "blocked": 1865,
+    "stale": 0,
+    "completed": 4809
+  },
+  "inputToFrameCompleteMs": {
+    "mean": 2.37390625,
+    "p50": 2.199951171875,
+    "p95": 4.199951171875,
+    "p99": 4.7998046875,
+    "max": 4.7998046875,
+    "min": 1.199951171875
+  },
+  "gpuMeanMs": 1.3890833333333334,
+  "samples": [
+    {
+      "ms": 2.099853515625,
+      "frame": 970,
+      "intervalMs": 2,
+      "transitMs": 0.199951171875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.599853515625,
+      "frame": 1028,
+      "intervalMs": 1.5,
+      "transitMs": 1.199951171875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.599853515625,
+      "frame": 1090,
+      "intervalMs": 1.5,
+      "transitMs": 0.099853515625,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.39990234375,
+      "frame": 1147,
+      "intervalMs": 1.5,
+      "transitMs": 0.999755859375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 3.89990234375,
+      "frame": 1206,
+      "intervalMs": 2.400000000372529,
+      "transitMs": 1.60009765625,
+      "pageDelayMs": 0.099853515625
+    },
+    {
+      "ms": 2.999755859375,
+      "frame": 1265,
+      "intervalMs": 1.900000000372529,
+      "transitMs": 1.099853515625,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.099853515625,
+      "frame": 1325,
+      "intervalMs": 1.300000000745058,
+      "transitMs": 0.89990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.499755859375,
+      "frame": 1386,
+      "intervalMs": 1.300000000745058,
+      "transitMs": 1.2998046875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 3.199951171875,
+      "frame": 1443,
+      "intervalMs": 2.299999998882413,
+      "transitMs": 1.10009765625,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.69970703125,
+      "frame": 1502,
+      "intervalMs": 1.599999999627471,
+      "transitMs": 1.099853515625,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.599853515625,
+      "frame": 1561,
+      "intervalMs": 1.599999999627471,
+      "transitMs": 0.199951171875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.39990234375,
+      "frame": 1622,
+      "intervalMs": 2.299999998882413,
+      "transitMs": 0.19970703125,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.89990234375,
+      "frame": 1683,
+      "intervalMs": 2,
+      "transitMs": 0.89990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.199951171875,
+      "frame": 1744,
+      "intervalMs": 1,
+      "transitMs": 1.199951171875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 4.199951171875,
+      "frame": 1804,
+      "intervalMs": 4.199999999254942,
+      "transitMs": 0,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.5,
+      "frame": 1863,
+      "intervalMs": 1.1000000014901161,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.099853515625,
+      "frame": 1922,
+      "intervalMs": 1,
+      "transitMs": 1.099853515625,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.800048828125,
+      "frame": 1979,
+      "intervalMs": 1.400000000372529,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.199951171875,
+      "frame": 2037,
+      "intervalMs": 1.099999999627471,
+      "transitMs": 0.199951171875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 3.199951171875,
+      "frame": 2098,
+      "intervalMs": 1.400000000372529,
+      "transitMs": 2,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.5,
+      "frame": 2155,
+      "intervalMs": 1.300000000745058,
+      "transitMs": 1.199951171875,
+      "pageDelayMs": 0.10009765625
+    },
+    {
+      "ms": 1.800048828125,
+      "frame": 2211,
+      "intervalMs": 0.900000000372529,
+      "transitMs": 0.89990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.39990234375,
+      "frame": 2269,
+      "intervalMs": 1.200000001117587,
+      "transitMs": 1.199951171875,
+      "pageDelayMs": 0.099853515625
+    },
+    {
+      "ms": 1.7998046875,
+      "frame": 2330,
+      "intervalMs": 2.5,
+      "transitMs": 0.499755859375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 3.39990234375,
+      "frame": 2392,
+      "intervalMs": 2.5,
+      "transitMs": 1,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.699951171875,
+      "frame": 2453,
+      "intervalMs": 3,
+      "transitMs": 0.89990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.800048828125,
+      "frame": 2509,
+      "intervalMs": 2.199999999254942,
+      "transitMs": 0.599853515625,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.599853515625,
+      "frame": 2568,
+      "intervalMs": 1,
+      "transitMs": 0.499755859375,
+      "pageDelayMs": 0.10009765625
+    },
+    {
+      "ms": 1.7998046875,
+      "frame": 2627,
+      "intervalMs": 1.5,
+      "transitMs": 0.2998046875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.5,
+      "frame": 2686,
+      "intervalMs": 2.300000000745058,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.199951171875,
+      "frame": 2743,
+      "intervalMs": 0.900000000372529,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.39990234375,
+      "frame": 2800,
+      "intervalMs": 1.1000000014901161,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.60009765625,
+      "frame": 2860,
+      "intervalMs": 2.099999999627471,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0.10009765625
+    },
+    {
+      "ms": 1.199951171875,
+      "frame": 2916,
+      "intervalMs": 1,
+      "transitMs": 0.300048828125,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.5,
+      "frame": 2973,
+      "intervalMs": 3.299999998882413,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.39990234375,
+      "frame": 3028,
+      "intervalMs": 0.7999999988824129,
+      "transitMs": 0.599853515625,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.2998046875,
+      "frame": 3081,
+      "intervalMs": 1.699999999254942,
+      "transitMs": 0.699951171875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.999755859375,
+      "frame": 3138,
+      "intervalMs": 4.599999999627471,
+      "transitMs": 0.69970703125,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 3.7998046875,
+      "frame": 3196,
+      "intervalMs": 4.699999999254942,
+      "transitMs": 0.199951171875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.89990234375,
+      "frame": 3255,
+      "intervalMs": 1,
+      "transitMs": 1,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 4.7998046875,
+      "frame": 3316,
+      "intervalMs": 4.5,
+      "transitMs": 0.2998046875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 3.699951171875,
+      "frame": 3376,
+      "intervalMs": 4.5,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2,
+      "frame": 3433,
+      "intervalMs": 1.099999999627471,
+      "transitMs": 1,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 4.199951171875,
+      "frame": 3494,
+      "intervalMs": 4.400000000372529,
+      "transitMs": 0.89990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 3.89990234375,
+      "frame": 3555,
+      "intervalMs": 4.5,
+      "transitMs": 0.5,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.39990234375,
+      "frame": 3614,
+      "intervalMs": 4,
+      "transitMs": 1.099853515625,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.499755859375,
+      "frame": 3676,
+      "intervalMs": 4.200000001117587,
+      "transitMs": 0.2998046875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.5,
+      "frame": 3741,
+      "intervalMs": 1.1000000014901161,
+      "transitMs": 0.39990234375,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 1.699951171875,
+      "frame": 3805,
+      "intervalMs": 1,
+      "transitMs": 0.699951171875,
+      "pageDelayMs": 0
+    },
+    {
+      "ms": 2.199951171875,
+      "frame": 3865,
+      "intervalMs": 0.900000000372529,
+      "transitMs": 1.39990234375,
+      "pageDelayMs": 0
+    }
+  ],
+  "session": "/tmp/opencode/prof-finalapp/performance-runs/2026-12-24T00-17-40-898Z-b492ae"
+}

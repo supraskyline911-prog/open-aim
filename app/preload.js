@@ -44,47 +44,33 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
       return () => ipcRenderer.removeListener("aim:skins:progress",listener);
     }
   },
-  // From release 1.3.0: in-app updater (release-updates.js) and VALORANT settings import (valorant-import-ipc.js).
-  updates: process.platform === "darwin" ? undefined : { // mac-engine-v1: it installs Windows releases
-    state: () => ipcRenderer.invoke("aim:updates:state"),
-    check: () => ipcRenderer.invoke("aim:updates:check"),
-    directory: () => ipcRenderer.invoke("aim:updates:directory", dialogLocale()),
-    install: () => ipcRenderer.invoke("aim:updates:install"),
-    cancel: () => ipcRenderer.invoke("aim:updates:cancel"),
-    releases: () => ipcRenderer.invoke("aim:updates:releases"),
-    onState: callback => {
-      const listener = (_event, state) => callback(state);
-      ipcRenderer.on("aim:updates:state", listener);
-      return () => ipcRenderer.removeListener("aim:updates:state", listener);
-    },
-  },
-  valorant: {
-    choose: () => ipcRenderer.invoke("aim:valorant:choose", dialogLocale()),
-    setVsync: on => ipcRenderer.invoke("aim:valorant:vsync", on),
-  },
   fullscreen: () => ipcRenderer.send("aim:fullscreen"),
-  // native-round-v1 (native-round.js / native-round-ui.js): rounds in the native engine.
-  native: {
-    state: () => ipcRenderer.invoke("aim:native:state"),
-    warm: () => ipcRenderer.invoke("aim:native:warm"),
-    load: (doc, brief, storage) => ipcRenderer.invoke("aim:native:load", doc, brief, storage),
-    start: () => ipcRenderer.send("aim:native:cmd", "start"),
-    resume: (storage) => ipcRenderer.send("aim:native:cmd", "resume", storage),
-    quit: () => ipcRenderer.send("aim:native:cmd", "quit-round"),
-    // restart-inplace-v1: native rebuilds the round itself (same drill, new seed), no quit + reload.
-    restart: () => ipcRenderer.send("aim:native:cmd", "restart"),
-    // replay-inplace-v1: Play again after a result, same drill, current settings.
-    replay: (storage) => ipcRenderer.send("aim:native:cmd", "replay", storage),
-    // handback-paint-v1: the results screen has painted; the native window may hide now.
-    handback: () => ipcRenderer.send("aim:native:cmd", "handback"),
-    // replay-controls-v1: Watch seek / speed / pause ({ seek: seconds, speed, paused }).
-    watchControl: (control) => ipcRenderer.send("aim:native:cmd", "watch-control", control),
-    onEvent: callback => {
-      const listener = (_event, message) => callback(message);
-      ipcRenderer.on("aim:native:event", listener);
-      return () => ipcRenderer.removeListener("aim:native:event", listener);
-    },
-  },
+  // Linux raw mouse (app/raw-input.js): unaccelerated REL_X/REL_Y counts straight from evdev.
+  // available is decided once at startup; deltas arrive from the main process as
+  // (dx, dy, eventEpochMs). The renderer feeds these into the game instead of Chromium's
+  // accelerated pointer-lock deltas. OPENVAIM_RAW_TEST=1 (headless tests only) replaces the
+  // helper with rawMouse.testDelta(dx, dy, eventEpochMs).
+  rawMouse: (() => {
+    const info = ipcRenderer.sendSync("aim:rawmouse:info") || {};
+    const listeners = new Set();
+    if (!info.testMode) ipcRenderer.on("aim:rawmouse", (_event, dx, dy, t) => { for (const cb of listeners) cb(dx, dy, t); });
+    return {
+      available: info.available === true,
+      devices: info.devices || [],
+      source: info.source || "",
+      testMode: info.testMode === true,
+      onDelta: (callback) => {
+        listeners.add(callback);
+        return () => listeners.delete(callback);
+      },
+      testDelta: (dx, dy, t) => {
+        if (!info.testMode) return false;
+        const at = Number.isFinite(t) ? t : (performance.timeOrigin + performance.now());
+        for (const cb of listeners) cb(dx, dy, at);
+        return true;
+      },
+    };
+  })(),
   // exit-button-v1 (exit-button.js): close the app (main.js checks it comes from the trainer window).
   quit: () => ipcRenderer.send("aim:app:quit"),
   // Backups panel (lobby-bar.js); see backups.js.
