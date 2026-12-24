@@ -2,7 +2,7 @@
 // Desktop wrapper for the offline open-aim game.
 // Serves the site folder on 127.0.0.1:8000 exactly like aim_offline.py and
 // opens http://localhost:8000/aim in a window.
-const { app, BrowserWindow, Menu, dialog, ipcMain, screen, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, screen, session, shell, clipboard } = require("electron");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
@@ -89,7 +89,7 @@ const HIDE_CSS = `
 const UI_CSS = fs.readFileSync(path.join(__dirname, "ui.css"), "utf-8");
 // Esports broadcast look for the whole app (lobby, results, HUD, menus, studio).
 // match-lobby-v1: VALORANT Training as one screen (match-lobby.js / match-lobby.css).
-const THEME_CSS = ["theme-esports.css", "match-lobby.css", "playlist.css", "workshop-layout.css", "movement-hud.css"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf-8")).join("\n");
+const THEME_CSS = ["theme-esports.css", "match-lobby.css", "playlist.css", "workshop-layout.css", "movement-hud.css", "sensitivity-finder.css"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf-8")).join("\n");
 const drillPlan = require("./drill-plan"); // drill-plan-v1: bot spots for the lobby's drill map
 const drill3d = require("./drill-3d"); // workshop-3d-v1: 3D card pictures in the Community Workshop
 const DRILL_3D_DIR = () => path.join(app.getPath("userData"), "drill-3d");
@@ -171,6 +171,9 @@ const BUDDY_COLLECTION_JS = fs.readFileSync(path.join(__dirname, "buddy-collecti
 // aim-rush-bots-v1: BOTS < n > row under the rank badge on the Aim Rush Layout 1 / 2 cards (aim-rush-bots-ui.js).
 const AIM_RUSH_BOTS_JS = fs.readFileSync(path.join(__dirname, "aim-rush-bots-ui.js"), "utf-8");
 const PLAYER_TOOLS_JS = fs.readFileSync(path.join(__dirname, "player-tools.js"), "utf-8");
+// Sensitivity Finder (linux-sens-finder-v1): guided blind calibration core + UI overlay.
+const SENSITIVITY_FINDER_CORE_JS = fs.readFileSync(path.join(__dirname, "sensitivity-finder-core.js"), "utf-8");
+const SENSITIVITY_FINDER_JS = fs.readFileSync(path.join(__dirname, "sensitivity-finder.js"), "utf-8");
 
 // The Studio (studio/ folder, served at /studio/) replaces the site's own scenario editor:
 // /aim/studio redirects there. studio-launch.js lets the Studio start a drill in the lobby.
@@ -270,6 +273,8 @@ const UI_SCRIPTS = [
   ["LOCAL CUSTOMIZATION", LOCAL_CUSTOMIZATION_JS],
   ["HIT SOUND", HIT_SOUND_JS],
   ["ANGLE AIDS", ANGLE_AIDS_JS],
+  ["SENSITIVITY FINDER CORE", SENSITIVITY_FINDER_CORE_JS],
+  ["SENSITIVITY FINDER", SENSITIVITY_FINDER_JS],
   ["PLAYER TOOLS", PLAYER_TOOLS_JS],
   ["INTERFACE MODE", INTERFACE_MODE_JS],
   ["EXIT BUTTON", EXIT_BUTTON_JS],
@@ -1514,6 +1519,29 @@ app.on("second-instance", () => {
 
 // Player data backups (backups.js): restore a scheduled backup, then back up, before the window opens.
 backups.register(ipcMain, () => mainWindow);
+// Sensitivity Finder export/copy. Test mode (headless launcher) writes under the profile instead of
+// opening a native save dialog so runs stay non-interactive and never touch the player's folders.
+ipcMain.handle("aim:finder:copy", (_event, text) => { clipboard.writeText(String(text ?? "")); return true; });
+ipcMain.handle("aim:finder:export", async (_event, filename, text) => {
+  const body = String(text ?? "");
+  const base = String(filename || "openvaim-sensitivity-finder.json").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "openvaim-sensitivity-finder.json";
+  const name = base.endsWith(".json") ? base : base + ".json";
+  if (process.env.OPENVAIM_RAW_TEST === "1" || process.env.AIM_FINDER_EXPORT_DIR) {
+    const dir = process.env.AIM_FINDER_EXPORT_DIR || path.join(app.getPath("userData"), "finder-exports");
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, body, "utf-8");
+    return { ok: true, path: file, test: true };
+  }
+  const picked = await dialog.showSaveDialog(mainWindow, {
+    title: "Export Sensitivity Finder result",
+    defaultPath: path.join(app.getPath("downloads"), name),
+    filters: [{ name: "JSON", extensions: ["json"] }],
+  });
+  if (picked.canceled || !picked.filePath) return { ok: false, canceled: true };
+  fs.writeFileSync(picked.filePath, body, "utf-8");
+  return { ok: true, path: picked.filePath };
+});
 studio.register(ipcMain);
 ipcMain.handle("aim:workshop:login", async () => {
   const health = await workshopRequest("/v1/health");

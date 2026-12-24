@@ -1,0 +1,819 @@
+{
+  "when": "2026-12-24T03:14:43.269Z",
+  "ok": true,
+  "passed": 46,
+  "total": 46,
+  "appImage": {
+    "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
+    "bytes": 2052135454,
+    "mib": 1957.1,
+    "sha256": "259e944d4cfc69af8ad9a924380a4275f9a833d2592e13e9562909c4aa007f50"
+  },
+  "functional": {
+    "passed": 7,
+    "total": 7,
+    "file": "benchmarks/linux-headless-test.json"
+  },
+  "runs": {
+    "hipfire": {
+      "ok": true,
+      "passed": 29,
+      "total": 29,
+      "checks": 29,
+      "file": "benchmarks/linux-finder-e2e-hipfire.json",
+      "tag": "finalapp-hipfire",
+      "mode": "hipfire",
+      "goal": "experienced",
+      "sens": 0.5,
+      "dpi": 800,
+      "sessionSeconds": 227.5,
+      "result": {
+        "recSens": 0.5,
+        "currentSens": 0.5,
+        "choseCurrent": true,
+        "confidence": 5,
+        "confidenceLabel": "Low",
+        "improvement": {
+          "points": 0,
+          "percent": 0,
+          "measured": true,
+          "predictedPoints": 0,
+          "beforeScore": 84.525,
+          "afterScore": 84.525,
+          "confirmDelta": -2.312
+        },
+        "ads": 1,
+        "scoped": 1,
+        "trialCount": 25,
+        "fit": {
+          "r2": 0.273,
+          "sigma": 5.015,
+          "flat": false
+        }
+      },
+      "audit": {
+        "a11y": {
+          "role": "dialog",
+          "modal": "true",
+          "title": "Sensitivity Finder",
+          "focusables": 4
+        },
+        "adsApply": {
+          "beforeSens": 0.5,
+          "beforeDisp": {
+            "ads": 1,
+            "scoped": 1
+          },
+          "applied": {
+            "sens": 0.75,
+            "ads": 0.8,
+            "scoped": 1.2,
+            "status": "Applied 0.750 to the trainer · ADS 0.80 · Scoped 1.20."
+          },
+          "yaw": {
+            "measured": -2.7999999999999545,
+            "expected": -2.8000000000000007
+          },
+          "undone": {
+            "sens": 0.5,
+            "ads": 1,
+            "scoped": 1,
+            "status": "Reverted to 0.500 (the sensitivity before Apply)."
+          }
+        },
+        "responsiveIntro": [
+          {
+            "size": "1366x768",
+            "w": 1366,
+            "h": 768,
+            "docW": 1366,
+            "dialogW": 1351,
+            "clientW": 1351,
+            "start": true
+          },
+          {
+            "size": "1024x768",
+            "w": 1024,
+            "h": 768,
+            "docW": 1024,
+            "dialogW": 1009,
+            "clientW": 1009,
+            "start": true
+          },
+          {
+            "size": "1920x1080",
+            "w": 1920,
+            "h": 1080,
+            "docW": 1920,
+            "dialogW": 1920,
+            "clientW": 1920,
+            "start": true
+          },
+          {
+            "size": "2560x1440",
+            "w": 2560,
+            "h": 1440,
+            "docW": 2560,
+            "dialogW": 2560,
+            "clientW": 2560,
+            "start": true
+          }
+        ],
+        "responsiveResults": [
+          {
+            "size": "1366x768",
+            "w": 1366,
+            "h": 768,
+            "docW": 1366,
+            "dialogW": 1351,
+            "clientW": 1351,
+            "apply": true
+          },
+          {
+            "size": "1024x768",
+            "w": 1024,
+            "h": 768,
+            "docW": 1024,
+            "dialogW": 1009,
+            "clientW": 1009,
+            "apply": true
+          },
+          {
+            "size": "2560x1440",
+            "w": 2560,
+            "h": 1440,
+            "docW": 2560,
+            "dialogW": 2545,
+            "clientW": 2545,
+            "apply": true
+          }
+        ]
+      }
+    },
+    "adsScope": {
+      "ok": true,
+      "passed": 10,
+      "total": 10,
+      "checks": 10,
+      "file": "benchmarks/linux-finder-e2e-adsscope.json",
+      "tag": "finalapp-adsscope",
+      "mode": "adsScope",
+      "goal": "novice",
+      "sens": 0.4,
+      "dpi": 1600,
+      "sessionSeconds": 281.8,
+      "result": {
+        "recSens": 0.501,
+        "currentSens": 0.4,
+        "choseCurrent": false,
+        "confidence": 5,
+        "confidenceLabel": "Low",
+        "improvement": {
+          "points": 30.261,
+          "percent": 126.5,
+          "measured": true,
+          "predictedPoints": 0,
+          "beforeScore": 23.923,
+          "afterScore": 54.184,
+          "confirmDelta": 30.261
+        },
+        "ads": 1.2,
+        "scoped": 0.8,
+        "trialCount": 30,
+        "fit": {
+          "r2": 0.253,
+          "sigma": 5.113,
+          "flat": true
+        }
+      },
+      "audit": {}
+    }
+  },
+  "checks": [
+    {
+      "name": "dialog has role=dialog, aria-modal=true, labelled title",
+      "ok": true,
+      "detail": {
+        "role": "dialog",
+        "modal": "true",
+        "title": "Sensitivity Finder",
+        "focusables": 4
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "radio choices are keyboard-focusable (not display:none)",
+      "ok": true,
+      "detail": 4,
+      "run": "hipfire"
+    },
+    {
+      "name": "invalid DPI/sensitivity are blocked with accessible errors",
+      "ok": true,
+      "detail": {
+        "screen": "intro",
+        "dpiErr": "Enter a DPI between 100 and 32000.",
+        "sensErr": "Enter a VALORANT sensitivity between 0.05 and 2.0.",
+        "invalid": [
+          "true",
+          "true"
+        ],
+        "focused": "sf-dpi"
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "intro layout has no horizontal overflow at 2560x1440, 1920x1080, 1366x768, 1024x768",
+      "ok": true,
+      "detail": [
+        {
+          "size": "1366x768",
+          "w": 1366,
+          "h": 768,
+          "docW": 1366,
+          "dialogW": 1351,
+          "clientW": 1351,
+          "start": true
+        },
+        {
+          "size": "1024x768",
+          "w": 1024,
+          "h": 768,
+          "docW": 1024,
+          "dialogW": 1009,
+          "clientW": 1009,
+          "start": true
+        },
+        {
+          "size": "1920x1080",
+          "w": 1920,
+          "h": 1080,
+          "docW": 1920,
+          "dialogW": 1920,
+          "clientW": 1920,
+          "start": true
+        },
+        {
+          "size": "2560x1440",
+          "w": 2560,
+          "h": 1440,
+          "docW": 2560,
+          "dialogW": 2560,
+          "clientW": 2560,
+          "start": true
+        }
+      ],
+      "run": "hipfire"
+    },
+    {
+      "name": "keyboard focus trap wraps Tab inside the dialog",
+      "ok": true,
+      "detail": "Close Sensitivity Finder",
+      "run": "hipfire"
+    },
+    {
+      "name": "radio choices change with arrow keys and keep focus",
+      "ok": true,
+      "detail": "novice",
+      "run": "hipfire"
+    },
+    {
+      "name": "Escape closes the intro dialog",
+      "ok": true,
+      "detail": null,
+      "run": "hipfire"
+    },
+    {
+      "name": "Tools menu and Sens tools both open Sensitivity Finder",
+      "ok": true,
+      "detail": {
+        "toolsMenu": [
+          "Sensitivity Finder",
+          "Sens tools",
+          "Backups"
+        ],
+        "cta": true
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Pause during transition enters paused state, keeps session, restores original sens",
+      "ok": true,
+      "detail": {
+        "screen": "paused",
+        "active": true,
+        "sens": "0.5",
+        "count": 1
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Closing while paused keeps active session and shows Resume Finder",
+      "ok": true,
+      "detail": {
+        "btn": "Resume Finder"
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "After page reload the paused session survives, sens is restored, button says Resume Finder",
+      "ok": true,
+      "detail": {
+        "btn": "Resume Finder",
+        "sens": "0.5",
+        "hist": 0
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Opening Finder with a saved paused session lands on the paused screen",
+      "ok": true,
+      "detail": "paused",
+      "run": "hipfire"
+    },
+    {
+      "name": "Resume continues at trial 2 with the trial's blind sensitivity and does not repeat trial 1",
+      "ok": true,
+      "detail": {
+        "trial": "t2",
+        "sens": "0.501",
+        "trialSens": 0.501,
+        "count": 1
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "End session (even mid-round) returns to intro, clears active session, restores sens, keeps history clean",
+      "ok": true,
+      "detail": {
+        "confirmShown": true,
+        "active": false,
+        "sens": "0.5",
+        "hist": 0
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Reload mid-round leaves active session, restores original sens, shows Resume Finder",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "sens": "0.5",
+        "btn": "Resume Finder"
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Intro shows Resume banner for a mid-round reload; Discard clears it and restores sens",
+      "ok": true,
+      "detail": {
+        "banner": {
+          "screen": "intro",
+          "banner": true,
+          "startDisabled": true
+        },
+        "discarded": {
+          "active": false,
+          "sens": "0.5",
+          "btn": "Sensitivity Finder"
+        }
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "full session ran the documented number of real-engine trials",
+      "ok": true,
+      "detail": {
+        "trials": 25,
+        "expected": 25
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "session finished on the results screen with curve, 4 task rows, recommendation and Apply/Keep",
+      "ok": true,
+      "detail": {
+        "rec": 0.5,
+        "curvePoints": 61,
+        "perTask": 4
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "hipfire-only result leaves ADS/scoped guidance marked untested with effective sens previews",
+      "ok": true,
+      "detail": {
+        "adsMult": 1,
+        "scopedMult": 1
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "results layout has no horizontal overflow and keeps Apply visible at 1366x768, 1024x768 and 2560x1440",
+      "ok": true,
+      "detail": [
+        {
+          "size": "1366x768",
+          "w": 1366,
+          "h": 768,
+          "docW": 1366,
+          "dialogW": 1351,
+          "clientW": 1351,
+          "apply": true
+        },
+        {
+          "size": "1024x768",
+          "w": 1024,
+          "h": 768,
+          "docW": 1024,
+          "dialogW": 1009,
+          "clientW": 1009,
+          "apply": true
+        },
+        {
+          "size": "2560x1440",
+          "w": 2560,
+          "h": 1440,
+          "docW": 2560,
+          "dialogW": 2545,
+          "clientW": 2545,
+          "apply": true
+        }
+      ],
+      "run": "hipfire"
+    },
+    {
+      "name": "Export JSON writes a readable result file with the full recommendation",
+      "ok": true,
+      "detail": {
+        "path": "/tmp/opencode/prof-finalapp/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_500-2026-12-24-03-08-38.json",
+        "status": "Exported JSON → /tmp/opencode/prof-finalapp/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_500-2026-12-24-03-08-38.json"
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Copy summary puts the share text (sens, eDPI, confidence, ADS/scoped) on the clipboard",
+      "ok": true,
+      "detail": {
+        "status": "Share summary copied to the clipboard.",
+        "excerpt": [
+          "openVaim Sensitivity Finder — 2026-12-24",
+          "VALORANT sensitivity: 0.500 (current kept)  |  confidence Low (5%)",
+          "eDPI 400  |  32.66 cm/360  |  DPI 800  |  10286 counts/360°"
+        ]
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Apply sets the trainer sensitivity to the recommendation (and tested ADS/scope multipliers) with Undo available",
+      "ok": true,
+      "detail": {
+        "sens": 0.5,
+        "history": "applied",
+        "status": "Applied 0.500 to the trainer."
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "History and the finished result survive an app reload; View reopens the saved result",
+      "ok": true,
+      "detail": {
+        "rows": 1,
+        "outcome": "applied",
+        "viewed": {
+          "saved": true,
+          "apply": true
+        }
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Keep current leaves the original sensitivity active and marks the history entry kept",
+      "ok": true,
+      "detail": {
+        "sens": 0.5,
+        "history": "kept",
+        "status": "Kept 0.500 — your settings were left unchanged."
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Synthetic ADS/scope Apply updates sens + ADS 0.80 + Scoped 1.20 in the game store and returns to lobby",
+      "ok": true,
+      "detail": {
+        "viewOk": true,
+        "sens": 0.75,
+        "ads": 0.8,
+        "scoped": 1.2,
+        "hist": "applied",
+        "status": "Applied 0.750 to the trainer · ADS 0.80 · Scoped 1.20."
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Applied ADS 0.80 takes effect live in the worker (Guardian 1.5x yaw per 100 counts)",
+      "ok": true,
+      "detail": {
+        "measured": -2.7999999999999545,
+        "expected": -2.8000000000000007,
+        "sens": 0.75,
+        "untouchedOne": -3.5000000000000004
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "Undo apply restores the previous sensitivity and ADS/Scoped multipliers live",
+      "ok": true,
+      "detail": {
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 0.500 (the sensitivity before Apply).",
+          "sens": 0.5,
+          "stored": {
+            "aspectMethod": "fill",
+            "screenScaling": "stretch",
+            "resolution": "native",
+            "textReadability": "enhanced",
+            "renderScale": 1,
+            "renderEveryNthFrame": 1,
+            "frameMode": "unlimited",
+            "maxFps": 0,
+            "lowLatency": false,
+            "lowLatencyRev": 3,
+            "shadows": true,
+            "showPerformance": false,
+            "viewModel": true,
+            "viewModelFov": 70,
+            "viewModelHand": "right",
+            "viewModelGun": "vandal",
+            "tracers": true,
+            "adsMode": "toggle",
+            "defaultToWalk": false,
+            "crouchToggle": false,
+            "scrollWeaponSwitch": false,
+            "autoRestartOnDeath": true,
+            "autoRestartOnWin": false,
+            "invertMouseY": false,
+            "rawInputBuffer": true,
+            "nvidiaReflex": "boost",
+            "adsSensitivity": 1,
+            "scopedSensitivity": 1,
+            "flashLook": "full",
+            "flashSoftLuma": 0.4,
+            "enemyHighlightEnabled": true,
+            "enemyHighlightColor": "#ffec03",
+            "enemyHighlightWidth": 1,
+            "enemyHighlightStrength": 1,
+            "enemyHighlightFarWiden": true,
+            "ballColor": null,
+            "startCountdown": 3,
+            "targetPulse": true,
+            "hitBursts": true,
+            "killBanners": true,
+            "minimapSize": 190,
+            "minimapZoom": 1.5,
+            "minimapZoomRev": 1,
+            "minimapRotates": false,
+            "minimapCentered": true,
+            "minimapVisionCones": true,
+            "minimapRegionNames": true,
+            "botPositions": "easy",
+            "headshotEffect": "flash",
+            "bulletHoles": "game",
+            "bulletHoleTint": "#ffff00",
+            "bulletHoleScale": 1,
+            "bulletHoleSeconds": 2
+          },
+          "lobby": true,
+          "hist": null
+        }
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "real session remained in History after audit cleanup (only the synthetic fixture was removed)",
+      "ok": true,
+      "detail": {
+        "entries": 1,
+        "outcome": "kept"
+      },
+      "run": "hipfire"
+    },
+    {
+      "name": "full session ran the documented number of real-engine trials",
+      "ok": true,
+      "detail": {
+        "trials": 30,
+        "expected": 30
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "session finished on the results screen with curve, 4 task rows, recommendation and Apply/Keep",
+      "ok": true,
+      "detail": {
+        "rec": 0.501,
+        "curvePoints": 61,
+        "perTask": 4
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "ADS & scope mode ran 3 ADS + 2 scoped real trials with all multipliers",
+      "ok": true,
+      "detail": {
+        "ads": [
+          [
+            1,
+            76.198
+          ],
+          [
+            0.8,
+            61.812
+          ],
+          [
+            1.2,
+            81.502
+          ]
+        ],
+        "scope": [
+          [
+            1,
+            55.843
+          ],
+          [
+            0.8,
+            60.415
+          ]
+        ]
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "ADS/scope result guidance exposes tested multipliers, effective sens and notes",
+      "ok": true,
+      "detail": {
+        "adsMult": 1.2,
+        "scopedMult": 0.8
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "Export JSON writes a readable result file with the full recommendation",
+      "ok": true,
+      "detail": {
+        "path": "/tmp/opencode/prof-finalapp/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_501-2026-12-24-03-14-05.json",
+        "status": "Exported JSON → /tmp/opencode/prof-finalapp/AimTrainer/finder-exports/openvaim-sensitivity-finder-0_501-2026-12-24-03-14-05.json"
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "Copy summary puts the share text (sens, eDPI, confidence, ADS/scoped) on the clipboard",
+      "ok": true,
+      "detail": {
+        "status": "Share summary copied to the clipboard.",
+        "excerpt": [
+          "openVaim Sensitivity Finder — 2026-12-24",
+          "VALORANT sensitivity: 0.501  |  confidence Low (5%)",
+          "eDPI 801.6  |  16.30 cm/360  |  DPI 1600  |  10265 counts/360°"
+        ]
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "Apply sets the trainer sensitivity to the recommendation (and tested ADS/scope multipliers) with Undo available",
+      "ok": true,
+      "detail": {
+        "sens": 0.501,
+        "history": "applied",
+        "ads": 1.2,
+        "scoped": 0.8,
+        "status": "Applied 0.501 to the trainer · ADS 1.20 · Scoped 0.80."
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "Undo apply restores the pre-Apply sensitivity / ADS / Scoped settings",
+      "ok": true,
+      "detail": {
+        "sens": 0.4,
+        "history": null,
+        "ads": 1,
+        "scoped": 1
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "History and the finished result survive an app reload; View reopens the saved result",
+      "ok": true,
+      "detail": {
+        "rows": 2,
+        "outcome": null,
+        "viewed": {
+          "saved": true,
+          "apply": true
+        }
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "Keep current leaves the original sensitivity active and marks the history entry kept",
+      "ok": true,
+      "detail": {
+        "sens": 0.4,
+        "history": "kept",
+        "status": "Kept 0.400 — your settings were left unchanged."
+      },
+      "run": "adsScope"
+    },
+    {
+      "name": "functional: app-image launches headless at 2560x1440",
+      "ok": true,
+      "detail": {
+        "testMode": true,
+        "rawAvailable": true,
+        "devices": [
+          "test"
+        ],
+        "gl": "ANGLE (Intel, Mesa Intel(R) Arc(tm) B580 Graphics (BMG G21), OpenGL ES 3.2)",
+        "w": 2560,
+        "h": 1440
+      },
+      "run": "functional"
+    },
+    {
+      "name": "functional: round starts (Aim Rush - Layout 1)",
+      "ok": true,
+      "detail": {
+        "card": "Layout 1Aim RushAngle holding",
+        "hud": "SCORE | 0 | TIME | 5:00 | HIT RATE | — | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | FIRST WAVE IN 0.8 S | 1/1 | — | FPS"
+      },
+      "run": "functional"
+    },
+    {
+      "name": "functional: raw aim: +300 counts -> -10.5 deg (0.07 deg/count at sens 0.5)",
+      "ok": true,
+      "detail": {
+        "yaw0": -179.97666076989537,
+        "yaw1": 169.52333923010465,
+        "deltaDeg": -10.5,
+        "expectedDeg": -10.500000000000002
+      },
+      "run": "functional"
+    },
+    {
+      "name": "functional: ADS aim: +200 counts at Vandal 1.25x -> -5.6 deg (0.07 x 0.5 / 1.25)",
+      "ok": true,
+      "detail": {
+        "yawBefore": 169.52333923010465,
+        "yawAfter": 163.92333923010463,
+        "deltaDeg": -5.600000000000023,
+        "expectedDeg": -5.6000000000000005
+      },
+      "run": "functional"
+    },
+    {
+      "name": "functional: movement: holding W moves the player",
+      "ok": true,
+      "detail": {
+        "from": [
+          -9.55,
+          -15.04
+        ],
+        "to": [
+          -9.91870220630931,
+          -14.23770025024414
+        ],
+        "meters": 0.8829644417504403
+      },
+      "run": "functional"
+    },
+    {
+      "name": "functional: shooting: aiming at the bot and firing registers hits",
+      "ok": true,
+      "detail": {
+        "attempt": 4,
+        "before": "SCORE | 0 | TIME | 4:52 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 513 | FPS",
+        "after": "SCORE | 0 | TIME | 4:52 | HIT RATE | 20% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 516 | FPS",
+        "hitRatePct": 20,
+        "aim": {
+          "botId": 4415,
+          "bx": 0.005565352161203995,
+          "by": 0.007879523367342245,
+          "yaw": -117.56466076989538,
+          "pitch": -16.968000000000004
+        }
+      },
+      "run": "functional"
+    },
+    {
+      "name": "functional: results: 60 s Ascent pre-aim drill ends with results",
+      "ok": true,
+      "detail": {
+        "preCard": "A Main attackAscentPre-aim",
+        "excerpt": "SCORE | 0 | TIME | 0:00 | HIT RATE | — | Reloading | ∞ | 50 | 50 | 100 | N CHANGE AGENT · B BUY MENU | VALORANT TRAINING · COMPLETE | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Time 60.0s · No shots fired this run | TIME'S UP | Time ran out · 14 left standing | 0 pts | Your first time on this task | New personal best | 0% | You just set a new record. | Last 1 runs | Play two more runs to see your trend. | Pre-aim score |"
+      },
+      "run": "functional"
+    }
+  ]
+}

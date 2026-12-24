@@ -11,6 +11,8 @@
   const GAUGE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/></svg>';
 
   const SENS_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>';
+  const FINDER_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/><path d="m16.6 7.4 1.4-1.4" stroke-width="2.4"/></svg>';
+  addEventListener('aim-finder-state', () => window.__aimFinder?.updateLobbyButton?.());
   const UPDATE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>';
   const BACKUP_ICON ='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M3 4h18v3H3zM10 11h4"/></svg>';
 
@@ -289,6 +291,17 @@
     tools.append(toolsButton, toolsMenu);
     bar.appendChild(tools);
 
+    // linux-sens-finder-v1: prominent, always-visible entry to the guided blind calibration mode.
+    const finderButton = document.createElement("button");
+    finderButton.type = "button";
+    finderButton.className = "es-bar-btn es-finder-launch";
+    finderButton.dataset.finderLaunch = "1";
+    finderButton.title = "Sensitivity Finder — guided blind sensitivity calibration";
+    finderButton.setAttribute("aria-label", "Open Sensitivity Finder");
+    finderButton.innerHTML = FINDER_ICON + '<span class="es-finder-launch-label">Sensitivity Finder</span>';
+    finderButton.addEventListener("click", () => window.__aimFinder?.open());
+    bar.appendChild(finderButton);
+
     items.forEach((item, index) => {
       const key = itemKey(item, index);
       if (key === "open-studio") return; // lobby-create-v1: the Creator is "Create" in the map picker (match-lobby.js)
@@ -316,6 +329,7 @@
 
     // Panels from player-tools.js.
     for (const [label, title, icon, toolMethod] of [
+      ["Sensitivity Finder", "Guided blind sensitivity calibration (VALORANT-exact)", FINDER_ICON, "openFinder"],
       ["Sens tools", "Sensitivity tools: eDPI, cm/360 and converter from other games", SENS_ICON, "openSens"],
       ["Backups", "Back up, restore, export or import your training data", BACKUP_ICON, "openBackups"],
     ]) {
@@ -359,6 +373,8 @@
     perkCard(supportLink);
 
     bar.appendChild(accountControl());
+
+    window.__aimFinder?.updateLobbyButton?.();
 
     // quick-start-removed-v1 (user, 14 Nov 2026): no Quick start button in the top bar.
     if (false && quickStart) {

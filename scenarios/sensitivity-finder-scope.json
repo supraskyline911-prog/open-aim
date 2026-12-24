@@ -1,0 +1,31 @@
+{
+ "item": {
+  "name": "Sensitivity Finder — Scoped Precision",
+  "description": "Finder task: right-click once to look through the Operator's 2.5x scope and hit small targets for 8 seconds. Used for scope calibration in the Sensitivity Finder; also playable on its own.",
+  "shareCode": "cfdd1245a951a156",
+  "sceneKey": "set-cfdd1245a951a156",
+  "mapId": null,
+  "type": "basic",
+  "sort": 100,
+  "status": 1,
+  "featured": false,
+  "playCount": 0,
+  "createTime": "2026-12-24 12:00:00",
+  "updateTime": "2026-12-24 12:00:00",
+  "docBytes": 1490
+ },
+ "scene": {
+  "name": "Sensitivity Finder — Scoped Precision",
+  "description": "Finder task: right-click once to look through the Operator's 2.5x scope and hit small targets for 8 seconds. Used for scope calibration in the Sensitivity Finder; also playable on its own.",
+  "shareCode": "cfdd1245a951a156",
+  "sceneKey": "set-cfdd1245a951a156",
+  "authorNickname": "openVaim",
+  "authorUid": "openvaim",
+  "blockCount": 4,
+  "createTime": "2026-12-24 12:00:00",
+  "updateTime": "2026-12-24 12:00:00",
+  "schemaVersion": 2,
+  "doc": "{\"schemaVersion\":2,\"meta\":{\"id\":\"set-cfdd1245a951a156\",\"name\":\"Sensitivity Finder — Scoped Precision\",\"seed\":20261224,\"createdAt\":0},\"environment\":{\"skyColor\":\"#0c1a24\",\"fogNear\":40,\"fogFar\":110,\"ambientIntensity\":2.3,\"keyLightIntensity\":1.4,\"lightingVersion\":2,\"fogEnabled\":false},\"blocks\":[{\"id\":\"ground\",\"shape\":\"plane\",\"position\":{\"x\":-0.4,\"y\":-6,\"z\":0},\"rotationY\":0,\"size\":{\"x\":40,\"y\":0.4,\"z\":45},\"color\":\"#232b35\",\"collidable\":true},{\"id\":\"backWall\",\"shape\":\"box\",\"position\":{\"x\":2.7,\"y\":25,\"z\":-21.4},\"rotationY\":0,\"size\":{\"x\":55,\"y\":200,\"z\":0.4},\"color\":\"#2a3440\",\"collidable\":true},{\"id\":\"block-1\",\"shape\":\"box\",\"position\":{\"x\":-18,\"y\":25,\"z\":-1.8},\"rotationY\":0,\"size\":{\"x\":1,\"y\":200,\"z\":55},\"color\":\"#2a3440\",\"collidable\":true},{\"id\":\"block-2\",\"shape\":\"box\",\"position\":{\"x\":18,\"y\":25,\"z\":6},\"rotationY\":0,\"size\":{\"x\":1,\"y\":200,\"z\":55},\"color\":\"#2a3440\",\"collidable\":true}],\"playerSpawn\":{\"position\":{\"x\":0,\"y\":5.3,\"z\":4.2},\"yaw\":0},\"spawners\":[{\"id\":\"target-area\",\"name\":\"Targets\",\"kind\":\"area\",\"actorTemplateId\":\"target\",\"position\":{\"x\":0,\"y\":5.4,\"z\":-12.4},\"size\":{\"x\":10.5,\"y\":5.4,\"z\":1},\"maxAlive\":1,\"spawnDelay\":[0,0],\"faceTarget\":true}],\"actors\":[{\"id\":\"target\",\"name\":\"Target bot\",\"body\":{\"shape\":\"humanoid\",\"headSize\":1,\"bodyWidth\":0.44,\"bodyHeight\":0,\"look\":\"sova\"},\"color\":\"#ff4655\",\"health\":80,\"behaviors\":[]}],\"rules\":{\"duration\":8,\"scoring\":\"clicking\",\"weapon\":\"operator\",\"playerMovable\":false,\"fireMode\":\"single\",\"playerDeath\":\"endRound\",\"perfectAccuracy\":true}}",
+  "docBytes": 1490
+ }
+}

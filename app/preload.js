@@ -73,6 +73,11 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
   })(),
   // exit-button-v1 (exit-button.js): close the app (main.js checks it comes from the trainer window).
   quit: () => ipcRenderer.send("aim:app:quit"),
+  // Sensitivity Finder (sensitivity-finder.js): copy the share summary and export JSON.
+  finder: {
+    copy: (text) => ipcRenderer.invoke("aim:finder:copy", text),
+    export: (filename, text) => ipcRenderer.invoke("aim:finder:export", filename, text),
+  },
   // Backups panel (lobby-bar.js); see backups.js.
   backups: {
     list: () => ipcRenderer.invoke("aim:backups:list"),

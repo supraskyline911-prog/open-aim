@@ -66,6 +66,7 @@ export function createThreadedGame(host,settings,callbacks,options,runtimeURL){
  // deltas with rawMouse.testDelta((dx,dy) and CDP delivers keys and buttons. Real builds keep rawLocked=false.
  const testLock=window.__aimDesktop?.rawMouse?.testMode===true;let rawLocked=false;
  const isLocked=()=>rawLocked||document.pointerLockElement===canvas;
+ globalThis.__aimRawDebug={testLock,rawPointer,rawMouse,get rawLocked(){return rawLocked},isLocked,deltas:0,forwarded:0,phase:'idle'};
  async function lock(){if(isLocked())return;if(testLock){rawLocked=true;return;}if(rawPointer)return canvas.requestPointerLock();await canvas.requestPointerLock({unadjustedMovement:true}).catch(async e=>{if(e.name==='NotSupportedError')return canvas.requestPointerLock();throw e});}
  function openingLoadout(){try{return plain(settings.openingLoadout?.current?.(lastScene)??[])}catch{return[]}}
  async function begin(method){try{window.__aimDesktop?.fullscreen?.();const locking=lock().catch(()=>false);await started;await locking;relockPending=!isLocked();send({type:'event',event:'pointerlockchange',data:{locked:isLocked()}});if(method==='restart')await request('setOpening',[openingLoadout()]);return await request(method)}catch(e){error(e.message);throw e}}
@@ -90,7 +91,7 @@ export function createThreadedGame(host,settings,callbacks,options,runtimeURL){
   // Studio copycat recording (copycat-jett-v1): the game records in the worker; keep the same
   // window.__aimStudioTake the page-side studio-launch.js reads when you leave the recording.
   if(m.type==='studio-take'){let t=window.__aimStudioTake;if(m.reset||!t||t.scene!==m.scene)t=window.__aimStudioTake={scene:m.scene,dt:m.dt,ticks:[],smokes:{},last:0};for(let i=0;i+1<m.rows.length;i+=2)t.ticks[m.rows[i]]=m.rows[i+1];for(let i=0;i+1<(m.smokes?.length??0);i+=2){if(m.smokes[i+1])t.smokes[m.smokes[i]]=m.smokes[i+1];else delete t.smokes[m.smokes[i]];}t.last=m.last;return;}
-  if(m.type==='callback'){if(m.method==='onPhaseChange'){settings.phase.current=m.args[0];lastInputs.set('phase',JSON.stringify(m.args[0]));progressRecovery.phase(m.args[0]);}if(m.method==='onRoundComplete')replay=m.replay??null;if(m.method==='onWorkerLowLatency')globalThis.__aimWorkerLowLatency=m.args[0];callbacks[m.method]?.(...m.args);return;}
+  if(m.type==='callback'){if(m.method==='onPhaseChange'){settings.phase.current=m.args[0];lastInputs.set('phase',JSON.stringify(m.args[0]));progressRecovery.phase(m.args[0]);/* linux-sens-finder-v1: let page tools follow the game's real phase */globalThis.__aimRoundPhase=m.args[0];if(globalThis.__aimRawDebug)globalThis.__aimRawDebug.phase=m.args[0];try{window.dispatchEvent(new CustomEvent('aim-phase',{detail:{phase:m.args[0]}}))}catch{}}if(m.method==='onRoundComplete'){replay=m.replay??null;/* linux-sens-finder-v1: raw round result for the Sensitivity Finder */try{const detail={args:plain(m.args),at:Date.now()};globalThis.__aimLastRoundComplete=detail;window.dispatchEvent(new CustomEvent('aim-round-complete',{detail}))}catch(error){console.warn('round complete hook',error)}}if(m.method==='onWorkerLowLatency')globalThis.__aimWorkerLowLatency=m.args[0];callbacks[m.method]?.(...m.args);return;}
   if(m.type==='progress'){pending.get(m.id)?.report?.(...m.args);return;}
   if(m.type==='audio-batch'){for(const call of m.calls)audioCall(call).catch(e=>console.warn('Worker audio',e));return;}
   if(m.type==='audio'||m.type==='audio-request'){try{const value=await audioCall(m);if(m.type==='audio-request')send({type:'host-reply',id:m.id,value:typeof value==='boolean'?value:null});}catch(e){if(m.type==='audio-request')send({type:'host-reply',id:m.id,error:{name:e.name,message:e.message}});else console.warn('Worker audio',e)}return;}
@@ -131,7 +132,7 @@ export function createThreadedGame(host,settings,callbacks,options,runtimeURL){
   send({type:'event',event:pointerType,data:{movementX:dx,movementY:dy,pointerType:'mouse',aimPageDelayMs:pageDelay,aimSentAt:performance.timeOrigin+now}});
  }
  if(rawPointer){
-  const offRaw=rawMouse.onDelta((dx,dy,tEpochMs)=>{if(!isLocked())return;const now=performance.now();const sentAt=performance.timeOrigin+now;const at=Number.isFinite(tEpochMs)?tEpochMs:sentAt;lookDelta(dx,dy,at,now,Math.max(0,sentAt-at));});
+  const offRaw=rawMouse.onDelta((dx,dy,tEpochMs)=>{if(globalThis.__aimRawDebug)globalThis.__aimRawDebug.deltas++;if(!isLocked())return;if(globalThis.__aimRawDebug)globalThis.__aimRawDebug.forwarded++;const now=performance.now();const sentAt=performance.timeOrigin+now;const at=Number.isFinite(tEpochMs)?tEpochMs:sentAt;lookDelta(dx,dy,at,now,Math.max(0,sentAt-at));});
   listeners.push(offRaw);
  }else{
   on(document,pointerType,e=>{if(document.pointerLockElement===canvas){const now=performance.now();lookDelta(e.movementX,e.movementY,performance.timeOrigin+e.timeStamp,now,now-e.timeStamp);}},{passive:true});

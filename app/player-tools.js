@@ -172,7 +172,11 @@
     const body = showPanel("Sensitivity tools", "Work out eDPI and cm/360, and convert your sensitivity from or to other games (same mouse DPI).");
     let dpi = 800;
     try { dpi = parseInt(localStorage.getItem(DPI_KEY), 10) || 800; } catch {}
-    body.innerHTML = `<div class="es-sens-grid">
+    body.innerHTML = `<div class="es-finder-cta">
+        <div><b>Sensitivity Finder</b><span>Guided blind calibration: tests shuffled A/B/C/D sensitivities on real aim drills and recommends your VALORANT sensitivity.</span></div>
+        <button type="button" class="es-tool-primary" data-act="finder">Open Sensitivity Finder</button>
+      </div>
+      <div class="es-sens-grid">
         <label>Mouse DPI<input type="number" min="50" max="32000" step="50" data-f="dpi" value="${dpi}"></label>
         <label>VALORANT sensitivity<input type="number" min="0.01" max="20" step="0.001" data-f="val" value="${currentTrainerSens()}"></label>
       </div>
@@ -217,6 +221,7 @@
     body.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-act]");
       if (!button) return;
+      if (button.dataset.act === "finder") { closePanel(); window.__aimFinder?.open(); return; }
       const value = button.dataset.act === "use-conv" ? parseFloat(output("conv").textContent) : parseFloat(field("val").value);
       if (!(value > 0)) { status.textContent = "Enter a sensitivity first."; status.classList.add("is-bad"); return; }
       const rounded = +value.toFixed(3);
@@ -233,5 +238,5 @@
     updateResults();
   }
 
-  window.__aimTools = { openBackups, openSens, close: closePanel };
+  window.__aimTools = { openBackups, openSens, openFinder: () => { closePanel(); window.__aimFinder?.open(); }, close: closePanel };
 })();

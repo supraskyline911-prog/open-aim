@@ -114,10 +114,77 @@ test("Rust raw input helper builds and lists selected mice (if built)", (t) => {
 });
 
 test("Linux source files pass Node syntax checks", () => {
-  for (const file of ["app/linux-main.cjs", "app/main.js", "app/preload.js", "app/raw-input.js", "app/display-setting.js", "app/site/local/threaded-game-bridge.mjs", "app/site/aim-ui/pointer-input.mjs", "scripts/linux-benchmark.mjs", "scripts/linux-latency-probe.mjs", "scripts/linux-headless-test.mjs", "scripts/linux-build.mjs"]) {
+  for (const file of ["app/linux-main.cjs", "app/main.js", "app/preload.js", "app/raw-input.js", "app/display-setting.js", "app/sensitivity-finder-core.js", "app/sensitivity-finder.js", "app/site/local/threaded-game-bridge.mjs", "app/site/aim-ui/pointer-input.mjs", "scripts/linux-benchmark.mjs", "scripts/linux-latency-probe.mjs", "scripts/linux-headless-test.mjs", "scripts/linux-finder-e2e.mjs", "scripts/test-sensitivity-finder.cjs", "scripts/linux-build.mjs"]) {
     const r = spawnSync(process.execPath, ["--check", path.join(root, file)], { encoding: "utf8" });
     assert.equal(r.status, 0, file + ": " + r.stderr);
   }
+});
+
+test("Sensitivity Finder core, UI, lobby entry, scenarios and IPC wiring are present", () => {
+  const main = read("app/main.js");
+  for (const needle of [
+    'sensitivity-finder-core.js', 'sensitivity-finder.js', '"sensitivity-finder.css"',
+    '["SENSITIVITY FINDER CORE"', '["SENSITIVITY FINDER"', 'aim:finder:copy', 'aim:finder:export',
+  ]) assert.ok(main.includes(needle), "app/main.js missing " + needle);
+  const preload = read("app/preload.js");
+  assert.match(preload, /finder:\s*\{/);
+  assert.match(preload, /aim:finder:copy/); assert.match(preload, /aim:finder:export/);
+  const bar = read("app/lobby-bar.js");
+  assert.match(bar, /es-finder-launch/); assert.match(bar, /data-finder-launch|dataset\.finderLaunch/);
+  assert.match(bar, /openFinder/); assert.match(bar, /aim-finder-state/);
+  const tools = read("app/player-tools.js");
+  assert.match(tools, /data-act="finder"/); assert.match(tools, /openFinder/);
+  const css = read("app/sensitivity-finder.css");
+  for (const cls of [".es-finder-root", ".sf-rec-number", ".sf-curve", ".sf-hud", ".es-finder-launch", ".sf-confirm"]) assert.ok(css.includes(cls), "css missing " + cls);
+  const ui = read("app/sensitivity-finder.js");
+  for (const needle of ["aim-round-complete", "al-scene-start", "al-sens", "restoreTrainerSens", "applyGameSettings", "es-sens-finder-active-v1", "es-sens-finder-history-v1", "adsSensitivity", "scopedSensitivity", "data-action=\"apply\"", "data-action=\"keep\""]) {
+    if (needle === "al-sens") { assert.ok(ui.includes(".hall-sens input")); continue; }
+    assert.ok(ui.includes(needle), "sensitivity-finder.js missing " + needle);
+  }
+  // Six generated Finder drills exist, match the core scenario share codes, and use the real round rules.
+  const core = require(path.join(appDir, "sensitivity-finder-core.js"));
+  const training = JSON.parse(read("app/training-set.json"));
+  let finderCount = 0;
+  for (const [key, info] of Object.entries(core.SCENARIOS)) {
+    const files = fs.readdirSync(path.join(root, "scenarios")).filter((f) => /^sensitivity-finder-.*\.json$/.test(f));
+    assert.ok(files.length === 6, "expected 6 finder scenario files, found " + files.length);
+    const doc = Object.entries(core.SCENARIOS).map(([k, v]) => v);
+    assert.ok(doc.some((v) => v.code === info.code && v.name === info.name), "SCENARIOS entry " + key);
+    const entry = JSON.parse(read(`scenarios/sensitivity-finder-${key === "strafeTracking" ? "strafe-tracking" : key}.json`));
+    assert.equal(entry.item.shareCode, info.code);
+    assert.equal(entry.item.name, info.name);
+    const scene = JSON.parse(entry.scene.doc);
+    assert.equal(scene.rules.playerMovable, false);
+    if (key === "strafeTracking") {
+      assert.equal(scene.rules.scoring, "tracking");
+      assert.equal(scene.rules.trackNoFire, true);
+      assert.equal(scene.rules.duration, 7);
+      const strafe = scene.actors[0].behaviors.find((b) => b.kind === "strafe");
+      assert.ok(strafe && strafe.speed[0] <= 3.6, "tracking bot speed should stay moderate");
+    } else {
+      assert.equal(scene.rules.fireMode, "single");
+      assert.equal(scene.rules.perfectAccuracy, true);
+      assert.equal(scene.actors[0].body.shape, "humanoid");
+    }
+    if (key === "ads") { assert.equal(scene.rules.weapon, "guardian"); assert.equal(scene.rules.duration, 6); }
+    if (key === "scope") { assert.equal(scene.rules.weapon, "operator"); assert.equal(scene.rules.duration, 8); }
+    const item = training.items.find((x) => x.shareCode === info.code);
+    assert.ok(item && item.name === info.name, "training-set missing " + info.name);
+    finderCount++;
+  }
+  assert.equal(finderCount, 6);
+  assert.equal(training.items.length, 125);
+  assert.ok(fs.existsSync(path.join(root, "scripts/make-finder-scenarios.mjs")));
+});
+
+test("Sensitivity Finder headless AppImage E2E evidence passed", (t) => {
+  const file = path.join(root, "benchmarks/linux-finder-e2e.json");
+  if (!fs.existsSync(file)) return t.skip("no Finder headless run recorded yet");
+  const r = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.equal(r.ok, true);
+  assert.ok(r.passed === r.total && r.total >= 30, `${r.passed}/${r.total}`);
+  assert.ok(r.runs?.hipfire?.ok && r.runs?.adsScope?.ok, "both hipfire and ADS+scope runs must pass");
+  assert.ok(r.checks.every((c) => c.ok));
 });
 
 test("headless AppImage functional test passed 7/7", (t) => {

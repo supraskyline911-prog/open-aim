@@ -80,7 +80,7 @@ OPENVAIM_RAW_TEST=1 AIM_PERF_METER=1 AIM_PROFILE=/tmp/openvaim-test \
 node scripts/linux-headless-test.mjs --port 9228
 ```
 
-Result on the final AppImage (sha256 `68f267e4…`): **7/7 checks passed**, recorded in `benchmarks/linux-headless-test.json`:
+Result on the final AppImage (sha256 `259e944d…`): **7/7 checks passed**, recorded in `benchmarks/linux-headless-test.json`:
 
 | Check | Measured |
 | --- | --- |
@@ -88,8 +88,8 @@ Result on the final AppImage (sha256 `68f267e4…`): **7/7 checks passed**, reco
 | Round starts (Aim Rush — Layout 1) | HUD `SCORE 0 / TIME 5:00`, live worker frames |
 | Raw hipfire: +300 counts at sens 0.5 | −10.500° (expected −10.5° = 300 × 0.07 × 0.5) |
 | ADS (Vandal 1.25×): +200 counts while right mouse held | −5.600° (expected −5.6° = 200 × 0.07 × 0.5 ÷ 1.25) |
-| Movement: hold W 450 ms | 1.509 m displacement |
-| Shooting: steer to tracked bot NDC, fire burst | HIT RATE went from `—`/`0%` to `33%`/`100%` in two runs (hits registered) |
+| Movement: hold W 450 ms | 0.883 m displacement (1.509 m in an earlier run) |
+| Shooting: steer to tracked bot NDC, fire burst | HIT RATE rose from `0%` to `20%` on the final run (hits registered; 100% in an earlier run) |
 | Results: full 60 s Ascent pre-aim drill | Results overlay: `VALORANT TRAINING · COMPLETE`, `Time 60.0s`, `TIME'S UP · Time ran out · 14 left standing`, `Bots killed 0 / 14`, `Hit rate 0.0%`, `PLAY AGAIN`, `BACK TO VALORANT TRAINING` |
 
 The HUD during the live round showed 436–535 FPS at 2560×1440 on the test bed.
@@ -184,7 +184,45 @@ Queue depth 3 improved latency as well as throughput at 1440p: with depth 2 the 
 - Queue 3: most intervals are 0.6–1.4 ms with 1% low 187–197 FPS and p99 4.6–5.0 ms; residual 4–5 ms outliers are Chromium OffscreenCanvas commit/compositor scheduling, not CPU simulation (simulation 0.09–0.13 ms, render 1.1–1.35 ms, draw 0.5–0.7 ms per frame).
 - Headroom: at ~600 FPS mean the game renders ~2.1× per 280 Hz refresh, so a 280 Hz display-paced run has ample headroom even during the scripted flick/strafe/fire load; no render-scale or visual-quality reduction was needed (native 1440p, SMAA, shadows and viewmodel on).
 
-## 6. Reproduce
+## 6. Sensitivity Finder (guided blind calibration)
+
+**Entry points.** A prominent red **Sensitivity Finder** button sits in the lobby top bar (it changes to **Resume Finder** with a dot while a session is paused or in progress), plus **Tools → Sensitivity Finder** and a CTA card at the top of **Sens tools**. Source: `app/sensitivity-finder-core.js` (pure UMD logic, Node-testable), `app/sensitivity-finder.js` (UI + real-engine runner), `app/sensitivity-finder.css`; exports/copy go through `aim:finder:export` / `aim:finder:copy` IPC in `main.js` and `preload.js`.
+
+**Setup and guided flow.** DPI 100–32000, current VALORANT hipfire sensitivity 0.05–2.0, goal (Novice / Experienced) and mode (Hipfire only = **25 trials**; Hipfire + ADS & scope = **30 trials**). Six generated drills (`scenarios/sensitivity-finder-*.json`, produced by `scripts/make-finder-scenarios.mjs`) are ordinary arena scenes — Strafe Tracking, Flick, Micro Precision, Target Switching, ADS Flick (Guardian 1.5×) and Scoped Precision (Operator 2.5×) — run through the real round engine, bots, weapons and hit registration. The worker bridge exposes `aim-round-complete` (`__aimLastRoundComplete`) and the UI listens before every round, scores it, then returns to the lobby and starts the next generated drill. During ADS/scope trials the sight/scope is switched on automatically.
+
+| Phase | Trials | Blind candidates | Tasks | Purpose |
+| --- | --- | --- | --- | --- |
+| Warm-up | 1 | current sensitivity, code W | Flick | absorb first-use learning; unscored |
+| Coarse scan | 8 | 4 full-range candidates (0.079 / 0.199 / 0.501 / 1.261 through `0.05..2.0`), codes A–D shuffled | goal confirm pair; **same tasks for all four** | wide, unconfounded peak bracketing |
+| Adaptive refine | 6 | best coarse ±0.26 in log-sens plus its centre | complementary task pair | localise the peak; every hipfire task is covered |
+| Fine-tune | 6 | 3 points around the fitted peak (δ ≈ 0.22 × fitted width) | goal tasks | sharpen the peak on the goal tasks |
+| Blind confirmation | 4 | fitted peak vs current (or nearest tested alternative) | goal tasks | measured before/after; 2 trials each, blind |
+| ADS check (ADS & scope only) | 3 | multipliers 0.8 / 1.0 / 1.2, codes shuffled | ADS Flick | alternative must beat 1.0 by ≥4 pts; ties keep 1.00 |
+| Scope check (ADS & scope only) | 2 | multipliers 0.8 / 1.0, codes shuffled | Scoped Precision | ties keep 1.00 |
+
+Candidates and codes are balanced, shuffled and seeded per session (the queue resumes deterministically after pause/reload). The HUD shows only the phase, trial counter and blind code; exact sensitivities stay hidden until results.
+
+**Scoring.** `scoreTrial` converts real round args into a 0–100 score with goal-specific weights: for click tasks accuracy, kill rate vs par, average kill time from life kill ticks (128 ticks/s), approach precision (`on` / `over` / `under`), path straightness, amplitude and kill-time consistency; for tracking, target coverage, head share and path smoothness. Per-task metrics (accuracy, kills, kill time, overshoot/undershoot, coverage, smoothness) are kept for the breakdown.
+
+**Fit, uncertainty and recommendation.** The model is an asymmetric Gaussian in log-sensitivity with task-specific offsets: `y = taskMean[t] + A·exp(−0.5·((x−μ)/σ_side)²)`, `A ≥ 0`, with separate left/right widths constrained to a 0.66–1.5 ratio. For fixed `(μ, σL, σR)` the task means and amplitude have a closed-form weighted least-squares solution, so a deterministic grid search over `(μ, σL, σR)` is wrapped in robust Cauchy IRLS (started from a symmetric fit so a pair of low outliers cannot warp the curve). A profile scan over μ gives `seLog`; a calibrated confidence combines `seLog`, a fixed uncertainty floor, a boundary-proximity term (one flank unsampled near 0.05/2.0), fit R² and confirmation agreement (High ≥82, Medium ≥55, Low below). To avoid chasing noise, the recommendation **keeps the current sensitivity** when the fitted peak is within 3%, or when the fit is flat/uncertain (amplitude ≤ max(5, residual σ) or R² < 0.15, or `seLog > 0.07`) unless the blind confirmation clearly favours the fitted candidate by ≥6 points. ADS/scope alternatives win only by ≥4 points, otherwise the VALORANT default 1.00 stays.
+
+**VALORANT math and guidance.** Hipfire yaw = `0.07° × sensitivity` per count; eDPI = `sens × DPI`; counts/360° = `360 / (0.07 × sens)`; cm/360° = counts/360° / DPI × 2.54. ADS/scoped effective sens = `hip × multiplier / zoomMultiplier`. Results report the recommended hipfire sens, eDPI, cm/360, counts/360, DPI, 90% range and per-task breakdown; zoom guidance lists the tested multipliers and effective sens for Vandal/Phantom 1.25×, Guardian 1.5×, Spectre/Odin 1.15×, Operator 2.5×/5× and Marshal/Outlaw 3.5×. Hipfire-only runs mark zoom multipliers as untested and unchanged and offer **Retest with ADS & scope**.
+
+**Results, apply/keep, history and export.** The results screen shows the large recommendation with confidence badge and 90% range, expected improvement (measured on the blind confirmation when available, otherwise model estimate), an SVG sensitivity–performance curve (predicted curve, task-adjusted trial dots by phase, current/recommended markers), per-task table, ADS/scope guidance, and an expandable session/blind-key/fit section. Actions: **Apply** (writes hipfire sensitivity and, in ADS & scope mode, any changed tested multipliers; live through the game's real Settings inputs so the running worker updates without a restart, and saves an Undo snapshot), **Keep current**, **Undo apply**, **Retest**, **Export JSON**, **Copy summary**. Up to 20 results persist in `es-sens-finder-history-v1` (View/Retest/Clear); an active session persists in `es-sens-finder-active-v1`; undo snapshot in `es-sens-finder-undo-v1`; all are in Local Storage, so the existing Backups panel covers them.
+
+**Safety and robust states.** Trials temporarily set the trainer sensitivity; the session's original sensitivity is restored on pause, abort, finish and after a reload that interrupted a trial. **Nothing is written to hipfire or ADS/scoped settings until Apply**; Keep never writes; Apply can be reverted with one click. States: intro/resume banner, validation errors, waiting for the Start cue, in-round HUD, transition between trials, interrupted-trial retry, paused (survives closing Finder and page/app reload), resume, abort/end-session confirmation, discard, history. Keyboard: dialog semantics and focus trap, Escape to close, focusable radio cards with arrow-key selection, aria-live status, labelled controls, reduced-motion handling; layouts were checked at 2560×1440, 1920×1080, 1366×768 and 1024×768 with no horizontal overflow. Screenshots: [`benchmarks/finder/`](benchmarks/finder/).
+
+**Verification.**
+
+- **Unit + synthetic recovery** — `scripts/test-sensitivity-finder.cjs` (10 tests, part of `npm test`): VALORANT math and validation; `scoreTrial` on real engine arg shapes; asymmetric peak/outlier/task-bias/flat fitting; deterministic balanced blind plan and 25/30 trial budgets; synthetic-player recovery across 0.05–2.0 in log-sensitivity, 10–100+ cm/360-equivalent ranges and 400/800/1600/3200 DPI with Novice/Experienced goals (clean grid: all within 12%, median ≤6%; medium noise + 5% outliers + learning: 12/12 within 22%, ≥9/12 within 15%, median ≤8%; noisy stress: no High-confidence large errors; flat/tie cases keep current); learning, outlier and tie handling; ADS 0.8/1.0/1.2 and scope 0.8/1.0 recovery plus default-on-tie; serialized resume, result JSON, share text and validation errors. The synthetic player model uses asymmetric Gaussian response per task with task biases, learning, Gaussian noise and random 10–20-point outliers.
+- **Full test suite** — `cd app && npm test`: **61 tests, 61 pass** (49 upstream/Linux guards + 10 Finder core tests + 2 new Linux invariant/evidence tests; includes scenario check: 125 scenarios OK).
+- **Headless AppImage E2E** — `scripts/linux-finder-e2e.mjs` on the final AppImage (`1957.1 MiB`, sha256 `259e944d4cfc69af8ad9a924380a4275f9a833d2592e13e9562909c4aa007f50`): **46/46 checks** in `benchmarks/linux-finder-e2e.json` (hipfire **29/29**, ADS+scope **10/10**, existing functional suite **7/7**). It drives the real UI and real engine with test-only raw deltas and capture-frame aiming (no OS pointer/keyboard):
+  - Hipfire session (25 real trials, 227.5 s, 0.5 sens / 800 DPI): finished with recommendation 0.500 (fitted peak 1.469 lost the blind confirmation 82.2 vs 84.5, so current kept; Low confidence 5%), 61-point curve, 4 task rows; Export JSON file validated, Copy summary validated, Apply wrote 0.500, reload preserved history and View reopened the saved result, Keep current marked kept.
+  - ADS+scope session (30 real trials, 281.8 s, 0.4 sens / 1600 DPI, Novice): all 3 ADS (0.8=61.8, 1.0=76.2, 1.2=81.5) and 2 scope (0.8=60.4, 1.0=55.8) trials valid; recommended 0.501 (+30.3 pts measured) with **ADS 1.20** and **Scoped 0.80**; Apply updated hipfire + both multipliers, Undo restored 0.400 / 1.00 / 1.00; reload/history/Keep verified.
+  - Audit checks (hipfire run): role/aria/focus trap/keyboard radios/Escape, validation errors, asset-free responsive layouts at four resolutions, Tools menu + Sens tools entry, pause → close → page reload → paused screen → resume at trial 2 without repeating trial 1, end-session mid-round restores sensitivity and clears the session, mid-round reload → Resume banner → discard. A synthetic ADS/scope fixture additionally verified **live worker** effect: at sens 0.75 with applied ADS 0.80, +100 counts in Guardian 1.5× ADS turned −2.800° (expected −2.800°; at ADS 1.00 it is −3.500°), and Undo restored ADS/Scoped to 1.00 live.
+  - The headless autopilot aims near the score ceiling and has no human sensitivity preference, so its real-engine sessions often produce flat/uncertain curves; the Finder correctly reports Low confidence and conservatively keeps current. Peak recovery is covered by the synthetic-player tests above. Raw per-trial data (scores, metrics, blind keys) is in the two `benchmarks/linux-finder-e2e-*.json` files.
+
+## 7. Reproduce
 
 ```bash
 # Build (also builds the Rust helper and removes staging files)
@@ -204,13 +242,20 @@ env -u DISPLAY OPENVAIM_RAW_TEST=1 AIM_PERF_METER=1 AIM_PROFILE=/tmp/ov-prof \
 node scripts/linux-headless-test.mjs --port 9228
 node scripts/linux-benchmark.mjs --port 9228 --label "final-appimage-defaults" --mode unlimited --seconds 15
 node scripts/linux-latency-probe.mjs --port 9228 --label "final-appimage-defaults" --count 50 --gap 90
+
+# Sensitivity Finder E2E on the AppImage: full audited hipfire session (~4.5 min) + ADS/scope (~5 min)
+node scripts/linux-finder-e2e.mjs --port 9228 --mode hipfire --goal experienced --sens 0.5 --dpi 800 --audit \
+  --actions export,copy,apply,reload-history,keep,back-intro --out benchmarks/linux-finder-e2e-hipfire.json
+node scripts/linux-finder-e2e.mjs --port 9228 --mode adsScope --goal novice --sens 0.4 --dpi 1600 \
+  --actions export,copy,apply,undo,reload-history,keep,back-intro --out benchmarks/linux-finder-e2e-adsscope.json
 ```
 
 Drop `OPENVAIM_RAW_TEST=1` (and point `AIM_PROFILE` anywhere) to launch the real build: it starts the bundled helper, reads physical mice and uses real pointer lock.
 
-## 7. Known gaps
+## 8. Known gaps
 
 - KWin direct scanout/mailbox on the physical 280 Hz panel was not measured (testing was headless by request); the equivalent headless compositor paths (Weston, gamescope) were measured.
 - Physical-mouse click → pointer lock was not re-run on the final AppImage after switching to headless testing; pointer lock was exercised functionally via the test-only lock, the real helper was verified reading the three physical mice from the mounted AppImage, and earlier plain pointer-lock acquisition was verified on Wayland with the raw helper active.
 - No `.deb` is produced; `npm run build` yields only `openVaim-CachyOS-x86_64.AppImage`.
+- Sensitivity Finder real-engine E2E uses a scripted aiming autopilot, not a human player; the AppImage runs therefore exercise every flow, zoom trial, Apply/Keep/history path and live settings update, while sensitivity-preference recovery accuracy is verified with the deterministic synthetic players in `scripts/test-sensitivity-finder.cjs`. Physical keyboard/mouse accessibility was verified via DOM/CDP events, not on the physical desktop (testing stayed headless).
 - Windows-only Workshop run replays and rebuilding published Studio drills without a local copy return a clear error; Windows VALORANT settings import and the auto-updater were removed rather than ported.
