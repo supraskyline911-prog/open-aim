@@ -507,6 +507,23 @@
       const a = list.map(fn).filter((v) => Number.isFinite(v));
       return a.length ? roundTo(mean(a), digits) : null;
     };
+    // Engagement coverage over every visible enemy life (including targets that were never hit/killed).
+    const targetLives = Array.isArray(round?.targets) ? round.targets.filter((t) => t && Number.isFinite(t.firstSeenTick)) : [];
+    const hitLives = targetLives.filter((t) => t.firstHitTick !== null && t.firstHitTick !== undefined);
+    const killedLives = targetLives.filter((t) => t.killTick !== null && t.killTick !== undefined);
+    const engagements = {
+      seen: targetLives.length,
+      hit: hitLives.length,
+      killed: killedLives.length,
+      unhit: targetLives.length - hitLives.length,
+      unkilled: targetLives.length - killedLives.length,
+      hitPct: pct(hitLives.length, targetLives.length),
+      killPct: pct(killedLives.length, targetLives.length),
+      avgTimeToFirstShotMs: avgFinite(targetLives, (t) => t.seenToFirstShotMs),
+      avgTimeToFirstHitMs: avgFinite(targetLives, (t) => t.timeToFirstHitMs),
+      avgFirstSeenErrorDeg: avgFinite(targetLives, (t) => t.firstSeenErrorDeg, 3),
+      firstSeenErrorSamples: targetLives.filter((t) => Number.isFinite(t.firstSeenErrorDeg)).length,
+    };
     const timingSummary = (list) => {
       // Pre-aim hold only counts kills that actually began with a quiet hold (0 ms means no hold).
       const holds = list.map((k) => Number(k.preAimHoldMs)).filter((v) => Number.isFinite(v) && v > 0);
@@ -654,6 +671,7 @@
         stillTargetMisses: stillMisses.length,
       },
       byTarget,
+      engagements,
       kills: killSummary,
     };
   }

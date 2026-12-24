@@ -141,7 +141,12 @@ test("core: round summary separates spares, miss directions, noise and kill path
     { shots: 1, timeToKillMs: 0, acquisitionMs: 500, timeToFirstHitMs: 180, firstShotToFirstHitMs: 0, firstHitToKillMs: 0, seenToFirstShotMs: 180, firstSeenErrorDeg: 2.5, preAimHoldMs: 150, recoilHeavyShots: 0, blindedShots: 0, firstShotKill: true, headshot: false, targetMoving: false, targetSpeedMps: 0, approach },
     { shots: 3, timeToKillMs: 420, acquisitionMs: 800, timeToFirstHitMs: 520, firstShotToFirstHitMs: 320, firstHitToKillMs: 200, seenToFirstShotMs: 200, firstSeenErrorDeg: 0.5, preAimHoldMs: 0, recoilHeavyShots: 1, blindedShots: 0, firstShotKill: false, headshot: true, targetMoving: true, targetSpeedMps: 3.0, approach: { ...approach, stop: "over", corrections: 1, straightnessPct: 70, settleMs: null } },
   ];
-  const sum = core.summarizeRound({ shots, kills });
+  const targets = [
+    { firstSeenTick: 0, firstShotTick: 10, firstHitTick: 10, killTick: 10, seenToFirstShotMs: 78.1, timeToFirstHitMs: 78.1, firstSeenErrorDeg: 2.0 },
+    { firstSeenTick: 12, firstShotTick: 20, firstHitTick: 40, killTick: 40, seenToFirstShotMs: 62.5, timeToFirstHitMs: 218.8, firstSeenErrorDeg: 4.0 },
+    { firstSeenTick: 50, firstShotTick: null, firstHitTick: null, killTick: null, seenToFirstShotMs: null, timeToFirstHitMs: null, firstSeenErrorDeg: 6.0 },
+  ];
+  const sum = core.summarizeRound({ shots, kills, targets });
   assert.equal(sum.shots.total, 7);
   assert.equal(sum.shots.hits, 2);
   assert.equal(sum.shots.misses, 3);
@@ -244,6 +249,18 @@ test("core: round summary separates spares, miss directions, noise and kill path
   assert.equal(sum.kills.trueAim.totalCorrections, 2);
   assert.equal(sum.kills.excludedMoving, 1);
   assert.equal(sum.kills.excludedRecoilHeavy, 1);
+  // Engagement coverage includes visible enemies that were never hit or killed.
+  assert.equal(sum.engagements.seen, 3);
+  assert.equal(sum.engagements.hit, 2);
+  assert.equal(sum.engagements.killed, 2);
+  assert.equal(sum.engagements.unhit, 1);
+  assert.equal(sum.engagements.unkilled, 1);
+  close(sum.engagements.hitPct, 66.67, 0.01);
+  close(sum.engagements.killPct, 66.67, 0.01);
+  close(sum.engagements.avgTimeToFirstShotMs, 70.3, 0.1);
+  close(sum.engagements.avgTimeToFirstHitMs, 148.5, 0.1);
+  close(sum.engagements.avgFirstSeenErrorDeg, 4.0, 0.001);
+  assert.equal(sum.engagements.firstSeenErrorSamples, 3);
 });
 
 test("core: session creation, compaction and storage limits", () => {
@@ -436,6 +453,15 @@ test("worker tracker: hits, spare after kill, four miss directions and per-kill 
   const target1 = res.targets.find((t) => t.actorId === 1), target2 = res.targets.find((t) => t.actorId === 2);
   assert.equal(target1.firstSeenTick, 0); assert.equal(target1.firstHitTick, 31); assert.equal(target1.killTick, 31);
   assert.equal(target2.firstSeenTick, 70); assert.equal(target2.firstHitTick, 110); assert.equal(target2.killTick, 110);
+  // Every target life carries the crosshair-to-target angle at first sight (not only kills).
+  assert.ok(target1.firstSeenErrorDeg > 3 && target1.firstSeenErrorDeg < 4, "target1 firstSeenErrorDeg " + target1.firstSeenErrorDeg);
+  assert.ok(target2.firstSeenErrorDeg != null && target2.firstSeenErrorDeg < 0.05, "target2 firstSeenErrorDeg " + target2.firstSeenErrorDeg);
+  close(target1.firstSeenErrorDeg, res.kills[0].firstSeenErrorDeg, 0.001);
+  const eng = res.summary.engagements;
+  assert.equal(eng.seen, 2); assert.equal(eng.hit, 2); assert.equal(eng.killed, 2);
+  assert.equal(eng.unhit, 0); assert.equal(eng.unkilled, 0);
+  assert.equal(eng.firstSeenErrorSamples, 2);
+  assert.ok(eng.avgFirstSeenErrorDeg > 1.5 && eng.avgFirstSeenErrorDeg < 2.2);
   close(target2.timeToFirstHitMs, 312.5, 0.1);
   close(res.summary.kills.avgTimeToFirstHitMs, 277.4, 0.1);
   assert.equal(res.summary.kills.trueAim.count, 2);

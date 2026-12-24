@@ -517,6 +517,11 @@ test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
       { timeToFirstHitMs: 200, firstHitToKillMs: 50, firstSeenErrorDeg: 4.5, preAimHoldMs: 0, approach: { valid: true, settleMs: 120, corrections: 1, pathDeg: 10, straightnessPct: 80 } },
       { timeToFirstHitMs: 300, firstHitToKillMs: 150, firstSeenErrorDeg: 2.5, preAimHoldMs: 150, approach: { valid: true, settleMs: 80, corrections: 2, pathDeg: 14, straightnessPct: 70 } },
     ],
+    targets: [
+      { firstSeenTick: 1, firstHitTick: 10, killTick: 10 },
+      { firstSeenTick: 12, firstHitTick: 40, killTick: 40 },
+      { firstSeenTick: 50, firstHitTick: null, killTick: null },
+    ],
   } } }, "experienced");
   assert.equal(timed.metrics.avgTimeToFirstHitMs, 250);
   assert.equal(timed.metrics.avgFirstHitToKillMs, 100);
@@ -540,6 +545,10 @@ test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
   assert.equal(timed.metrics.avgCorrections, 1.5);
   assert.equal(timed.metrics.avgPathDeg, 12);
   assert.equal(timed.metrics.avgStraightnessPct, 75);
+  assert.equal(timed.metrics.targetsSeen, 3);
+  assert.equal(timed.metrics.targetsHit, 2);
+  assert.equal(timed.metrics.targetsKilled, 2);
+  assert.equal(timed.metrics.targetsUnhit, 1);
   assert.equal(timed.score, withAnalysis.score); // telemetry only; scoring unchanged
   assert.equal(withAnalysis.metrics.avgTimeToFirstHitMs, null);
   assert.equal(withAnalysis.metrics.trueAimAccuracyPct, null);
@@ -547,6 +556,8 @@ test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
   assert.equal(withAnalysis.metrics.preAimHoldKills, 0);
   assert.equal(withAnalysis.metrics.avgPreAimHoldMs, null);
   assert.equal(withAnalysis.metrics.avgSettleMs, null);
+  assert.equal(withAnalysis.metrics.targetsSeen, null);
+  assert.equal(withAnalysis.metrics.targetsUnhit, null);
 });
 
 test("Finder recommendation stays coherent with the blind-tested candidate and coaching guidance", () => {
@@ -584,6 +595,35 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   const share = core.formatShareText(strong);
   assert.match(share, /0\.600 \(blind-confirmed candidate\)/);
   if (strong.confidenceLabel === "Low") assert.match(share, /Note: low confidence/);
+  // Per-task blind confirmation deltas are exported and agree in a clean strong confirmation.
+  assert.equal(strong.confirmation.consistent, true);
+  assert.equal(strong.confirmation.taskDeltas.length, 2);
+  assert.ok(strong.confirmation.taskDeltas.every((d) => d.delta === 30 && Number.isFinite(d.recScore) && Number.isFinite(d.challengerScore)));
+  assert.match(share, /Blind tasks: Switching \+30\.0 · Micro \+30\.0 \(tasks agree\)/);
+
+  // Split confirmation (one task clearly favors the candidate, the other contradicts it) must not count
+  // as strong evidence or override an uncertain/drifted fit, and lowers confidence.
+  const splitState = stateFor(80, 50);
+  for (const t of splitState.trials) {
+    if (t.phase !== "confirm") continue;
+    if (t.taskId === "switching") t.score = t.candidateRole === "rec" ? 80 : 60;
+    else t.score = t.candidateRole === "rec" ? 55 : 60;
+  }
+  const split = core.buildRecommendation(splitState);
+  assert.equal(split.confirmation.consistent, false);
+  const tdSwitch = split.confirmation.taskDeltas.find((d) => d.taskId === "switching");
+  const tdMicro = split.confirmation.taskDeltas.find((d) => d.taskId === "micro");
+  assert.equal(tdSwitch.delta, 20); assert.equal(tdMicro.delta, -5);
+  assert.ok(Math.abs(split.confirmation.delta - 7.5) < 0.01);
+  assert.equal(split.coaching.strongConfirmation, false);
+  assert.equal(split.choseCurrent, true);
+  assert.equal(split.recSens, 0.4);
+  assert.equal(split.recommendationSource, "current");
+  assert.equal(split.confirmation.matchesRecommendation, false);
+  assert.ok(split.confidence < strong.confidence, `split confidence ${split.confidence} < ${strong.confidence}`);
+  assert.match(split.coaching.note, /Confirmation tasks disagreed/);
+  assert.match(split.coaching.note, /Micro -5\.0/);
+  assert.match(core.formatShareText(split), /Blind tasks: Switching \+20\.0 · Micro -5\.0 \(split across tasks — inconclusive\)/);
 
   // A blatant outlier trial is visible in the noise diagnostics (not hidden by the robust fit).
   const outlierState = stateFor(80, 50);
@@ -673,6 +713,7 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
       avgKillTime: 0.9, avgTimeToFirstHitMs: 300, avgFirstHitToKillMs: 100,
       avgFirstSeenErrorDeg: 5, preAimHoldKills: 1, avgPreAimHoldMs: 180,
       overshootPct: 40, undershootPct: 10, onTargetPct: 50, pathEfficiencyPct: 72,
+      targetsSeen: 3, targetsHit: 2, targetsKilled: 2, targetsUnhit: 1,
     };
   }
   const diagRec = core.buildRecommendation(diagState);
@@ -696,11 +737,16 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.equal(diagRec.diagnostics.habits.avgPreAimHoldMs, 180);
   assert.equal(diagRec.diagnostics.habits.centerBiasHDeg, 0.35);
   assert.equal(diagRec.diagnostics.habits.centerBiasVDeg, -0.1);
+  assert.equal(diagRec.diagnostics.habits.targetsSeen, clickCount * 3);
+  assert.equal(diagRec.diagnostics.habits.targetsHit, clickCount * 2);
+  assert.equal(diagRec.diagnostics.habits.targetsKilled, clickCount * 2);
+  assert.equal(diagRec.diagnostics.habits.targetsUnhit, clickCount);
   assert.ok(diagRec.diagnostics.advice.some((a) => /Shot noise/.test(a) && /recoil\/spread/.test(a) && /moving-target/.test(a) && /True-aim accuracy was 66\.7% vs 33\.3%/.test(a) && /not sensitivity error/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Flick finish/.test(a) && /40% of approaches overshot/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Crosshair finish/.test(a) && /right horizontal/.test(a) && /not a sensitivity fix/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Acquisition/.test(a) && /first sight/.test(a) && /held 180 ms before moving/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Fit weighting/.test(a) && new RegExp(clickCount + " noisy trial\\(s\\) carried reduced weight").test(a) && /cannot dominate the sensitivity curve/.test(a)));
+  assert.ok(diagRec.diagnostics.advice.some((a) => /Targets:/.test(a) && new RegExp(clickCount + " of " + clickCount * 3 + " visible enemies").test(a) && /never hit/.test(a) && /not a sensitivity verdict/.test(a)));
   assert.match(core.formatShareText(diagRec), /Shot noise: true-aim accuracy 66\.7% vs 33\.3% all aimed shots/);
   assert.match(core.formatShareText(diagRec), /noisy trial\(s\) down-weighted/);
   assert.equal(diagRec.countedTrials, strong.countedTrials);

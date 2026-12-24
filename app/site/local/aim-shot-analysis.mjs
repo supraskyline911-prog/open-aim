@@ -622,6 +622,16 @@ export function createShotAnalysisTracker(helpers) {
     return { samples, holdMs: 0, trimmed: false };
   }
 
+  function firstSeenErrorDegFor(rec) {
+    const firstSeenRef = rec.seenTick ?? rec.sightedTick ?? null;
+    if (firstSeenRef === null) return null;
+    let firstSeenSample = null;
+    for (const s of rec.trail || []) {
+      if (s.tick >= firstSeenRef && (!firstSeenSample || s.tick < firstSeenSample.tick)) firstSeenSample = s;
+    }
+    return firstSeenSample ? core.roundTo(Math.hypot(firstSeenSample.x, firstSeenSample.y), 3) : null;
+  }
+
   function finalizeKill(rec) {
     const t = rec.killTick;
     const all = rec.trail;
@@ -631,12 +641,7 @@ export function createShotAnalysisTracker(helpers) {
     const trimmed = trimApproachStart(windowed, ts, effectiveRadius);
     const samples = trimmed.samples;
     const trailSamples = effectiveRadius > 0 ? samples.map((s) => ({ ...s, radiusDeg: effectiveRadius })) : samples;
-    const firstSeenRef = rec.seenTick ?? rec.sightedTick ?? null;
-    let firstSeenSample = null;
-    if (firstSeenRef !== null) {
-      for (const s of all) if (s.tick >= firstSeenRef && (!firstSeenSample || s.tick < firstSeenSample.tick)) firstSeenSample = s;
-    }
-    const firstSeenErrorDeg = firstSeenSample ? core.roundTo(Math.hypot(firstSeenSample.x, firstSeenSample.y), 3) : null;
+    const firstSeenErrorDeg = firstSeenErrorDegFor(rec);
     const approach = core.analyzeAimPath(trailSamples, { tickSeconds: ts, killTick: t, radiusDeg: effectiveRadius > 0 ? effectiveRadius : undefined });
     const trail = core.downsampleTrail(trailSamples, { tickSeconds: ts, killTick: t, maxPoints: 40 });
     const shotsForKill = shots.filter((s) => s.targetKey === rec.key && (s.kind === "hit" || s.kind === "miss"));
@@ -728,6 +733,7 @@ export function createShotAnalysisTracker(helpers) {
             firstSightedSec: firstSightedTick !== null ? core.roundTo(firstSightedTick * ts, 3) : null,
             firstShotTick: rec.firstShotTick ?? null,
             firstShotSec: rec.firstShotTick != null ? core.roundTo(rec.firstShotTick * ts, 3) : null,
+            firstSeenErrorDeg: firstSeenErrorDegFor(rec),
             firstHitTick, firstHitSec: firstHitTick !== null ? core.roundTo(firstHitTick * ts, 3) : null,
             killTick: rec.killTick ?? null, killSec: rec.killTick != null ? core.roundTo(rec.killTick * ts, 3) : null,
             seenToFirstShotMs: diffMs(firstSeenTick, rec.firstShotTick),

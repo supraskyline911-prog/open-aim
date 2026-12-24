@@ -183,6 +183,11 @@
     const avgCorrections = meanOrNull(killApproaches, (a) => a.corrections, 3);
     const avgPathDeg = meanOrNull(killApproaches, (a) => a.pathDeg, 3);
     const avgStraightnessPct = meanOrNull(killApproaches, (a) => a.straightnessPct, 1);
+    const analysisTargets = Array.isArray(analysis?.targets) ? analysis.targets.filter((t) => t && t.firstSeenTick !== null && t.firstSeenTick !== undefined) : [];
+    const targetsSeen = analysisTargets.length || null;
+    const targetsHit = targetsSeen === null ? null : analysisTargets.filter((t) => t.firstHitTick !== null && t.firstHitTick !== undefined).length;
+    const targetsKilled = targetsSeen === null ? null : analysisTargets.filter((t) => t.killTick !== null && t.killTick !== undefined).length;
+    const targetsUnhit = targetsSeen === null ? null : targetsSeen - targetsHit;
     const approaches = lives.map((l) => l && l.approach).filter(Boolean);
     const nA = approaches.length;
     const countStop = (kind) => approaches.filter((a) => a.stop === kind).length;
@@ -215,6 +220,7 @@
         recoilHeavyMisses: numOrNull(analysisShotsSummary?.recoilHeavyMisses), movingMisses: numOrNull(analysisShotsSummary?.movingMisses), blindedMisses: numOrNull(analysisShotsSummary?.blindedMisses),
         avgFirstSeenErrorDeg: avgFirstSeenErrorDeg === null ? null : round3(avgFirstSeenErrorDeg), preAimHoldKills, avgPreAimHoldMs: avgPreAimHoldMs === null ? null : round3(avgPreAimHoldMs),
         avgSettleMs, avgCorrections, avgPathDeg, avgStraightnessPct,
+        targetsSeen, targetsHit, targetsKilled, targetsUnhit,
         overshootPct: round3(overshoot * 100), undershootPct: round3(undershoot * 100), onTargetPct: round3(onTarget * 100), approaches: nA,
         pathEfficiencyPct: round3(straightness * 100), consistencyPct: round3(consistency * 100), firstShotHits: lives.filter((l) => l && l.firstHit === true).length, firstShotMeasured: lives.filter((l) => l && l.firstHit !== null && l.firstHit !== undefined).length,
         headshots: Number(result.headshots) || 0, humanoidHits: Number(result.humanoidHits) || 0,
@@ -866,6 +872,10 @@
       avgCenterErrorDeg: wMean(clickObs, (o) => metricsOf(o).trueAimCenterMeanTotalDeg, trueW, 3),
       centerBiasHDeg: wMean(clickObs, (o) => metricsOf(o).trueAimCenterBiasHDeg, trueW, 3),
       centerBiasVDeg: wMean(clickObs, (o) => metricsOf(o).trueAimCenterBiasVDeg, trueW, 3),
+      targetsSeen: Math.round(sumList(clickObs, (o) => metricsOf(o).targetsSeen)),
+      targetsHit: Math.round(sumList(clickObs, (o) => metricsOf(o).targetsHit)),
+      targetsKilled: Math.round(sumList(clickObs, (o) => metricsOf(o).targetsKilled)),
+      targetsUnhit: Math.round(sumList(clickObs, (o) => metricsOf(o).targetsUnhit)),
       trackingCoveragePct: wMean(trackObs, (o) => metricsOf(o).coveragePct, () => 1, 1),
       trackingSmoothnessPct: wMean(trackObs, (o) => metricsOf(o).smoothnessPct, () => 1, 1),
       trackingHeadSharePct: wMean(trackObs, (o) => metricsOf(o).headSharePct, () => 1, 1),
@@ -893,6 +903,10 @@
       if (habits.centerBiasVDeg !== null && Math.abs(habits.centerBiasVDeg) >= 0.3) bits.push(`${Math.abs(habits.centerBiasVDeg).toFixed(2)}° ${habits.centerBiasVDeg > 0 ? "above" : "below"} vertical`);
       advice.push(`Crosshair finish: true-aim centre bias was ${bits.join(", ")} of the enemy centre — a placement habit, not a sensitivity fix.`);
     }
+    if (habits.targetsSeen > 0 && habits.targetsUnhit > 0) {
+      const unhitPct = Math.round((habits.targetsUnhit / habits.targetsSeen) * 100);
+      advice.push(`Targets: ${habits.targetsUnhit} of ${habits.targetsSeen} visible enemies (${unhitPct}%) were never hit — work on first-shot acquisition and crosshair placement; escaped targets are not a sensitivity verdict.`);
+    }
     if (habits.avgFirstSeenErrorDeg !== null || (preAimHoldKills > 0 && habits.avgPreAimHoldMs !== null)) {
       const bits = [];
       if (habits.avgFirstSeenErrorDeg !== null) bits.push(`crosshair averaged ${habits.avgFirstSeenErrorDeg.toFixed(1)}° from the enemy at first sight`);
@@ -912,10 +926,21 @@
     const recMean = recTrials.length ? meanOf(recTrials.map((t) => t.score)) : null;
     const chalMean = chalTrials.length ? meanOf(chalTrials.map((t) => t.score)) : null;
     const confirmDelta = recMean !== null && chalMean !== null ? recMean - chalMean : 0;
+    // Per-task blind-confirmation deltas: a clear win must not be driven by one task while the other
+    // contradicts it (one lucky trial would otherwise be enough to override a low-confidence fit).
+    const confirmTaskIds = plan?.tasks || [...new Set(confirmTrials.map((t) => t.taskId))];
+    const confirmTaskDeltas = confirmTaskIds.map((taskId) => {
+      const r = recTrials.filter((t) => t.taskId === taskId).map((t) => t.score).filter((v) => Number.isFinite(v));
+      const c = chalTrials.filter((t) => t.taskId === taskId).map((t) => t.score).filter((v) => Number.isFinite(v));
+      if (!r.length || !c.length) return null;
+      return { taskId, recScore: round3(meanOf(r)), challengerScore: round3(meanOf(c)), delta: round3(meanOf(r) - meanOf(c)) };
+    }).filter(Boolean);
+    const minTaskDelta = confirmTaskDeltas.length >= 2 ? Math.min(...confirmTaskDeltas.map((d) => d.delta)) : null;
+    const confirmationConsistent = confirmTaskDeltas.length < 2 || minTaskDelta > -4;
     // The short blind confirmation cannot override the full 24-trial fit by itself, but when the challenger
     // is the current sensitivity it is the direct head-to-head evidence for whether changing is justified.
     const challengerIsCurrent = !!plan?.challengerIsCurrent;
-    const strongConfirmation = !!plan && challengerIsCurrent && recMean !== null && chalMean !== null && confirmDelta >= 6;
+    const strongConfirmation = !!plan && challengerIsCurrent && recMean !== null && chalMean !== null && confirmDelta >= 6 && confirmationConsistent;
     const plannedSens = plan && Number.isFinite(plan.recSens) ? clampSens(plan.recSens) : null;
     let choseCurrent = false;
     let recommendationSource = "fit";
@@ -992,6 +1017,7 @@
     let confirmFactor = 1;
     if (plan && challengerIsCurrent && confirmDelta < -1.5) confirmFactor = 0.90;
     else if (plan && confirmDelta < -1.5) confirmFactor = 0.85;
+    if (!confirmationConsistent) confirmFactor *= 0.85;
     const edgePenalty = (fit && (fit.optimumLog <= BOUNDS.lo + 0.03 || fit.optimumLog >= BOUNDS.hi - 0.03)) ? 0.88 : 1;
     const fitQuality = 0.82 + 0.18 * clamp(((fit?.r2 ?? 0) - 0.55) / 0.4, 0, 1);
     const sampleFactor = 0.92 + 0.08 * clamp((obs.length - 10) / 12, 0, 1);
@@ -1048,6 +1074,7 @@
         accuracyPct: avgMetric("accuracyPct"), avgKillTime: avgMetric("avgKillTime"), avgTimeToFirstHitMs: avgMetric("avgTimeToFirstHitMs"), avgFirstHitToKillMs: avgMetric("avgFirstHitToKillMs"), trueAimAccuracyPct: avgMetric("trueAimAccuracyPct"), trueAimCenterMeanTotalDeg: avgMetric("trueAimCenterMeanTotalDeg"), trueAimCenterBiasHDeg: avgMetric("trueAimCenterBiasHDeg"), trueAimCenterBiasVDeg: avgMetric("trueAimCenterBiasVDeg"),
         avgFirstSeenErrorDeg: avgMetric("avgFirstSeenErrorDeg"), avgPreAimHoldMs: avgMetric("avgPreAimHoldMs"), preAimHoldKills: sumMetric("preAimHoldKills"),
         avgSettleMs: avgMetric("avgSettleMs"), avgCorrections: avgMetric("avgCorrections"), avgStraightnessPct: avgMetric("avgStraightnessPct"),
+        targetsSeen: sumMetric("targetsSeen"), targetsUnhit: sumMetric("targetsUnhit"),
         recoilHeavyMisses: sumMetric("recoilHeavyMisses"), movingMisses: sumMetric("movingMisses"), blindedMisses: sumMetric("blindedMisses"),
         overshootPct: avgMetric("overshootPct"), undershootPct: avgMetric("undershootPct"), coveragePct: avgMetric("coveragePct"), smoothnessPct: avgMetric("smoothnessPct"),
       };
@@ -1077,6 +1104,7 @@
     const trialMetricKeys = ["duration", "hits", "shots", "kills", "accuracyPct", "rawAccuracyPct", "effectiveShots", "spares", "spareAfterKill",
       "avgKillTime", "avgTimeToFirstHitMs", "avgFirstHitToKillMs", "trueAimAccuracyPct", "trueAimShots", "trueAimHits", "trueAimMisses", "recoilHeavyMisses", "movingMisses", "blindedMisses",
       "avgFirstSeenErrorDeg", "preAimHoldKills", "avgPreAimHoldMs", "avgSettleMs", "avgCorrections", "avgPathDeg", "avgStraightnessPct",
+      "targetsSeen", "targetsHit", "targetsKilled", "targetsUnhit",
       "overshootPct", "undershootPct", "onTargetPct", "approaches", "pathEfficiencyPct", "consistencyPct", "firstShotHits", "firstShotMeasured",
       "headshots", "humanoidHits", "coveragePct", "headSharePct", "smoothnessPct", "coveredMs", "trackPct", "frames"];
     const compactTrialMetrics = (m) => {
@@ -1117,18 +1145,19 @@
       edpi: guidance.edpi, cm360: guidance.cm360, counts360: Math.round(counts360(recSens)),
       confidence, confidenceLabel, uncertainty: { lowSens: ciLow, highSens: ciHigh, seLog: round3(seLog), seUi: round3(seUi), sigma: round3(sigma), r2: round3(fit?.r2 ?? 0), trials: obs.length, curvature: round3(curvature) },
       improvement: { points: round3(improvementPoints), percent: Math.round(improvementPct * 10) / 10, measured, predictedPoints: round3(predictedImprovement), beforeScore: round3(beforeScore), afterScore: round3(afterScore), confirmDelta: round3(confirmDelta) },
-      confirmation: plan ? { recSens: plan.recSens, challengerSens: plan.challengerSens, challengerIsCurrent, matchesRecommendation: confirmationMatches, recScore: recMean === null ? null : round3(recMean), challengerScore: chalMean === null ? null : round3(chalMean), delta: round3(confirmDelta), tasks: plan.tasks } : null,
+      confirmation: plan ? { recSens: plan.recSens, challengerSens: plan.challengerSens, challengerIsCurrent, matchesRecommendation: confirmationMatches, recScore: recMean === null ? null : round3(recMean), challengerScore: chalMean === null ? null : round3(chalMean), delta: round3(confirmDelta), tasks: plan.tasks, taskDeltas: confirmTaskDeltas, consistent: confirmationConsistent } : null,
       coaching: {
         action: choseCurrent ? "keep" : confidenceLabel === "Low" ? "test" : "apply",
         strongConfirmation,
         plannedSens: plannedSens === null ? null : round3(plannedSens),
-        note: choseCurrent
+        note: (choseCurrent
           ? (confidenceLabel === "Low"
             ? `Kept current sensitivity: the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, ${outlierCount} noisy trial(s)${driftText}) and confirmation did not show a clear, reliable gain.`
             : "Kept current sensitivity because the evidence did not justify changing it.")
           : confidenceLabel === "Low"
             ? `Low confidence: the blind confirmation favored the tested candidate over current, but the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, R² ${round3(fit?.r2 ?? 0)}, ${outlierCount} noisy trial(s)${driftText}). Consider retesting or using Undo.`
-            : "Apply only if the result feels right; Undo is always available." + (driftFlag ? " Session drift was detected — retest when fresh to confirm." : ""),
+            : "Apply only if the result feels right; Undo is always available." + (driftFlag ? " Session drift was detected — retest when fresh to confirm." : ""))
+          + (!confirmationConsistent ? ` Confirmation tasks disagreed (${confirmTaskDeltas.map((d) => `${TASKS[d.taskId]?.short || d.taskId} ${d.delta >= 0 ? "+" : ""}${d.delta.toFixed(1)}`).join(", ")}) — treated as inconclusive.` : ""),
       },
       ads: guidance.ads, scoped: guidance.scoped, guidance,
       curve: buildCurve(fit, obs.map((o) => ({ ...o, goal: s.goal })), s.currentSens, recSens),
@@ -1172,6 +1201,10 @@
       if (Number(n.recoilHeavyMisses) > 0 || Number(n.movingMisses) > 0 || Number(n.blindedMisses) > 0) bits.push(`${n.recoilHeavyMisses || 0} recoil/spread, ${n.movingMisses || 0} moving-target, ${n.blindedMisses || 0} blinded miss(es)`);
       if (n.downweightedTrials > 0) bits.push(`${n.downweightedTrials} noisy trial(s) down-weighted`);
       if (bits.length) lines.splice(lines.length - 1, 0, "Shot noise: " + bits.join(" · ") + (n.affected ? " (shown separately from sensitivity error)" : ""));
+    }
+    if (Array.isArray(result.confirmation?.taskDeltas) && result.confirmation.taskDeltas.length >= 2) {
+      const td = result.confirmation.taskDeltas.map((t) => `${TASKS[t.taskId]?.short || t.taskId} ${t.delta >= 0 ? "+" : ""}${Number(t.delta).toFixed(1)}`).join(" · ");
+      lines.splice(lines.length - 1, 0, "Blind tasks: " + td + (result.confirmation.consistent === false ? " (split across tasks — inconclusive)" : " (tasks agree)"));
     }
     return lines.join("\n");
   }

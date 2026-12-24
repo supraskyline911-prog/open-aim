@@ -437,6 +437,7 @@
     const noise = sum.noise || {};
     const moving = sum.moving || {};
     const precision = sum.trueAimPrecision || {};
+    const engagements = sum.engagements || {};
     const biasInfo = dirMode === "trueAim"
       ? { label: "True-aim bias", value: biases.trueAim, note: "crosshair aim only; moving targets, spray/recoil and blinded shots excluded" }
       : dirMode === "aim"
@@ -472,6 +473,7 @@
         ${statTile("trueAim", "True aim (still, clean)", pct(shots.trueAimAccuracyPct, 1), `${shots.trueAimHits ?? 0}/${shots.trueAimShots ?? 0} shots · ${shots.trueAimMisses ?? 0} misses${precision.meanTotalDeg != null ? ` · ±${num(precision.meanTotalDeg, 2)}° center` : ""}`)}
         ${statTile("trueAimKills", "True-aim kills", String(kills.trueAim?.count ?? 0), `${pct(kills.trueAim?.avgStraightnessPct, 1)} path · ${num(kills.trueAim?.avgCorrections, 2)} corr`)}
       </div>
+      ${engagements.seen ? `<p class="es-aa-note es-aa-engagements" data-aa-engagements>Targets seen: ${engagements.seen} · killed ${engagements.killed} (${pct(engagements.killPct, 1)}) · hit ${engagements.hit} · never hit ${engagements.unhit}${engagements.avgTimeToFirstShotMs != null ? ` · avg seen→shot ${num(engagements.avgTimeToFirstShotMs, 0)} ms` : ""}${engagements.avgTimeToFirstHitMs != null ? ` · avg seen→1st hit ${num(engagements.avgTimeToFirstHitMs, 0)} ms` : ""}${engagements.avgFirstSeenErrorDeg != null ? ` · ${num(engagements.avgFirstSeenErrorDeg, 1)}° off target at first sight` : ""}.</p>` : ""}
 
       <section class="es-aa-section" aria-label="Miss directions">
         <div class="es-aa-section-head"><h4>Miss directions</h4><div class="es-aa-toggle" role="group" aria-label="Miss direction source">${dirBtn("bullet", "Bullet path")}${dirBtn("aim", "Crosshair aim")}${dirBtn("trueAim", "True aim")}</div></div>
