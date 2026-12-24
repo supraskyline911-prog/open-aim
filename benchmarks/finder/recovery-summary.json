@@ -1,0 +1,3467 @@
+{
+  "when": "2026-12-24T06:33:36.052Z",
+  "ok": true,
+  "passed": 76,
+  "total": 76,
+  "appImage": {
+    "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
+    "bytes": 2052139497,
+    "mib": 1957.1,
+    "sha256": "ba1aed82033a7b0391a2e9711c68de6ec14846d63a7347ae496dd859b18b2f46"
+  },
+  "suite": {
+    "script": "scripts/linux-finder-recovery-e2e.mjs",
+    "description": "Closed-loop virtual player drives real arena rounds through the real raw-mouse path (rawMouse.testDelta) and capture-frame feedback; hidden optimum and hidden ADS/scope multipliers are never read by the Finder.",
+    "tolerances": {
+      "cleanPctError": 15,
+      "noisyStressPctError": 20,
+      "range": "hidden optimum inside reported 90% range or |pctError| <= 8%",
+      "confidence": "no High label on error above tolerance",
+      "adsScopeMultipliers": "exact match to hidden multipliers",
+      "applyLive": "applied hipfire/multipliers match recommendation; live worker yaw differs from expected by < 0.06 deg",
+      "undoKeep": "Undo restores pre-session values and clears outcome; Keep restores/leaves current values and marks kept"
+    },
+    "virtualPlayerModel": "asymmetric mismatch ratio actualEff/hiddenEff; mismatch-dependent reaction/move/settle/noise/overshoot; cumulative-integer count planning; motor noise; seeded learning drift; outliers; learned per-player/trial; zoomed tasks amplify mismatch (x1.9 for time/noise and outlier chance halved); each real trial is a full arena round scored by scoreTrial"
+  },
+  "cases": [
+    {
+      "tag": "ads-035",
+      "file": "benchmarks/finder/recovery-ads-035.json",
+      "mode": "adsScope",
+      "goal": "novice",
+      "hidden": {
+        "opt": 0.35,
+        "dpi": 800,
+        "current": 0.35,
+        "prefAds": 0.8,
+        "prefScope": 1.2,
+        "seed": 77,
+        "noiseScale": 1,
+        "outlierChance": 0.07,
+        "learnGain": 0.1
+      },
+      "measurements": {
+        "hiddenOpt": 0.35,
+        "recommendedSens": 0.35,
+        "pctError": 0,
+        "logError": 0,
+        "cm360Hidden": 46.65,
+        "cm360Recommended": 46.65,
+        "within90Range": true,
+        "range": [
+          0.284,
+          0.432
+        ],
+        "confidence": 49,
+        "confidenceLabel": "Low",
+        "flatFit": false,
+        "choseCurrent": true,
+        "hiddenAds": 0.8,
+        "recommendedAds": 0.8,
+        "hiddenScoped": 1.2,
+        "recommendedScoped": 1.2,
+        "adsScopedMatch": true,
+        "outlierTrials": [
+          "t2",
+          "t39"
+        ],
+        "trialCount": 43,
+        "tolerancePct": 15,
+        "improvement": {
+          "points": 0,
+          "percent": 0,
+          "measured": true,
+          "predictedPoints": 0,
+          "beforeScore": 74.121,
+          "afterScore": 74.121,
+          "confirmDelta": -8.066
+        },
+        "confirmation": {
+          "recSens": 0.304,
+          "challengerSens": 0.35,
+          "challengerIsCurrent": true,
+          "recScore": 66.055,
+          "challengerScore": 74.121,
+          "delta": -8.066,
+          "tasks": [
+            "flick",
+            "tracking"
+          ]
+        }
+      },
+      "actions": {
+        "applied": {
+          "status": "Applied 0.350 to the trainer · ADS 0.80 · Scoped 1.20.",
+          "sens": 0.35,
+          "stored": {
+            "aspectMethod": "fill",
+            "screenScaling": "stretch",
+            "resolution": "native",
+            "textReadability": "enhanced",
+            "renderScale": 1,
+            "renderEveryNthFrame": 1,
+            "frameMode": "unlimited",
+            "maxFps": 0,
+            "lowLatency": false,
+            "lowLatencyRev": 3,
+            "shadows": true,
+            "showPerformance": false,
+            "viewModel": true,
+            "viewModelFov": 70,
+            "viewModelHand": "right",
+            "viewModelGun": "vandal",
+            "tracers": true,
+            "adsMode": "toggle",
+            "defaultToWalk": false,
+            "crouchToggle": false,
+            "scrollWeaponSwitch": false,
+            "autoRestartOnDeath": true,
+            "autoRestartOnWin": false,
+            "invertMouseY": false,
+            "rawInputBuffer": true,
+            "nvidiaReflex": "boost",
+            "adsSensitivity": 0.8,
+            "scopedSensitivity": 1.2,
+            "flashLook": "full",
+            "flashSoftLuma": 0.4,
+            "enemyHighlightEnabled": true,
+            "enemyHighlightColor": "#ffec03",
+            "enemyHighlightWidth": 1,
+            "enemyHighlightStrength": 1,
+            "enemyHighlightFarWiden": true,
+            "ballColor": null,
+            "startCountdown": 3,
+            "targetPulse": true,
+            "hitBursts": true,
+            "killBanners": true,
+            "minimapSize": 190,
+            "minimapZoom": 1.5,
+            "minimapZoomRev": 1,
+            "minimapRotates": false,
+            "minimapCentered": true,
+            "minimapVisionCones": true,
+            "minimapRegionNames": true,
+            "botPositions": "easy",
+            "headshotEffect": "flash",
+            "bulletHoles": "game",
+            "bulletHoleTint": "#ffff00",
+            "bulletHoleScale": 1,
+            "bulletHoleSeconds": 2
+          },
+          "history": "applied",
+          "disabled": true,
+          "undo": true
+        },
+        "yaw": {
+          "measured": -1.3066666666666151,
+          "expected": -1.3066666666666669
+        },
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 0.350 (the sensitivity before Apply).",
+          "sens": 0.35,
+          "stored": {
+            "aspectMethod": "fill",
+            "screenScaling": "stretch",
+            "resolution": "native",
+            "textReadability": "enhanced",
+            "renderScale": 1,
+            "renderEveryNthFrame": 1,
+            "frameMode": "unlimited",
+            "maxFps": 0,
+            "lowLatency": false,
+            "lowLatencyRev": 3,
+            "shadows": true,
+            "showPerformance": false,
+            "viewModel": true,
+            "viewModelFov": 70,
+            "viewModelHand": "right",
+            "viewModelGun": "vandal",
+            "tracers": true,
+            "adsMode": "toggle",
+            "defaultToWalk": false,
+            "crouchToggle": false,
+            "scrollWeaponSwitch": false,
+            "autoRestartOnDeath": true,
+            "autoRestartOnWin": false,
+            "invertMouseY": false,
+            "rawInputBuffer": true,
+            "nvidiaReflex": "boost",
+            "adsSensitivity": 1,
+            "scopedSensitivity": 0.8,
+            "flashLook": "full",
+            "flashSoftLuma": 0.4,
+            "enemyHighlightEnabled": true,
+            "enemyHighlightColor": "#ffec03",
+            "enemyHighlightWidth": 1,
+            "enemyHighlightStrength": 1,
+            "enemyHighlightFarWiden": true,
+            "ballColor": null,
+            "startCountdown": 3,
+            "targetPulse": true,
+            "hitBursts": true,
+            "killBanners": true,
+            "minimapSize": 190,
+            "minimapZoom": 1.5,
+            "minimapZoomRev": 1,
+            "minimapRotates": false,
+            "minimapCentered": true,
+            "minimapVisionCones": true,
+            "minimapRegionNames": true,
+            "botPositions": "easy",
+            "headshotEffect": "flash",
+            "bulletHoles": "game",
+            "bulletHoleTint": "#ffff00",
+            "bulletHoleScale": 1,
+            "bulletHoleSeconds": 2
+          },
+          "history": null
+        },
+        "kept": {
+          "status": "Kept 0.350 — your settings were left unchanged.",
+          "sens": 0.35,
+          "stored": {
+            "aspectMethod": "fill",
+            "screenScaling": "stretch",
+            "resolution": "native",
+            "textReadability": "enhanced",
+            "renderScale": 1,
+            "renderEveryNthFrame": 1,
+            "frameMode": "unlimited",
+            "maxFps": 0,
+            "lowLatency": false,
+            "lowLatencyRev": 3,
+            "shadows": true,
+            "showPerformance": false,
+            "viewModel": true,
+            "viewModelFov": 70,
+            "viewModelHand": "right",
+            "viewModelGun": "vandal",
+            "tracers": true,
+            "adsMode": "toggle",
+            "defaultToWalk": false,
+            "crouchToggle": false,
+            "scrollWeaponSwitch": false,
+            "autoRestartOnDeath": true,
+            "autoRestartOnWin": false,
+            "invertMouseY": false,
+            "rawInputBuffer": true,
+            "nvidiaReflex": "boost",
+            "adsSensitivity": 1,
+            "scopedSensitivity": 0.8,
+            "flashLook": "full",
+            "flashSoftLuma": 0.4,
+            "enemyHighlightEnabled": true,
+            "enemyHighlightColor": "#ffec03",
+            "enemyHighlightWidth": 1,
+            "enemyHighlightStrength": 1,
+            "enemyHighlightFarWiden": true,
+            "ballColor": null,
+            "startCountdown": 3,
+            "targetPulse": true,
+            "hitBursts": true,
+            "killBanners": true,
+            "minimapSize": 190,
+            "minimapZoom": 1.5,
+            "minimapZoomRev": 1,
+            "minimapRotates": false,
+            "minimapCentered": true,
+            "minimapVisionCones": true,
+            "minimapRegionNames": true,
+            "botPositions": "easy",
+            "headshotEffect": "flash",
+            "bulletHoles": "game",
+            "bulletHoleTint": "#ffff00",
+            "bulletHoleScale": 1,
+            "bulletHoleSeconds": 2
+          },
+          "history": "kept"
+        }
+      },
+      "result": {
+        "recSens": 0.35,
+        "choseCurrent": true,
+        "confidence": 49,
+        "confidenceLabel": "Low",
+        "improvement": {
+          "points": 0,
+          "percent": 0,
+          "measured": true,
+          "predictedPoints": 0,
+          "beforeScore": 74.121,
+          "afterScore": 74.121,
+          "confirmDelta": -8.066
+        },
+        "uncertainty": {
+          "lowSens": 0.284,
+          "highSens": 0.432,
+          "seLog": 0.065,
+          "seUi": 0.105,
+          "sigma": 6.516,
+          "r2": 0.868,
+          "trials": 24,
+          "curvature": -61.235
+        },
+        "fit": {
+          "n": 24,
+          "r2": 0.868,
+          "sigma": 6.516,
+          "peakLog": -1.075,
+          "curvature": -61.235,
+          "flat": false,
+          "amplitude": 60.182,
+          "taskBias": {
+            "tracking": 2.927,
+            "flick": -11.072,
+            "micro": 6.467,
+            "switching": 1.678
+          }
+        },
+        "ads": {
+          "multiplier": 0.8,
+          "tested": [
+            {
+              "multiplier": 0.8,
+              "score": 68.37,
+              "mean": 70.924,
+              "trials": 3,
+              "blindCode": "B"
+            },
+            {
+              "multiplier": 1,
+              "score": 60.465,
+              "mean": 60.323,
+              "trials": 3,
+              "blindCode": "C"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 46.613,
+              "mean": 47.338,
+              "trials": 3,
+              "blindCode": "A"
+            }
+          ]
+        },
+        "scoped": {
+          "multiplier": 1.2,
+          "tested": [
+            {
+              "multiplier": 0.8,
+              "score": 54.015,
+              "mean": 45.922,
+              "trials": 3,
+              "blindCode": "D"
+            },
+            {
+              "multiplier": 1,
+              "score": 48.877,
+              "mean": 46.855,
+              "trials": 3,
+              "blindCode": "B"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 60.995,
+              "mean": 62.188,
+              "trials": 3,
+              "blindCode": "C"
+            }
+          ]
+        }
+      },
+      "sessionSeconds": 432.6,
+      "ok": true,
+      "passed": 10,
+      "total": 10
+    },
+    {
+      "tag": "ads-055",
+      "file": "benchmarks/finder/recovery-ads-055.json",
+      "mode": "adsScope",
+      "goal": "experienced",
+      "hidden": {
+        "opt": 0.55,
+        "dpi": 1600,
+        "current": 0.55,
+        "prefAds": 1.2,
+        "prefScope": 0.8,
+        "seed": 66,
+        "noiseScale": 1,
+        "outlierChance": 0.07,
+        "learnGain": 0.1
+      },
+      "measurements": {
+        "hiddenOpt": 0.55,
+        "recommendedSens": 0.583,
+        "pctError": 6,
+        "logError": 0.0583,
+        "cm360Hidden": 14.84,
+        "cm360Recommended": 14,
+        "within90Range": true,
+        "range": [
+          0.485,
+          0.701
+        ],
+        "confidence": 49,
+        "confidenceLabel": "Low",
+        "flatFit": false,
+        "choseCurrent": false,
+        "hiddenAds": 1.2,
+        "recommendedAds": 1.2,
+        "hiddenScoped": 0.8,
+        "recommendedScoped": 0.8,
+        "adsScopedMatch": true,
+        "outlierTrials": [
+          "t4",
+          "t5"
+        ],
+        "trialCount": 43,
+        "tolerancePct": 15,
+        "improvement": {
+          "points": 0.383,
+          "percent": 0.5,
+          "measured": false,
+          "predictedPoints": 0.383,
+          "beforeScore": 74.234,
+          "afterScore": 74.617,
+          "confirmDelta": -8.729
+        },
+        "confirmation": {
+          "recSens": 0.568,
+          "challengerSens": 0.611,
+          "challengerIsCurrent": false,
+          "recScore": 79.107,
+          "challengerScore": 87.836,
+          "delta": -8.729,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        }
+      },
+      "actions": {
+        "applied": {
+          "status": "Applied 0.583 to the trainer · ADS 1.20 · Scoped 0.80.",
+          "sens": 0.583,
+          "stored": {
+            "aspectMethod": "fill",
+            "screenScaling": "stretch",
+            "resolution": "native",
+            "textReadability": "enhanced",
+            "renderScale": 1,
+            "renderEveryNthFrame": 1,
+            "frameMode": "unlimited",
+            "maxFps": 0,
+            "lowLatency": false,
+            "lowLatencyRev": 3,
+            "shadows": true,
+            "showPerformance": false,
+            "viewModel": true,
+            "viewModelFov": 70,
+            "viewModelHand": "right",
+            "viewModelGun": "vandal",
+            "tracers": true,
+            "adsMode": "toggle",
+            "defaultToWalk": false,
+            "crouchToggle": false,
+            "scrollWeaponSwitch": false,
+            "autoRestartOnDeath": true,
+            "autoRestartOnWin": false,
+            "invertMouseY": false,
+            "rawInputBuffer": true,
+            "nvidiaReflex": "boost",
+            "adsSensitivity": 1.2,
+            "scopedSensitivity": 0.8,
+            "flashLook": "full",
+            "flashSoftLuma": 0.4,
+            "enemyHighlightEnabled": true,
+            "enemyHighlightColor": "#ffec03",
+            "enemyHighlightWidth": 1,
+            "enemyHighlightStrength": 1,
+            "enemyHighlightFarWiden": true,
+            "ballColor": null,
+            "startCountdown": 3,
+            "targetPulse": true,
+            "hitBursts": true,
+            "killBanners": true,
+            "minimapSize": 190,
+            "minimapZoom": 1.5,
+            "minimapZoomRev": 1,
+            "minimapRotates": false,
+            "minimapCentered": true,
+            "minimapVisionCones": true,
+            "minimapRegionNames": true,
+            "botPositions": "easy",
+            "headshotEffect": "flash",
+            "bulletHoles": "game",
+            "bulletHoleTint": "#ffff00",
+            "bulletHoleScale": 1,
+            "bulletHoleSeconds": 2
+          },
+          "history": "applied",
+          "disabled": true,
+          "undo": true
+        },
+        "yaw": {
+          "measured": -3.2648000000000366,
+          "expected": -3.2648000000000006
+        },
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 0.550 (the sensitivity before Apply).",
+          "sens": 0.55,
+          "stored": {
+            "aspectMethod": "fill",
+            "screenScaling": "stretch",
+            "resolution": "native",
+            "textReadability": "enhanced",
+            "renderScale": 1,
+            "renderEveryNthFrame": 1,
+            "frameMode": "unlimited",
+            "maxFps": 0,
+            "lowLatency": false,
+            "lowLatencyRev": 3,
+            "shadows": true,
+            "showPerformance": false,
+            "viewModel": true,
+            "viewModelFov": 70,
+            "viewModelHand": "right",
+            "viewModelGun": "vandal",
+            "tracers": true,
+            "adsMode": "toggle",
+            "defaultToWalk": false,
+            "crouchToggle": false,
+            "scrollWeaponSwitch": false,
+            "autoRestartOnDeath": true,
+            "autoRestartOnWin": false,
+            "invertMouseY": false,
+            "rawInputBuffer": true,
+            "nvidiaReflex": "boost",
+            "adsSensitivity": 1,
+            "scopedSensitivity": 1,
+            "flashLook": "full",
+            "flashSoftLuma": 0.4,
+            "enemyHighlightEnabled": true,
+            "enemyHighlightColor": "#ffec03",
+            "enemyHighlightWidth": 1,
+            "enemyHighlightStrength": 1,
+            "enemyHighlightFarWiden": true,
+            "ballColor": null,
+            "startCountdown": 3,
+            "targetPulse": true,
+            "hitBursts": true,
+            "killBanners": true,
+            "minimapSize": 190,
+            "minimapZoom": 1.5,
+            "minimapZoomRev": 1,
+            "minimapRotates": false,
+            "minimapCentered": true,
+            "minimapVisionCones": true,
+            "minimapRegionNames": true,
+            "botPositions": "easy",
+            "headshotEffect": "flash",
+            "bulletHoles": "game",
+            "bulletHoleTint": "#ffff00",
+            "bulletHoleScale": 1,
+            "bulletHoleSeconds": 2
+          },
+          "history": null
+        },
+        "kept": {
+          "status": "Kept 0.550 — your settings were left unchanged.",
+          "sens": 0.55,
+          "stored": {
+            "aspectMethod": "fill",
+            "screenScaling": "stretch",
+            "resolution": "native",
+            "textReadability": "enhanced",
+            "renderScale": 1,
+            "renderEveryNthFrame": 1,
+            "frameMode": "unlimited",
+            "maxFps": 0,
+            "lowLatency": false,
+            "lowLatencyRev": 3,
+            "shadows": true,
+            "showPerformance": false,
+            "viewModel": true,
+            "viewModelFov": 70,
+            "viewModelHand": "right",
+            "viewModelGun": "vandal",
+            "tracers": true,
+            "adsMode": "toggle",
+            "defaultToWalk": false,
+            "crouchToggle": false,
+            "scrollWeaponSwitch": false,
+            "autoRestartOnDeath": true,
+            "autoRestartOnWin": false,
+            "invertMouseY": false,
+            "rawInputBuffer": true,
+            "nvidiaReflex": "boost",
+            "adsSensitivity": 1,
+            "scopedSensitivity": 1,
+            "flashLook": "full",
+            "flashSoftLuma": 0.4,
+            "enemyHighlightEnabled": true,
+            "enemyHighlightColor": "#ffec03",
+            "enemyHighlightWidth": 1,
+            "enemyHighlightStrength": 1,
+            "enemyHighlightFarWiden": true,
+            "ballColor": null,
+            "startCountdown": 3,
+            "targetPulse": true,
+            "hitBursts": true,
+            "killBanners": true,
+            "minimapSize": 190,
+            "minimapZoom": 1.5,
+            "minimapZoomRev": 1,
+            "minimapRotates": false,
+            "minimapCentered": true,
+            "minimapVisionCones": true,
+            "minimapRegionNames": true,
+            "botPositions": "easy",
+            "headshotEffect": "flash",
+            "bulletHoles": "game",
+            "bulletHoleTint": "#ffff00",
+            "bulletHoleScale": 1,
+            "bulletHoleSeconds": 2
+          },
+          "history": "kept"
+        }
+      },
+      "result": {
+        "recSens": 0.583,
+        "choseCurrent": false,
+        "confidence": 49,
+        "confidenceLabel": "Low",
+        "improvement": {
+          "points": 0.383,
+          "percent": 0.5,
+          "measured": false,
+          "predictedPoints": 0.383,
+          "beforeScore": 74.234,
+          "afterScore": 74.617,
+          "confirmDelta": -8.729
+        },
+        "uncertainty": {
+          "lowSens": 0.485,
+          "highSens": 0.701,
+          "seLog": 0.04,
+          "seUi": 0.092,
+          "sigma": 7.173,
+          "r2": 0.705,
+          "trials": 24,
+          "curvature": -156.838
+        },
+        "fit": {
+          "n": 24,
+          "r2": 0.705,
+          "sigma": 7.173,
+          "peakLog": -0.54,
+          "curvature": -156.838,
+          "flat": false,
+          "amplitude": 74.45,
+          "taskBias": {
+            "tracking": 1.72,
+            "flick": -4.518,
+            "micro": 6.743,
+            "switching": -3.946
+          }
+        },
+        "ads": {
+          "multiplier": 1.2,
+          "tested": [
+            {
+              "multiplier": 0.8,
+              "score": 47.889,
+              "mean": 49.218,
+              "trials": 3,
+              "blindCode": "B"
+            },
+            {
+              "multiplier": 1,
+              "score": 54.205,
+              "mean": 58.913,
+              "trials": 3,
+              "blindCode": "D"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 69.42,
+              "mean": 69.489,
+              "trials": 3,
+              "blindCode": "A"
+            }
+          ]
+        },
+        "scoped": {
+          "multiplier": 0.8,
+          "tested": [
+            {
+              "multiplier": 0.8,
+              "score": 60.737,
+              "mean": 58.796,
+              "trials": 3,
+              "blindCode": "A"
+            },
+            {
+              "multiplier": 1,
+              "score": 51.667,
+              "mean": 48.662,
+              "trials": 3,
+              "blindCode": "D"
+            },
+            {
+              "multiplier": 1.2,
+              "score": 44.731,
+              "mean": 38.59,
+              "trials": 3,
+              "blindCode": "B"
+            }
+          ]
+        }
+      },
+      "sessionSeconds": 424.1,
+      "ok": true,
+      "passed": 10,
+      "total": 10
+    },
+    {
+      "tag": "opt-020",
+      "file": "benchmarks/finder/recovery-opt-020.json",
+      "mode": "hipfire",
+      "goal": "experienced",
+      "hidden": {
+        "opt": 0.2,
+        "dpi": 400,
+        "current": 0.5,
+        "prefAds": 1,
+        "prefScope": 1,
+        "seed": 11,
+        "noiseScale": 1,
+        "outlierChance": 0.07,
+        "learnGain": 0.1
+      },
+      "measurements": {
+        "hiddenOpt": 0.2,
+        "recommendedSens": 0.183,
+        "pctError": -8.5,
+        "logError": -0.0888,
+        "cm360Hidden": 163.29,
+        "cm360Recommended": 178.45,
+        "within90Range": true,
+        "range": [
+          0.146,
+          0.229
+        ],
+        "confidence": 51,
+        "confidenceLabel": "Low",
+        "flatFit": false,
+        "choseCurrent": false,
+        "hiddenAds": 1,
+        "recommendedAds": 1,
+        "hiddenScoped": 1,
+        "recommendedScoped": 1,
+        "adsScopedMatch": true,
+        "outlierTrials": [
+          "t14",
+          "t23"
+        ],
+        "trialCount": 25,
+        "tolerancePct": 15,
+        "improvement": {
+          "points": 55.196,
+          "percent": 1219.8,
+          "measured": true,
+          "predictedPoints": 58.294,
+          "beforeScore": 4.525,
+          "afterScore": 59.721,
+          "confirmDelta": 55.196
+        },
+        "confirmation": {
+          "recSens": 0.192,
+          "challengerSens": 0.5,
+          "challengerIsCurrent": true,
+          "recScore": 59.721,
+          "challengerScore": 4.525,
+          "delta": 55.196,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        }
+      },
+      "actions": {
+        "applied": {
+          "status": "Applied 0.183 to the trainer.",
+          "sens": 0.183,
+          "stored": {},
+          "history": "applied",
+          "disabled": true,
+          "undo": true
+        },
+        "yaw": {
+          "measured": -1.280999999999949,
+          "expected": -1.2810000000000001
+        },
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 0.500 (the sensitivity before Apply).",
+          "sens": 0.5,
+          "stored": {},
+          "history": null
+        },
+        "kept": {
+          "status": "Kept 0.500 — your settings were left unchanged.",
+          "sens": 0.5,
+          "stored": {},
+          "history": "kept"
+        }
+      },
+      "result": {
+        "recSens": 0.183,
+        "choseCurrent": false,
+        "confidence": 51,
+        "confidenceLabel": "Low",
+        "improvement": {
+          "points": 55.196,
+          "percent": 1219.8,
+          "measured": true,
+          "predictedPoints": 58.294,
+          "beforeScore": 4.525,
+          "afterScore": 59.721,
+          "confirmDelta": 55.196
+        },
+        "uncertainty": {
+          "lowSens": 0.146,
+          "highSens": 0.229,
+          "seLog": 0.058,
+          "seUi": 0.111,
+          "sigma": 8.219,
+          "r2": 0.886,
+          "trials": 24,
+          "curvature": -75.938
+        },
+        "fit": {
+          "n": 24,
+          "r2": 0.886,
+          "sigma": 8.219,
+          "peakLog": -1.699,
+          "curvature": -75.938,
+          "flat": false,
+          "amplitude": 74.633,
+          "taskBias": {
+            "tracking": 4.105,
+            "flick": -3.374,
+            "micro": 3.62,
+            "switching": -4.35
+          }
+        },
+        "ads": {
+          "multiplier": 1,
+          "tested": []
+        },
+        "scoped": {
+          "multiplier": 1,
+          "tested": []
+        }
+      },
+      "sessionSeconds": 259.1,
+      "ok": true,
+      "passed": 8,
+      "total": 8
+    },
+    {
+      "tag": "opt-040",
+      "file": "benchmarks/finder/recovery-opt-040.json",
+      "mode": "hipfire",
+      "goal": "novice",
+      "hidden": {
+        "opt": 0.4,
+        "dpi": 800,
+        "current": 0.25,
+        "prefAds": 1,
+        "prefScope": 1,
+        "seed": 22,
+        "noiseScale": 1,
+        "outlierChance": 0.07,
+        "learnGain": 0.1
+      },
+      "measurements": {
+        "hiddenOpt": 0.4,
+        "recommendedSens": 0.424,
+        "pctError": 6,
+        "logError": 0.0583,
+        "cm360Hidden": 40.82,
+        "cm360Recommended": 38.51,
+        "within90Range": true,
+        "range": [
+          0.365,
+          0.493
+        ],
+        "confidence": 74,
+        "confidenceLabel": "Medium",
+        "flatFit": false,
+        "choseCurrent": false,
+        "hiddenAds": 1,
+        "recommendedAds": 1,
+        "hiddenScoped": 1,
+        "recommendedScoped": 1,
+        "adsScopedMatch": true,
+        "outlierTrials": [
+          "t12"
+        ],
+        "trialCount": 25,
+        "tolerancePct": 15,
+        "improvement": {
+          "points": 17.939,
+          "percent": 33.5,
+          "measured": true,
+          "predictedPoints": 11.165,
+          "beforeScore": 53.624,
+          "afterScore": 71.563,
+          "confirmDelta": 17.939
+        },
+        "confirmation": {
+          "recSens": 0.388,
+          "challengerSens": 0.25,
+          "challengerIsCurrent": true,
+          "recScore": 71.563,
+          "challengerScore": 53.624,
+          "delta": 17.939,
+          "tasks": [
+            "flick",
+            "tracking"
+          ]
+        }
+      },
+      "actions": {
+        "applied": {
+          "status": "Applied 0.424 to the trainer.",
+          "sens": 0.424,
+          "stored": {},
+          "history": "applied",
+          "disabled": true,
+          "undo": true
+        },
+        "yaw": {
+          "measured": -2.967999999999961,
+          "expected": -2.9680000000000004
+        },
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 0.250 (the sensitivity before Apply).",
+          "sens": 0.25,
+          "stored": {},
+          "history": null
+        },
+        "kept": {
+          "status": "Kept 0.250 — your settings were left unchanged.",
+          "sens": 0.25,
+          "stored": {},
+          "history": "kept"
+        }
+      },
+      "result": {
+        "recSens": 0.424,
+        "choseCurrent": false,
+        "confidence": 74,
+        "confidenceLabel": "Medium",
+        "improvement": {
+          "points": 17.939,
+          "percent": 33.5,
+          "measured": true,
+          "predictedPoints": 11.165,
+          "beforeScore": 53.624,
+          "afterScore": 71.563,
+          "confirmDelta": 17.939
+        },
+        "uncertainty": {
+          "lowSens": 0.365,
+          "highSens": 0.493,
+          "seLog": 0.043,
+          "seUi": 0.075,
+          "sigma": 4.437,
+          "r2": 0.859,
+          "trials": 24,
+          "curvature": -61.309
+        },
+        "fit": {
+          "n": 24,
+          "r2": 0.859,
+          "sigma": 4.437,
+          "peakLog": -0.858,
+          "curvature": -61.309,
+          "flat": false,
+          "amplitude": 60.254,
+          "taskBias": {
+            "tracking": 7.641,
+            "flick": -6.375,
+            "micro": 3.665,
+            "switching": -4.931
+          }
+        },
+        "ads": {
+          "multiplier": 1,
+          "tested": []
+        },
+        "scoped": {
+          "multiplier": 1,
+          "tested": []
+        }
+      },
+      "sessionSeconds": 265.9,
+      "ok": true,
+      "passed": 8,
+      "total": 8
+    },
+    {
+      "tag": "opt-050-noisy",
+      "file": "benchmarks/finder/recovery-opt-050-noisy.json",
+      "mode": "hipfire",
+      "goal": "experienced",
+      "hidden": {
+        "opt": 0.5,
+        "dpi": 800,
+        "current": 0.2,
+        "prefAds": 1,
+        "prefScope": 1,
+        "seed": 88,
+        "noiseScale": 1.7,
+        "outlierChance": 0.1,
+        "learnGain": 0.1
+      },
+      "measurements": {
+        "hiddenOpt": 0.5,
+        "recommendedSens": 0.429,
+        "pctError": -14.2,
+        "logError": -0.1532,
+        "cm360Hidden": 32.66,
+        "cm360Recommended": 38.06,
+        "within90Range": true,
+        "range": [
+          0.343,
+          0.536
+        ],
+        "confidence": 51,
+        "confidenceLabel": "Low",
+        "flatFit": false,
+        "choseCurrent": false,
+        "hiddenAds": 1,
+        "recommendedAds": 1,
+        "hiddenScoped": 1,
+        "recommendedScoped": 1,
+        "adsScopedMatch": true,
+        "outlierTrials": [
+          "t4",
+          "t12",
+          "t21"
+        ],
+        "trialCount": 25,
+        "tolerancePct": 20,
+        "improvement": {
+          "points": 19.133,
+          "percent": 42.4,
+          "measured": true,
+          "predictedPoints": 17.222,
+          "beforeScore": 45.104,
+          "afterScore": 64.236,
+          "confirmDelta": 19.133
+        },
+        "confirmation": {
+          "recSens": 0.424,
+          "challengerSens": 0.2,
+          "challengerIsCurrent": true,
+          "recScore": 64.236,
+          "challengerScore": 45.104,
+          "delta": 19.133,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        }
+      },
+      "actions": {
+        "applied": {
+          "status": "Applied 0.429 to the trainer.",
+          "sens": 0.429,
+          "stored": {},
+          "history": "applied",
+          "disabled": true,
+          "undo": true
+        },
+        "yaw": {
+          "measured": -3.0030000000000427,
+          "expected": -3.003
+        },
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 0.200 (the sensitivity before Apply).",
+          "sens": 0.2,
+          "stored": {},
+          "history": null
+        },
+        "kept": {
+          "status": "Kept 0.200 — your settings were left unchanged.",
+          "sens": 0.2,
+          "stored": {},
+          "history": "kept"
+        }
+      },
+      "result": {
+        "recSens": 0.429,
+        "choseCurrent": false,
+        "confidence": 51,
+        "confidenceLabel": "Low",
+        "improvement": {
+          "points": 19.133,
+          "percent": 42.4,
+          "measured": true,
+          "predictedPoints": 17.222,
+          "beforeScore": 45.104,
+          "afterScore": 64.236,
+          "confirmDelta": 19.133
+        },
+        "uncertainty": {
+          "lowSens": 0.343,
+          "highSens": 0.536,
+          "seLog": 0.06,
+          "seUi": 0.111,
+          "sigma": 8.02,
+          "r2": 0.871,
+          "trials": 24,
+          "curvature": -44.253
+        },
+        "fit": {
+          "n": 24,
+          "r2": 0.871,
+          "sigma": 8.02,
+          "peakLog": -0.845,
+          "curvature": -44.253,
+          "flat": false,
+          "amplitude": 114.591,
+          "taskBias": {
+            "tracking": 5.16,
+            "flick": -1.247,
+            "micro": 4.246,
+            "switching": -8.159
+          }
+        },
+        "ads": {
+          "multiplier": 1,
+          "tested": []
+        },
+        "scoped": {
+          "multiplier": 1,
+          "tested": []
+        }
+      },
+      "sessionSeconds": 258.5,
+      "ok": true,
+      "passed": 8,
+      "total": 8
+    },
+    {
+      "tag": "opt-070",
+      "file": "benchmarks/finder/recovery-opt-070.json",
+      "mode": "hipfire",
+      "goal": "experienced",
+      "hidden": {
+        "opt": 0.7,
+        "dpi": 1600,
+        "current": 1.2,
+        "prefAds": 1,
+        "prefScope": 1,
+        "seed": 33,
+        "noiseScale": 1,
+        "outlierChance": 0.07,
+        "learnGain": 0.1
+      },
+      "measurements": {
+        "hiddenOpt": 0.7,
+        "recommendedSens": 0.752,
+        "pctError": 7.43,
+        "logError": 0.0717,
+        "cm360Hidden": 11.66,
+        "cm360Recommended": 10.86,
+        "within90Range": true,
+        "range": [
+          0.621,
+          0.911
+        ],
+        "confidence": 60,
+        "confidenceLabel": "Medium",
+        "flatFit": false,
+        "choseCurrent": false,
+        "hiddenAds": 1,
+        "recommendedAds": 1,
+        "hiddenScoped": 1,
+        "recommendedScoped": 1,
+        "adsScopedMatch": true,
+        "outlierTrials": [
+          "t10",
+          "t13",
+          "t23"
+        ],
+        "trialCount": 25,
+        "tolerancePct": 15,
+        "improvement": {
+          "points": 34.843,
+          "percent": 81.6,
+          "measured": true,
+          "predictedPoints": 29.481,
+          "beforeScore": 42.725,
+          "afterScore": 77.568,
+          "confirmDelta": 34.843
+        },
+        "confirmation": {
+          "recSens": 0.733,
+          "challengerSens": 1.2,
+          "challengerIsCurrent": true,
+          "recScore": 77.568,
+          "challengerScore": 42.725,
+          "delta": 34.843,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        }
+      },
+      "actions": {
+        "applied": {
+          "status": "Applied 0.752 to the trainer.",
+          "sens": 0.752,
+          "stored": {},
+          "history": "applied",
+          "disabled": true,
+          "undo": true
+        },
+        "yaw": {
+          "measured": -5.26400000000001,
+          "expected": -5.264000000000001
+        },
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 1.200 (the sensitivity before Apply).",
+          "sens": 1.2,
+          "stored": {},
+          "history": null
+        },
+        "kept": {
+          "status": "Kept 1.200 — your settings were left unchanged.",
+          "sens": 1.2,
+          "stored": {},
+          "history": "kept"
+        }
+      },
+      "result": {
+        "recSens": 0.752,
+        "choseCurrent": false,
+        "confidence": 60,
+        "confidenceLabel": "Medium",
+        "improvement": {
+          "points": 34.843,
+          "percent": 81.6,
+          "measured": true,
+          "predictedPoints": 29.481,
+          "beforeScore": 42.725,
+          "afterScore": 77.568,
+          "confirmDelta": 34.843
+        },
+        "uncertainty": {
+          "lowSens": 0.621,
+          "highSens": 0.911,
+          "seLog": 0.049,
+          "seUi": 0.096,
+          "sigma": 6.899,
+          "r2": 0.852,
+          "trials": 24,
+          "curvature": -172.429
+        },
+        "fit": {
+          "n": 24,
+          "r2": 0.852,
+          "sigma": 6.899,
+          "peakLog": -0.285,
+          "curvature": -172.429,
+          "flat": false,
+          "amplitude": 38.762,
+          "taskBias": {
+            "tracking": 6.017,
+            "flick": -2.799,
+            "micro": 6.512,
+            "switching": -9.729
+          }
+        },
+        "ads": {
+          "multiplier": 1,
+          "tested": []
+        },
+        "scoped": {
+          "multiplier": 1,
+          "tested": []
+        }
+      },
+      "sessionSeconds": 257.4,
+      "ok": true,
+      "passed": 8,
+      "total": 8
+    },
+    {
+      "tag": "opt-120",
+      "file": "benchmarks/finder/recovery-opt-120.json",
+      "mode": "hipfire",
+      "goal": "novice",
+      "hidden": {
+        "opt": 1.2,
+        "dpi": 3200,
+        "current": 0.6,
+        "prefAds": 1,
+        "prefScope": 1,
+        "seed": 44,
+        "noiseScale": 1,
+        "outlierChance": 0.07,
+        "learnGain": 0.1
+      },
+      "measurements": {
+        "hiddenOpt": 1.2,
+        "recommendedSens": 1.252,
+        "pctError": 4.33,
+        "logError": 0.0424,
+        "cm360Hidden": 3.4,
+        "cm360Recommended": 3.26,
+        "within90Range": true,
+        "range": [
+          0.985,
+          1.591
+        ],
+        "confidence": 47,
+        "confidenceLabel": "Low",
+        "flatFit": false,
+        "choseCurrent": false,
+        "hiddenAds": 1,
+        "recommendedAds": 1,
+        "hiddenScoped": 1,
+        "recommendedScoped": 1,
+        "adsScopedMatch": true,
+        "outlierTrials": [
+          "t6",
+          "t9",
+          "t11",
+          "t18"
+        ],
+        "trialCount": 25,
+        "tolerancePct": 15,
+        "improvement": {
+          "points": 26.948,
+          "percent": 58.9,
+          "measured": true,
+          "predictedPoints": 22.957,
+          "beforeScore": 45.775,
+          "afterScore": 72.723,
+          "confirmDelta": 26.948
+        },
+        "confirmation": {
+          "recSens": 1.252,
+          "challengerSens": 0.6,
+          "challengerIsCurrent": true,
+          "recScore": 72.723,
+          "challengerScore": 45.775,
+          "delta": 26.948,
+          "tasks": [
+            "flick",
+            "tracking"
+          ]
+        }
+      },
+      "actions": {
+        "applied": {
+          "status": "Applied 1.252 to the trainer.",
+          "sens": 1.252,
+          "stored": {},
+          "history": "applied",
+          "disabled": true,
+          "undo": true
+        },
+        "yaw": {
+          "measured": -8.76400000000001,
+          "expected": -8.764000000000001
+        },
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 0.600 (the sensitivity before Apply).",
+          "sens": 0.6,
+          "stored": {},
+          "history": null
+        },
+        "kept": {
+          "status": "Kept 0.600 — your settings were left unchanged.",
+          "sens": 0.6,
+          "stored": {},
+          "history": "kept"
+        }
+      },
+      "result": {
+        "recSens": 1.252,
+        "choseCurrent": false,
+        "confidence": 47,
+        "confidenceLabel": "Low",
+        "improvement": {
+          "points": 26.948,
+          "percent": 58.9,
+          "measured": true,
+          "predictedPoints": 22.957,
+          "beforeScore": 45.775,
+          "afterScore": 72.723,
+          "confirmDelta": 26.948
+        },
+        "uncertainty": {
+          "lowSens": 0.985,
+          "highSens": 1.591,
+          "seLog": 0.092,
+          "seUi": 0.12,
+          "sigma": 4.276,
+          "r2": 0.942,
+          "trials": 24,
+          "curvature": -51.018
+        },
+        "fit": {
+          "n": 24,
+          "r2": 0.942,
+          "sigma": 4.276,
+          "peakLog": 0.225,
+          "curvature": -51.018,
+          "flat": false,
+          "amplitude": 48.736,
+          "taskBias": {
+            "tracking": 10.387,
+            "flick": -6.017,
+            "micro": 2.055,
+            "switching": -6.426
+          }
+        },
+        "ads": {
+          "multiplier": 1,
+          "tested": []
+        },
+        "scoped": {
+          "multiplier": 1,
+          "tested": []
+        }
+      },
+      "sessionSeconds": 262.9,
+      "ok": true,
+      "passed": 8,
+      "total": 8
+    },
+    {
+      "tag": "opt-180",
+      "file": "benchmarks/finder/recovery-opt-180.json",
+      "mode": "hipfire",
+      "goal": "experienced",
+      "hidden": {
+        "opt": 1.8,
+        "dpi": 800,
+        "current": 0.5,
+        "prefAds": 1,
+        "prefScope": 1,
+        "seed": 55,
+        "noiseScale": 1,
+        "outlierChance": 0.07,
+        "learnGain": 0.1
+      },
+      "measurements": {
+        "hiddenOpt": 1.8,
+        "recommendedSens": 2,
+        "pctError": 11.11,
+        "logError": 0.1054,
+        "cm360Hidden": 9.07,
+        "cm360Recommended": 8.16,
+        "within90Range": true,
+        "range": [
+          1.611,
+          2
+        ],
+        "confidence": 47,
+        "confidenceLabel": "Low",
+        "flatFit": false,
+        "choseCurrent": false,
+        "hiddenAds": 1,
+        "recommendedAds": 1,
+        "hiddenScoped": 1,
+        "recommendedScoped": 1,
+        "adsScopedMatch": true,
+        "outlierTrials": [],
+        "trialCount": 25,
+        "tolerancePct": 15,
+        "improvement": {
+          "points": 56.215,
+          "percent": 248.9,
+          "measured": true,
+          "predictedPoints": 51.526,
+          "beforeScore": 22.584,
+          "afterScore": 78.798,
+          "confirmDelta": 56.215
+        },
+        "confirmation": {
+          "recSens": 2,
+          "challengerSens": 0.5,
+          "challengerIsCurrent": true,
+          "recScore": 78.798,
+          "challengerScore": 22.584,
+          "delta": 56.215,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        }
+      },
+      "actions": {
+        "applied": {
+          "status": "Applied 2.000 to the trainer.",
+          "sens": 2,
+          "stored": {},
+          "history": "applied",
+          "disabled": true,
+          "undo": true
+        },
+        "yaw": {
+          "measured": -14,
+          "expected": -14.000000000000002
+        },
+        "undoBtn": true,
+        "undone": {
+          "status": "Reverted to 0.500 (the sensitivity before Apply).",
+          "sens": 0.5,
+          "stored": {},
+          "history": null
+        },
+        "kept": {
+          "status": "Kept 0.500 — your settings were left unchanged.",
+          "sens": 0.5,
+          "stored": {},
+          "history": "kept"
+        }
+      },
+      "result": {
+        "recSens": 2,
+        "choseCurrent": false,
+        "confidence": 47,
+        "confidenceLabel": "Low",
+        "improvement": {
+          "points": 56.215,
+          "percent": 248.9,
+          "measured": true,
+          "predictedPoints": 51.526,
+          "beforeScore": 22.584,
+          "afterScore": 78.798,
+          "confirmDelta": 56.215
+        },
+        "uncertainty": {
+          "lowSens": 1.611,
+          "highSens": 2,
+          "seLog": 0.054,
+          "seUi": 0.108,
+          "sigma": 4.05,
+          "r2": 0.879,
+          "trials": 24,
+          "curvature": -46.477
+        },
+        "fit": {
+          "n": 24,
+          "r2": 0.879,
+          "sigma": 4.05,
+          "peakLog": 0.693,
+          "curvature": -46.477,
+          "flat": false,
+          "amplitude": 63.222,
+          "taskBias": {
+            "tracking": 5.219,
+            "flick": -6.614,
+            "micro": 8.789,
+            "switching": -7.395
+          }
+        },
+        "ads": {
+          "multiplier": 1,
+          "tested": []
+        },
+        "scoped": {
+          "multiplier": 1,
+          "tested": []
+        }
+      },
+      "sessionSeconds": 256,
+      "ok": true,
+      "passed": 8,
+      "total": 8
+    }
+  ],
+  "checks": [
+    {
+      "name": "[ads-035] full real-engine session ran every trial through the virtual player and Finder scoreTrial",
+      "ok": true,
+      "detail": {
+        "trials": 43,
+        "expected": 43,
+        "scoredWithShots": 42,
+        "zeroShotTrials": [
+          {
+            "id": "t7",
+            "sens": 1.261,
+            "score": 0
+          }
+        ],
+        "bad": []
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] Finder UI applied each hidden blind ADS/scope multiplier inside the real game settings for every zoom trial",
+      "ok": true,
+      "detail": [
+        {
+          "id": "t30",
+          "kind": "ads",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 61.88
+        },
+        {
+          "id": "t28",
+          "kind": "ads",
+          "mult": 1.2,
+          "vpAds": 1.2,
+          "vpScoped": 0.8,
+          "score": 49.675
+        },
+        {
+          "id": "t29",
+          "kind": "ads",
+          "mult": 0.8,
+          "vpAds": 0.8,
+          "vpScoped": 0.8,
+          "score": 65.761
+        },
+        {
+          "id": "t27",
+          "kind": "ads",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 58.623
+        },
+        {
+          "id": "t32",
+          "kind": "ads",
+          "mult": 0.8,
+          "vpAds": 0.8,
+          "vpScoped": 0.8,
+          "score": 68.37
+        },
+        {
+          "id": "t31",
+          "kind": "ads",
+          "mult": 1.2,
+          "vpAds": 1.2,
+          "vpScoped": 0.8,
+          "score": 46.613
+        },
+        {
+          "id": "t34",
+          "kind": "ads",
+          "mult": 1.2,
+          "vpAds": 1.2,
+          "vpScoped": 0.8,
+          "score": 45.726
+        },
+        {
+          "id": "t26",
+          "kind": "ads",
+          "mult": 0.8,
+          "vpAds": 0.8,
+          "vpScoped": 0.8,
+          "score": 78.64
+        },
+        {
+          "id": "t33",
+          "kind": "ads",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 60.465
+        },
+        {
+          "id": "t43",
+          "kind": "scope",
+          "mult": 1.2,
+          "vpAds": 1,
+          "vpScoped": 1.2,
+          "score": 65.246
+        },
+        {
+          "id": "t38",
+          "kind": "scope",
+          "mult": 0.8,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 54.015
+        },
+        {
+          "id": "t35",
+          "kind": "scope",
+          "mult": 0.8,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 29.704
+        },
+        {
+          "id": "t36",
+          "kind": "scope",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 35.68
+        },
+        {
+          "id": "t37",
+          "kind": "scope",
+          "mult": 1.2,
+          "vpAds": 1,
+          "vpScoped": 1.2,
+          "score": 60.323
+        },
+        {
+          "id": "t39",
+          "kind": "scope",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 48.877
+        },
+        {
+          "id": "t40",
+          "kind": "scope",
+          "mult": 1.2,
+          "vpAds": 1,
+          "vpScoped": 1.2,
+          "score": 60.995
+        },
+        {
+          "id": "t42",
+          "kind": "scope",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 56.009
+        },
+        {
+          "id": "t41",
+          "kind": "scope",
+          "mult": 0.8,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 54.046
+        }
+      ],
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] blind confirmation means and before/after improvement are computed honestly from the real confirm trials",
+      "ok": true,
+      "detail": {
+        "recMean": 66.0545,
+        "chalMean": 74.12049999999999,
+        "conf": {
+          "recSens": 0.304,
+          "challengerSens": 0.35,
+          "challengerIsCurrent": true,
+          "recScore": 66.055,
+          "challengerScore": 74.121,
+          "delta": -8.066,
+          "tasks": [
+            "flick",
+            "tracking"
+          ]
+        },
+        "imp": {
+          "points": 0,
+          "percent": 0,
+          "measured": true,
+          "predictedPoints": 0,
+          "beforeScore": 74.121,
+          "afterScore": 74.121,
+          "confirmDelta": -8.066
+        },
+        "choseCurrent": true
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] hipfire recommendation within ±15% of the hidden optimum",
+      "ok": true,
+      "detail": {
+        "opt": 0.35,
+        "rec": 0.35,
+        "pctError": 0,
+        "logError": 0,
+        "cm360Hidden": 46.7,
+        "cm360Rec": 46.7
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] reported 90% range covers the hidden optimum (or error is within 8%)",
+      "ok": true,
+      "detail": {
+        "within90": true,
+        "range": [
+          0.284,
+          0.432
+        ],
+        "opt": 0.35
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] confidence is not High on a >15% error",
+      "ok": true,
+      "detail": {
+        "label": "Low",
+        "confidence": 49,
+        "pctError": 0
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] hidden non-default ADS and Scoped multipliers recovered exactly",
+      "ok": true,
+      "detail": {
+        "hiddenAds": 0.8,
+        "recAds": 0.8,
+        "hiddenScoped": 1.2,
+        "recScoped": 1.2,
+        "adsTested": [
+          {
+            "multiplier": 0.8,
+            "score": 68.37,
+            "mean": 70.924,
+            "trials": 3,
+            "blindCode": "B"
+          },
+          {
+            "multiplier": 1,
+            "score": 60.465,
+            "mean": 60.323,
+            "trials": 3,
+            "blindCode": "C"
+          },
+          {
+            "multiplier": 1.2,
+            "score": 46.613,
+            "mean": 47.338,
+            "trials": 3,
+            "blindCode": "A"
+          }
+        ],
+        "scopedTested": [
+          {
+            "multiplier": 0.8,
+            "score": 54.015,
+            "mean": 45.922,
+            "trials": 3,
+            "blindCode": "D"
+          },
+          {
+            "multiplier": 1,
+            "score": 48.877,
+            "mean": 46.855,
+            "trials": 3,
+            "blindCode": "B"
+          },
+          {
+            "multiplier": 1.2,
+            "score": 60.995,
+            "mean": 62.188,
+            "trials": 3,
+            "blindCode": "C"
+          }
+        ]
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] Apply writes the recommended hipfire sens (and tested ADS/Scoped multipliers) to the game",
+      "ok": true,
+      "detail": {
+        "sens": 0.35,
+        "rec": 0.35,
+        "ads": 0.8,
+        "scoped": 1.2,
+        "history": "applied"
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] Applied sensitivity takes effect live in the worker (real raw-mouse yaw check)",
+      "ok": true,
+      "detail": {
+        "measured": -1.3066666666666151,
+        "expected": -1.3066666666666669,
+        "mode": "adsScope"
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-035] Undo apply restores the pre-session sensitivity and ADS/Scoped settings; Keep leaves them untouched",
+      "ok": true,
+      "detail": {
+        "undone": {
+          "sens": 0.35,
+          "ads": 1,
+          "scoped": 0.8,
+          "history": null
+        },
+        "kept": {
+          "sens": 0.35,
+          "ads": 1,
+          "scoped": 0.8,
+          "history": "kept"
+        }
+      },
+      "tag": "ads-035",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] full real-engine session ran every trial through the virtual player and Finder scoreTrial",
+      "ok": true,
+      "detail": {
+        "trials": 43,
+        "expected": 43,
+        "scoredWithShots": 43,
+        "zeroShotTrials": [],
+        "bad": []
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] Finder UI applied each hidden blind ADS/scope multiplier inside the real game settings for every zoom trial",
+      "ok": true,
+      "detail": [
+        {
+          "id": "t29",
+          "kind": "ads",
+          "mult": 0.8,
+          "vpAds": 0.8,
+          "vpScoped": 1,
+          "score": 45.879
+        },
+        {
+          "id": "t34",
+          "kind": "ads",
+          "mult": 1.2,
+          "vpAds": 1.2,
+          "vpScoped": 1,
+          "score": 68.885
+        },
+        {
+          "id": "t27",
+          "kind": "ads",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 53.886
+        },
+        {
+          "id": "t31",
+          "kind": "ads",
+          "mult": 1.2,
+          "vpAds": 1.2,
+          "vpScoped": 1,
+          "score": 69.42
+        },
+        {
+          "id": "t28",
+          "kind": "ads",
+          "mult": 1.2,
+          "vpAds": 1.2,
+          "vpScoped": 1,
+          "score": 70.163
+        },
+        {
+          "id": "t33",
+          "kind": "ads",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 68.649
+        },
+        {
+          "id": "t26",
+          "kind": "ads",
+          "mult": 0.8,
+          "vpAds": 0.8,
+          "vpScoped": 1,
+          "score": 53.887
+        },
+        {
+          "id": "t32",
+          "kind": "ads",
+          "mult": 0.8,
+          "vpAds": 0.8,
+          "vpScoped": 1,
+          "score": 47.889
+        },
+        {
+          "id": "t30",
+          "kind": "ads",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 54.205
+        },
+        {
+          "id": "t41",
+          "kind": "scope",
+          "mult": 0.8,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 42.572
+        },
+        {
+          "id": "t38",
+          "kind": "scope",
+          "mult": 0.8,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 73.078
+        },
+        {
+          "id": "t36",
+          "kind": "scope",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 53.131
+        },
+        {
+          "id": "t39",
+          "kind": "scope",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 41.188
+        },
+        {
+          "id": "t37",
+          "kind": "scope",
+          "mult": 1.2,
+          "vpAds": 1,
+          "vpScoped": 1.2,
+          "score": 21.618
+        },
+        {
+          "id": "t35",
+          "kind": "scope",
+          "mult": 0.8,
+          "vpAds": 1,
+          "vpScoped": 0.8,
+          "score": 60.737
+        },
+        {
+          "id": "t43",
+          "kind": "scope",
+          "mult": 1.2,
+          "vpAds": 1,
+          "vpScoped": 1.2,
+          "score": 49.42
+        },
+        {
+          "id": "t42",
+          "kind": "scope",
+          "mult": 1,
+          "vpAds": 1,
+          "vpScoped": 1,
+          "score": 51.667
+        },
+        {
+          "id": "t40",
+          "kind": "scope",
+          "mult": 1.2,
+          "vpAds": 1,
+          "vpScoped": 1.2,
+          "score": 44.731
+        }
+      ],
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] blind confirmation means and before/after improvement are computed honestly from the real confirm trials",
+      "ok": true,
+      "detail": {
+        "recMean": 79.10650000000001,
+        "chalMean": 87.8355,
+        "conf": {
+          "recSens": 0.568,
+          "challengerSens": 0.611,
+          "challengerIsCurrent": false,
+          "recScore": 79.107,
+          "challengerScore": 87.836,
+          "delta": -8.729,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        },
+        "imp": {
+          "points": 0.383,
+          "percent": 0.5,
+          "measured": false,
+          "predictedPoints": 0.383,
+          "beforeScore": 74.234,
+          "afterScore": 74.617,
+          "confirmDelta": -8.729
+        },
+        "choseCurrent": false
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] hipfire recommendation within ±15% of the hidden optimum",
+      "ok": true,
+      "detail": {
+        "opt": 0.55,
+        "rec": 0.583,
+        "pctError": 6,
+        "logError": 0.0583,
+        "cm360Hidden": 14.8,
+        "cm360Rec": 14
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] reported 90% range covers the hidden optimum (or error is within 8%)",
+      "ok": true,
+      "detail": {
+        "within90": true,
+        "range": [
+          0.485,
+          0.701
+        ],
+        "opt": 0.55
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] confidence is not High on a >15% error",
+      "ok": true,
+      "detail": {
+        "label": "Low",
+        "confidence": 49,
+        "pctError": 6
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] hidden non-default ADS and Scoped multipliers recovered exactly",
+      "ok": true,
+      "detail": {
+        "hiddenAds": 1.2,
+        "recAds": 1.2,
+        "hiddenScoped": 0.8,
+        "recScoped": 0.8,
+        "adsTested": [
+          {
+            "multiplier": 0.8,
+            "score": 47.889,
+            "mean": 49.218,
+            "trials": 3,
+            "blindCode": "B"
+          },
+          {
+            "multiplier": 1,
+            "score": 54.205,
+            "mean": 58.913,
+            "trials": 3,
+            "blindCode": "D"
+          },
+          {
+            "multiplier": 1.2,
+            "score": 69.42,
+            "mean": 69.489,
+            "trials": 3,
+            "blindCode": "A"
+          }
+        ],
+        "scopedTested": [
+          {
+            "multiplier": 0.8,
+            "score": 60.737,
+            "mean": 58.796,
+            "trials": 3,
+            "blindCode": "A"
+          },
+          {
+            "multiplier": 1,
+            "score": 51.667,
+            "mean": 48.662,
+            "trials": 3,
+            "blindCode": "D"
+          },
+          {
+            "multiplier": 1.2,
+            "score": 44.731,
+            "mean": 38.59,
+            "trials": 3,
+            "blindCode": "B"
+          }
+        ]
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] Apply writes the recommended hipfire sens (and tested ADS/Scoped multipliers) to the game",
+      "ok": true,
+      "detail": {
+        "sens": 0.583,
+        "rec": 0.583,
+        "ads": 1.2,
+        "scoped": 0.8,
+        "history": "applied"
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] Applied sensitivity takes effect live in the worker (real raw-mouse yaw check)",
+      "ok": true,
+      "detail": {
+        "measured": -3.2648000000000366,
+        "expected": -3.2648000000000006,
+        "mode": "adsScope"
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[ads-055] Undo apply restores the pre-session sensitivity and ADS/Scoped settings; Keep leaves them untouched",
+      "ok": true,
+      "detail": {
+        "undone": {
+          "sens": 0.55,
+          "ads": 1,
+          "scoped": 1,
+          "history": null
+        },
+        "kept": {
+          "sens": 0.55,
+          "ads": 1,
+          "scoped": 1,
+          "history": "kept"
+        }
+      },
+      "tag": "ads-055",
+      "mode": "adsScope"
+    },
+    {
+      "name": "[opt-020] full real-engine session ran every trial through the virtual player and Finder scoreTrial",
+      "ok": true,
+      "detail": {
+        "trials": 25,
+        "expected": 25,
+        "scoredWithShots": 21,
+        "zeroShotTrials": [
+          {
+            "id": "t1",
+            "sens": 0.5,
+            "score": 0
+          },
+          {
+            "id": "t4",
+            "sens": 0.501,
+            "score": 0
+          },
+          {
+            "id": "t6",
+            "sens": 1.261,
+            "score": 0
+          },
+          {
+            "id": "t7",
+            "sens": 1.261,
+            "score": 0
+          }
+        ],
+        "bad": []
+      },
+      "tag": "opt-020",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-020] blind confirmation means and before/after improvement are computed honestly from the real confirm trials",
+      "ok": true,
+      "detail": {
+        "recMean": 59.7205,
+        "chalMean": 4.525,
+        "conf": {
+          "recSens": 0.192,
+          "challengerSens": 0.5,
+          "challengerIsCurrent": true,
+          "recScore": 59.721,
+          "challengerScore": 4.525,
+          "delta": 55.196,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        },
+        "imp": {
+          "points": 55.196,
+          "percent": 1219.8,
+          "measured": true,
+          "predictedPoints": 58.294,
+          "beforeScore": 4.525,
+          "afterScore": 59.721,
+          "confirmDelta": 55.196
+        },
+        "choseCurrent": false
+      },
+      "tag": "opt-020",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-020] hipfire recommendation within ±15% of the hidden optimum",
+      "ok": true,
+      "detail": {
+        "opt": 0.2,
+        "rec": 0.183,
+        "pctError": -8.5,
+        "logError": -0.0888,
+        "cm360Hidden": 163.3,
+        "cm360Rec": 178.5
+      },
+      "tag": "opt-020",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-020] reported 90% range covers the hidden optimum (or error is within 8%)",
+      "ok": true,
+      "detail": {
+        "within90": true,
+        "range": [
+          0.146,
+          0.229
+        ],
+        "opt": 0.2
+      },
+      "tag": "opt-020",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-020] confidence is not High on a >15% error",
+      "ok": true,
+      "detail": {
+        "label": "Low",
+        "confidence": 51,
+        "pctError": -8.5
+      },
+      "tag": "opt-020",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-020] Apply writes the recommended hipfire sens (and tested ADS/Scoped multipliers) to the game",
+      "ok": true,
+      "detail": {
+        "sens": 0.183,
+        "rec": 0.183,
+        "history": "applied"
+      },
+      "tag": "opt-020",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-020] Applied sensitivity takes effect live in the worker (real raw-mouse yaw check)",
+      "ok": true,
+      "detail": {
+        "measured": -1.280999999999949,
+        "expected": -1.2810000000000001,
+        "mode": "hipfire"
+      },
+      "tag": "opt-020",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-020] Undo apply restores the pre-session sensitivity and ADS/Scoped settings; Keep leaves them untouched",
+      "ok": true,
+      "detail": {
+        "undone": {
+          "sens": 0.5,
+          "history": null
+        },
+        "kept": {
+          "sens": 0.5,
+          "history": "kept"
+        }
+      },
+      "tag": "opt-020",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-040] full real-engine session ran every trial through the virtual player and Finder scoreTrial",
+      "ok": true,
+      "detail": {
+        "trials": 25,
+        "expected": 25,
+        "scoredWithShots": 24,
+        "zeroShotTrials": [
+          {
+            "id": "t9",
+            "sens": 1.261,
+            "score": 0
+          }
+        ],
+        "bad": []
+      },
+      "tag": "opt-040",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-040] blind confirmation means and before/after improvement are computed honestly from the real confirm trials",
+      "ok": true,
+      "detail": {
+        "recMean": 71.563,
+        "chalMean": 53.623999999999995,
+        "conf": {
+          "recSens": 0.388,
+          "challengerSens": 0.25,
+          "challengerIsCurrent": true,
+          "recScore": 71.563,
+          "challengerScore": 53.624,
+          "delta": 17.939,
+          "tasks": [
+            "flick",
+            "tracking"
+          ]
+        },
+        "imp": {
+          "points": 17.939,
+          "percent": 33.5,
+          "measured": true,
+          "predictedPoints": 11.165,
+          "beforeScore": 53.624,
+          "afterScore": 71.563,
+          "confirmDelta": 17.939
+        },
+        "choseCurrent": false
+      },
+      "tag": "opt-040",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-040] hipfire recommendation within ±15% of the hidden optimum",
+      "ok": true,
+      "detail": {
+        "opt": 0.4,
+        "rec": 0.424,
+        "pctError": 6,
+        "logError": 0.0583,
+        "cm360Hidden": 40.8,
+        "cm360Rec": 38.5
+      },
+      "tag": "opt-040",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-040] reported 90% range covers the hidden optimum (or error is within 8%)",
+      "ok": true,
+      "detail": {
+        "within90": true,
+        "range": [
+          0.365,
+          0.493
+        ],
+        "opt": 0.4
+      },
+      "tag": "opt-040",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-040] confidence is not High on a >15% error",
+      "ok": true,
+      "detail": {
+        "label": "Medium",
+        "confidence": 74,
+        "pctError": 6
+      },
+      "tag": "opt-040",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-040] Apply writes the recommended hipfire sens (and tested ADS/Scoped multipliers) to the game",
+      "ok": true,
+      "detail": {
+        "sens": 0.424,
+        "rec": 0.424,
+        "history": "applied"
+      },
+      "tag": "opt-040",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-040] Applied sensitivity takes effect live in the worker (real raw-mouse yaw check)",
+      "ok": true,
+      "detail": {
+        "measured": -2.967999999999961,
+        "expected": -2.9680000000000004,
+        "mode": "hipfire"
+      },
+      "tag": "opt-040",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-040] Undo apply restores the pre-session sensitivity and ADS/Scoped settings; Keep leaves them untouched",
+      "ok": true,
+      "detail": {
+        "undone": {
+          "sens": 0.25,
+          "history": null
+        },
+        "kept": {
+          "sens": 0.25,
+          "history": "kept"
+        }
+      },
+      "tag": "opt-040",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-050-noisy] full real-engine session ran every trial through the virtual player and Finder scoreTrial",
+      "ok": true,
+      "detail": {
+        "trials": 25,
+        "expected": 25,
+        "scoredWithShots": 24,
+        "zeroShotTrials": [
+          {
+            "id": "t5",
+            "sens": 1.261,
+            "score": 0
+          }
+        ],
+        "bad": []
+      },
+      "tag": "opt-050-noisy",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-050-noisy] blind confirmation means and before/after improvement are computed honestly from the real confirm trials",
+      "ok": true,
+      "detail": {
+        "recMean": 64.236,
+        "chalMean": 45.1035,
+        "conf": {
+          "recSens": 0.424,
+          "challengerSens": 0.2,
+          "challengerIsCurrent": true,
+          "recScore": 64.236,
+          "challengerScore": 45.104,
+          "delta": 19.133,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        },
+        "imp": {
+          "points": 19.133,
+          "percent": 42.4,
+          "measured": true,
+          "predictedPoints": 17.222,
+          "beforeScore": 45.104,
+          "afterScore": 64.236,
+          "confirmDelta": 19.133
+        },
+        "choseCurrent": false
+      },
+      "tag": "opt-050-noisy",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-050-noisy] hipfire recommendation within ±20% of the hidden optimum",
+      "ok": true,
+      "detail": {
+        "opt": 0.5,
+        "rec": 0.429,
+        "pctError": -14.2,
+        "logError": -0.1532,
+        "cm360Hidden": 32.7,
+        "cm360Rec": 38.1
+      },
+      "tag": "opt-050-noisy",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-050-noisy] reported 90% range covers the hidden optimum (or error is within 8%)",
+      "ok": true,
+      "detail": {
+        "within90": true,
+        "range": [
+          0.343,
+          0.536
+        ],
+        "opt": 0.5
+      },
+      "tag": "opt-050-noisy",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-050-noisy] confidence is not High on a >20% error",
+      "ok": true,
+      "detail": {
+        "label": "Low",
+        "confidence": 51,
+        "pctError": -14.2
+      },
+      "tag": "opt-050-noisy",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-050-noisy] Apply writes the recommended hipfire sens (and tested ADS/Scoped multipliers) to the game",
+      "ok": true,
+      "detail": {
+        "sens": 0.429,
+        "rec": 0.429,
+        "history": "applied"
+      },
+      "tag": "opt-050-noisy",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-050-noisy] Applied sensitivity takes effect live in the worker (real raw-mouse yaw check)",
+      "ok": true,
+      "detail": {
+        "measured": -3.0030000000000427,
+        "expected": -3.003,
+        "mode": "hipfire"
+      },
+      "tag": "opt-050-noisy",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-050-noisy] Undo apply restores the pre-session sensitivity and ADS/Scoped settings; Keep leaves them untouched",
+      "ok": true,
+      "detail": {
+        "undone": {
+          "sens": 0.2,
+          "history": null
+        },
+        "kept": {
+          "sens": 0.2,
+          "history": "kept"
+        }
+      },
+      "tag": "opt-050-noisy",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-070] full real-engine session ran every trial through the virtual player and Finder scoreTrial",
+      "ok": true,
+      "detail": {
+        "trials": 25,
+        "expected": 25,
+        "scoredWithShots": 25,
+        "zeroShotTrials": [],
+        "bad": []
+      },
+      "tag": "opt-070",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-070] blind confirmation means and before/after improvement are computed honestly from the real confirm trials",
+      "ok": true,
+      "detail": {
+        "recMean": 77.5675,
+        "chalMean": 42.7245,
+        "conf": {
+          "recSens": 0.733,
+          "challengerSens": 1.2,
+          "challengerIsCurrent": true,
+          "recScore": 77.568,
+          "challengerScore": 42.725,
+          "delta": 34.843,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        },
+        "imp": {
+          "points": 34.843,
+          "percent": 81.6,
+          "measured": true,
+          "predictedPoints": 29.481,
+          "beforeScore": 42.725,
+          "afterScore": 77.568,
+          "confirmDelta": 34.843
+        },
+        "choseCurrent": false
+      },
+      "tag": "opt-070",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-070] hipfire recommendation within ±15% of the hidden optimum",
+      "ok": true,
+      "detail": {
+        "opt": 0.7,
+        "rec": 0.752,
+        "pctError": 7.43,
+        "logError": 0.0717,
+        "cm360Hidden": 11.7,
+        "cm360Rec": 10.9
+      },
+      "tag": "opt-070",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-070] reported 90% range covers the hidden optimum (or error is within 8%)",
+      "ok": true,
+      "detail": {
+        "within90": true,
+        "range": [
+          0.621,
+          0.911
+        ],
+        "opt": 0.7
+      },
+      "tag": "opt-070",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-070] confidence is not High on a >15% error",
+      "ok": true,
+      "detail": {
+        "label": "Medium",
+        "confidence": 60,
+        "pctError": 7.43
+      },
+      "tag": "opt-070",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-070] Apply writes the recommended hipfire sens (and tested ADS/Scoped multipliers) to the game",
+      "ok": true,
+      "detail": {
+        "sens": 0.752,
+        "rec": 0.752,
+        "history": "applied"
+      },
+      "tag": "opt-070",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-070] Applied sensitivity takes effect live in the worker (real raw-mouse yaw check)",
+      "ok": true,
+      "detail": {
+        "measured": -5.26400000000001,
+        "expected": -5.264000000000001,
+        "mode": "hipfire"
+      },
+      "tag": "opt-070",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-070] Undo apply restores the pre-session sensitivity and ADS/Scoped settings; Keep leaves them untouched",
+      "ok": true,
+      "detail": {
+        "undone": {
+          "sens": 1.2,
+          "history": null
+        },
+        "kept": {
+          "sens": 1.2,
+          "history": "kept"
+        }
+      },
+      "tag": "opt-070",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-120] full real-engine session ran every trial through the virtual player and Finder scoreTrial",
+      "ok": true,
+      "detail": {
+        "trials": 25,
+        "expected": 25,
+        "scoredWithShots": 25,
+        "zeroShotTrials": [],
+        "bad": []
+      },
+      "tag": "opt-120",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-120] blind confirmation means and before/after improvement are computed honestly from the real confirm trials",
+      "ok": true,
+      "detail": {
+        "recMean": 72.723,
+        "chalMean": 45.775,
+        "conf": {
+          "recSens": 1.252,
+          "challengerSens": 0.6,
+          "challengerIsCurrent": true,
+          "recScore": 72.723,
+          "challengerScore": 45.775,
+          "delta": 26.948,
+          "tasks": [
+            "flick",
+            "tracking"
+          ]
+        },
+        "imp": {
+          "points": 26.948,
+          "percent": 58.9,
+          "measured": true,
+          "predictedPoints": 22.957,
+          "beforeScore": 45.775,
+          "afterScore": 72.723,
+          "confirmDelta": 26.948
+        },
+        "choseCurrent": false
+      },
+      "tag": "opt-120",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-120] hipfire recommendation within ±15% of the hidden optimum",
+      "ok": true,
+      "detail": {
+        "opt": 1.2,
+        "rec": 1.252,
+        "pctError": 4.33,
+        "logError": 0.0424,
+        "cm360Hidden": 3.4,
+        "cm360Rec": 3.3
+      },
+      "tag": "opt-120",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-120] reported 90% range covers the hidden optimum (or error is within 8%)",
+      "ok": true,
+      "detail": {
+        "within90": true,
+        "range": [
+          0.985,
+          1.591
+        ],
+        "opt": 1.2
+      },
+      "tag": "opt-120",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-120] confidence is not High on a >15% error",
+      "ok": true,
+      "detail": {
+        "label": "Low",
+        "confidence": 47,
+        "pctError": 4.33
+      },
+      "tag": "opt-120",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-120] Apply writes the recommended hipfire sens (and tested ADS/Scoped multipliers) to the game",
+      "ok": true,
+      "detail": {
+        "sens": 1.252,
+        "rec": 1.252,
+        "history": "applied"
+      },
+      "tag": "opt-120",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-120] Applied sensitivity takes effect live in the worker (real raw-mouse yaw check)",
+      "ok": true,
+      "detail": {
+        "measured": -8.76400000000001,
+        "expected": -8.764000000000001,
+        "mode": "hipfire"
+      },
+      "tag": "opt-120",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-120] Undo apply restores the pre-session sensitivity and ADS/Scoped settings; Keep leaves them untouched",
+      "ok": true,
+      "detail": {
+        "undone": {
+          "sens": 0.6,
+          "history": null
+        },
+        "kept": {
+          "sens": 0.6,
+          "history": "kept"
+        }
+      },
+      "tag": "opt-120",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-180] full real-engine session ran every trial through the virtual player and Finder scoreTrial",
+      "ok": true,
+      "detail": {
+        "trials": 25,
+        "expected": 25,
+        "scoredWithShots": 25,
+        "zeroShotTrials": [],
+        "bad": []
+      },
+      "tag": "opt-180",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-180] blind confirmation means and before/after improvement are computed honestly from the real confirm trials",
+      "ok": true,
+      "detail": {
+        "recMean": 78.798,
+        "chalMean": 22.5835,
+        "conf": {
+          "recSens": 2,
+          "challengerSens": 0.5,
+          "challengerIsCurrent": true,
+          "recScore": 78.798,
+          "challengerScore": 22.584,
+          "delta": 56.215,
+          "tasks": [
+            "switching",
+            "micro"
+          ]
+        },
+        "imp": {
+          "points": 56.215,
+          "percent": 248.9,
+          "measured": true,
+          "predictedPoints": 51.526,
+          "beforeScore": 22.584,
+          "afterScore": 78.798,
+          "confirmDelta": 56.215
+        },
+        "choseCurrent": false
+      },
+      "tag": "opt-180",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-180] hipfire recommendation within ±15% of the hidden optimum",
+      "ok": true,
+      "detail": {
+        "opt": 1.8,
+        "rec": 2,
+        "pctError": 11.11,
+        "logError": 0.1054,
+        "cm360Hidden": 9.1,
+        "cm360Rec": 8.2
+      },
+      "tag": "opt-180",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-180] reported 90% range covers the hidden optimum (or error is within 8%)",
+      "ok": true,
+      "detail": {
+        "within90": true,
+        "range": [
+          1.611,
+          2
+        ],
+        "opt": 1.8
+      },
+      "tag": "opt-180",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-180] confidence is not High on a >15% error",
+      "ok": true,
+      "detail": {
+        "label": "Low",
+        "confidence": 47,
+        "pctError": 11.11
+      },
+      "tag": "opt-180",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-180] Apply writes the recommended hipfire sens (and tested ADS/Scoped multipliers) to the game",
+      "ok": true,
+      "detail": {
+        "sens": 2,
+        "rec": 2,
+        "history": "applied"
+      },
+      "tag": "opt-180",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-180] Applied sensitivity takes effect live in the worker (real raw-mouse yaw check)",
+      "ok": true,
+      "detail": {
+        "measured": -14,
+        "expected": -14.000000000000002,
+        "mode": "hipfire"
+      },
+      "tag": "opt-180",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[opt-180] Undo apply restores the pre-session sensitivity and ADS/Scoped settings; Keep leaves them untouched",
+      "ok": true,
+      "detail": {
+        "undone": {
+          "sens": 0.5,
+          "history": null
+        },
+        "kept": {
+          "sens": 0.5,
+          "history": "kept"
+        }
+      },
+      "tag": "opt-180",
+      "mode": "hipfire"
+    },
+    {
+      "name": "[summary] at least 5 hipfire sessions across 0.05..2.0, 400/800/1600/3200 DPI and Novice+Experienced goals",
+      "tag": "summary",
+      "mode": "summary",
+      "ok": true,
+      "detail": {
+        "count": 6,
+        "opts": [
+          0.2,
+          0.4,
+          0.5,
+          0.7,
+          1.2,
+          1.8
+        ],
+        "dpis": [
+          400,
+          800,
+          1600,
+          3200
+        ],
+        "goals": [
+          "experienced",
+          "novice"
+        ]
+      }
+    },
+    {
+      "name": "[summary] at least 2 ADS+scope sessions with non-default hidden multipliers (1.2/0.8 and 0.8/1.2)",
+      "tag": "summary",
+      "mode": "summary",
+      "ok": true,
+      "detail": {
+        "count": 2,
+        "multipliers": [
+          {
+            "tag": "ads-035",
+            "ads": 0.8,
+            "scope": 1.2
+          },
+          {
+            "tag": "ads-055",
+            "ads": 1.2,
+            "scope": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "name": "[summary] every clean hipfire/ADS+scope session is within ±15% and the noisy stress session within ±20%",
+      "tag": "summary",
+      "mode": "summary",
+      "ok": true,
+      "detail": {
+        "errors": [
+          {
+            "tag": "ads-035",
+            "opt": 0.35,
+            "rec": 0.35,
+            "pctError": 0,
+            "tolerancePct": 15
+          },
+          {
+            "tag": "ads-055",
+            "opt": 0.55,
+            "rec": 0.583,
+            "pctError": 6,
+            "tolerancePct": 15
+          },
+          {
+            "tag": "opt-020",
+            "opt": 0.2,
+            "rec": 0.183,
+            "pctError": -8.5,
+            "tolerancePct": 15
+          },
+          {
+            "tag": "opt-040",
+            "opt": 0.4,
+            "rec": 0.424,
+            "pctError": 6,
+            "tolerancePct": 15
+          },
+          {
+            "tag": "opt-050-noisy",
+            "opt": 0.5,
+            "rec": 0.429,
+            "pctError": -14.2,
+            "tolerancePct": 20
+          },
+          {
+            "tag": "opt-070",
+            "opt": 0.7,
+            "rec": 0.752,
+            "pctError": 7.43,
+            "tolerancePct": 15
+          },
+          {
+            "tag": "opt-120",
+            "opt": 1.2,
+            "rec": 1.252,
+            "pctError": 4.33,
+            "tolerancePct": 15
+          },
+          {
+            "tag": "opt-180",
+            "opt": 1.8,
+            "rec": 2,
+            "pctError": 11.11,
+            "tolerancePct": 15
+          }
+        ]
+      }
+    },
+    {
+      "name": "[summary] every session's reported 90% range covers the hidden optimum (or error is within 8%)",
+      "tag": "summary",
+      "mode": "summary",
+      "ok": true,
+      "detail": [
+        {
+          "tag": "ads-035",
+          "range": [
+            0.284,
+            0.432
+          ],
+          "opt": 0.35,
+          "within90Range": true
+        },
+        {
+          "tag": "ads-055",
+          "range": [
+            0.485,
+            0.701
+          ],
+          "opt": 0.55,
+          "within90Range": true
+        },
+        {
+          "tag": "opt-020",
+          "range": [
+            0.146,
+            0.229
+          ],
+          "opt": 0.2,
+          "within90Range": true
+        },
+        {
+          "tag": "opt-040",
+          "range": [
+            0.365,
+            0.493
+          ],
+          "opt": 0.4,
+          "within90Range": true
+        },
+        {
+          "tag": "opt-050-noisy",
+          "range": [
+            0.343,
+            0.536
+          ],
+          "opt": 0.5,
+          "within90Range": true
+        },
+        {
+          "tag": "opt-070",
+          "range": [
+            0.621,
+            0.911
+          ],
+          "opt": 0.7,
+          "within90Range": true
+        },
+        {
+          "tag": "opt-120",
+          "range": [
+            0.985,
+            1.591
+          ],
+          "opt": 1.2,
+          "within90Range": true
+        },
+        {
+          "tag": "opt-180",
+          "range": [
+            1.611,
+            2
+          ],
+          "opt": 1.8,
+          "within90Range": true
+        }
+      ]
+    },
+    {
+      "name": "[summary] hidden ADS/scope multipliers recovered exactly in both ADS+scope sessions",
+      "tag": "summary",
+      "mode": "summary",
+      "ok": true,
+      "detail": [
+        {
+          "tag": "ads-035",
+          "hiddenAds": 0.8,
+          "recAds": 0.8,
+          "hiddenScoped": 1.2,
+          "recScoped": 1.2
+        },
+        {
+          "tag": "ads-055",
+          "hiddenAds": 1.2,
+          "recAds": 1.2,
+          "hiddenScoped": 0.8,
+          "recScoped": 0.8
+        }
+      ]
+    },
+    {
+      "name": "[summary] confidence is never High on an error above the session tolerance",
+      "tag": "summary",
+      "mode": "summary",
+      "ok": true,
+      "detail": [
+        {
+          "tag": "ads-035",
+          "pctError": 0,
+          "confidence": 49,
+          "label": "Low"
+        },
+        {
+          "tag": "ads-055",
+          "pctError": 6,
+          "confidence": 49,
+          "label": "Low"
+        },
+        {
+          "tag": "opt-020",
+          "pctError": -8.5,
+          "confidence": 51,
+          "label": "Low"
+        },
+        {
+          "tag": "opt-040",
+          "pctError": 6,
+          "confidence": 74,
+          "label": "Medium"
+        },
+        {
+          "tag": "opt-050-noisy",
+          "pctError": -14.2,
+          "confidence": 51,
+          "label": "Low"
+        },
+        {
+          "tag": "opt-070",
+          "pctError": 7.43,
+          "confidence": 60,
+          "label": "Medium"
+        },
+        {
+          "tag": "opt-120",
+          "pctError": 4.33,
+          "confidence": 47,
+          "label": "Low"
+        },
+        {
+          "tag": "opt-180",
+          "pctError": 11.11,
+          "confidence": 47,
+          "label": "Low"
+        }
+      ]
+    },
+    {
+      "name": "[summary] Apply wrote recommended hipfire and multipliers, live worker yaw matched, Undo restored originals and Keep left them untouched in every session",
+      "tag": "summary",
+      "mode": "summary",
+      "ok": true,
+      "detail": [
+        {
+          "tag": "ads-035",
+          "yawMeasured": -1.3066666666666151,
+          "yawExpected": -1.3066666666666669,
+          "appliedSens": 0.35,
+          "undoHistory": null,
+          "keptHistory": "kept"
+        },
+        {
+          "tag": "ads-055",
+          "yawMeasured": -3.2648000000000366,
+          "yawExpected": -3.2648000000000006,
+          "appliedSens": 0.583,
+          "undoHistory": null,
+          "keptHistory": "kept"
+        },
+        {
+          "tag": "opt-020",
+          "yawMeasured": -1.280999999999949,
+          "yawExpected": -1.2810000000000001,
+          "appliedSens": 0.183,
+          "undoHistory": null,
+          "keptHistory": "kept"
+        },
+        {
+          "tag": "opt-040",
+          "yawMeasured": -2.967999999999961,
+          "yawExpected": -2.9680000000000004,
+          "appliedSens": 0.424,
+          "undoHistory": null,
+          "keptHistory": "kept"
+        },
+        {
+          "tag": "opt-050-noisy",
+          "yawMeasured": -3.0030000000000427,
+          "yawExpected": -3.003,
+          "appliedSens": 0.429,
+          "undoHistory": null,
+          "keptHistory": "kept"
+        },
+        {
+          "tag": "opt-070",
+          "yawMeasured": -5.26400000000001,
+          "yawExpected": -5.264000000000001,
+          "appliedSens": 0.752,
+          "undoHistory": null,
+          "keptHistory": "kept"
+        },
+        {
+          "tag": "opt-120",
+          "yawMeasured": -8.76400000000001,
+          "yawExpected": -8.764000000000001,
+          "appliedSens": 1.252,
+          "undoHistory": null,
+          "keptHistory": "kept"
+        },
+        {
+          "tag": "opt-180",
+          "yawMeasured": -14,
+          "yawExpected": -14.000000000000002,
+          "appliedSens": 2,
+          "undoHistory": null,
+          "keptHistory": "kept"
+        }
+      ]
+    },
+    {
+      "name": "[summary] every full real-engine session ran every trial through the virtual player and scoreTrial without a harness error",
+      "tag": "summary",
+      "mode": "summary",
+      "ok": true,
+      "detail": [
+        {
+          "tag": "ads-035",
+          "ok": true,
+          "passed": 10,
+          "total": 10,
+          "trials": 43
+        },
+        {
+          "tag": "ads-055",
+          "ok": true,
+          "passed": 10,
+          "total": 10,
+          "trials": 43
+        },
+        {
+          "tag": "opt-020",
+          "ok": true,
+          "passed": 8,
+          "total": 8,
+          "trials": 25
+        },
+        {
+          "tag": "opt-040",
+          "ok": true,
+          "passed": 8,
+          "total": 8,
+          "trials": 25
+        },
+        {
+          "tag": "opt-050-noisy",
+          "ok": true,
+          "passed": 8,
+          "total": 8,
+          "trials": 25
+        },
+        {
+          "tag": "opt-070",
+          "ok": true,
+          "passed": 8,
+          "total": 8,
+          "trials": 25
+        },
+        {
+          "tag": "opt-120",
+          "ok": true,
+          "passed": 8,
+          "total": 8,
+          "trials": 25
+        },
+        {
+          "tag": "opt-180",
+          "ok": true,
+          "passed": 8,
+          "total": 8,
+          "trials": 25
+        }
+      ]
+    }
+  ],
+  "sessionFiles": [
+    "benchmarks/finder/recovery-ads-035.json",
+    "benchmarks/finder/recovery-ads-055.json",
+    "benchmarks/finder/recovery-opt-020.json",
+    "benchmarks/finder/recovery-opt-040.json",
+    "benchmarks/finder/recovery-opt-050-noisy.json",
+    "benchmarks/finder/recovery-opt-070.json",
+    "benchmarks/finder/recovery-opt-120.json",
+    "benchmarks/finder/recovery-opt-180.json"
+  ]
+}

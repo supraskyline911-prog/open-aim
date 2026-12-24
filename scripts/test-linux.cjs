@@ -114,7 +114,7 @@ test("Rust raw input helper builds and lists selected mice (if built)", (t) => {
 });
 
 test("Linux source files pass Node syntax checks", () => {
-  for (const file of ["app/linux-main.cjs", "app/main.js", "app/preload.js", "app/raw-input.js", "app/display-setting.js", "app/sensitivity-finder-core.js", "app/sensitivity-finder.js", "app/site/local/threaded-game-bridge.mjs", "app/site/aim-ui/pointer-input.mjs", "scripts/linux-benchmark.mjs", "scripts/linux-latency-probe.mjs", "scripts/linux-headless-test.mjs", "scripts/linux-finder-e2e.mjs", "scripts/test-sensitivity-finder.cjs", "scripts/linux-build.mjs"]) {
+  for (const file of ["app/linux-main.cjs", "app/main.js", "app/preload.js", "app/raw-input.js", "app/display-setting.js", "app/sensitivity-finder-core.js", "app/sensitivity-finder.js", "app/site/local/threaded-game-bridge.mjs", "app/site/aim-ui/pointer-input.mjs", "scripts/linux-benchmark.mjs", "scripts/linux-latency-probe.mjs", "scripts/linux-headless-test.mjs", "scripts/linux-finder-e2e.mjs", "scripts/linux-finder-recovery-e2e.mjs", "scripts/test-sensitivity-finder.cjs", "scripts/linux-build.mjs"]) {
     const r = spawnSync(process.execPath, ["--check", path.join(root, file)], { encoding: "utf8" });
     assert.equal(r.status, 0, file + ": " + r.stderr);
   }
@@ -175,6 +175,21 @@ test("Sensitivity Finder core, UI, lobby entry, scenarios and IPC wiring are pre
   assert.equal(finderCount, 6);
   assert.equal(training.items.length, 125);
   assert.ok(fs.existsSync(path.join(root, "scripts/make-finder-scenarios.mjs")));
+});
+
+test("Sensitivity Finder real-engine closed-loop recovery evidence passed", (t) => {
+  const file = path.join(root, "benchmarks/finder/recovery-summary.json");
+  if (!fs.existsSync(file)) return t.skip("no real-engine recovery suite recorded yet");
+  const r = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.equal(r.ok, true);
+  assert.ok(r.passed === r.total && r.total >= 50, `${r.passed}/${r.total}`);
+  const hip = r.cases.filter((c) => c.mode === "hipfire");
+  const ads = r.cases.filter((c) => c.mode === "adsScope");
+  assert.ok(hip.length >= 5, "at least 5 hipfire recovery cases");
+  assert.ok(ads.length >= 2, "at least 2 ADS+scope recovery cases");
+  assert.ok(r.cases.every((c) => c.ok), "every recovery session must pass its checks");
+  for (const c of ads) assert.ok(c.measurements.adsScopedMatch, c.tag + " hidden ADS/scoped multipliers");
+  assert.ok(r.checks.every((c) => c.ok));
 });
 
 test("Sensitivity Finder headless AppImage E2E evidence passed", (t) => {

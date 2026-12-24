@@ -34,7 +34,7 @@ const check = (name, ok, detail) => {
 };
 
 const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-const page = targets.find((t) => t.type === "page" && /localhost:(8000|8137)/.test(t.url));
+const page = targets.find((t) => t.type === "page" && /localhost:\d+/.test(t.url));
 if (!page) throw new Error("openVaim page not found on port " + PORT);
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
@@ -309,7 +309,7 @@ try {
   await sleep(300);
   await shot("intro");
   await submitForm(MODE, GOAL, SENS, DPI);
-  const totalExpected = MODE === "adsScope" ? 30 : 25;
+  const totalExpected = MODE === "adsScope" ? 43 : 25;
   log("session started");
 
   const t0 = Date.now();
@@ -398,12 +398,12 @@ try {
   const allTrials = await evaljs(`window.__aimFinder.engineState()?.trials?.map(t=>({id:t.id,phase:t.phase,taskId:t.taskId,blindCode:t.blindCode,sens:t.sens,multiplier:t.multiplier,zoom:t.zoom,zoomKind:t.zoomKind,score:t.score,valid:t.valid,metrics:t.metrics}))||[]`);
   report.result = result; report.trials = allTrials; report.startedAt = new Date(Date.now() - t0).toISOString(); report.sessionSeconds = Number(elapsed);
   log(`result rec=${result.recSens} conf=${result.confidenceLabel}/${result.confidence} imp=${result.improvement.points} (${result.improvement.measured ? "measured" : "model"}) ads=${result.ads?.multiplier} scoped=${result.scoped?.multiplier}`);
-  const trialsExpected = MODE === "adsScope" ? 30 : 25;
+  const trialsExpected = MODE === "adsScope" ? 43 : 25;
   check("full session ran the documented number of real-engine trials", allTrials.length === trialsExpected && result.trialCount === trialsExpected, { trials: allTrials.length, expected: trialsExpected });
   check("session finished on the results screen with curve, 4 task rows, recommendation and Apply/Keep", result.curve?.points?.length > 40 && result.perTask.length === 4 && (await evaljs(`!!document.querySelector('.sf-curve polyline') && document.querySelectorAll('.sf-task-table tbody tr').length === 4 && !!document.querySelector('[data-action="apply"]') && !!document.querySelector('[data-action="keep"]')`)) && Number.isFinite(result.recSens) && result.confidence >= 5, { rec: result.recSens, curvePoints: result.curve?.points?.length, perTask: result.perTask.length });
   if (MODE === "adsScope") {
     const adsTrials = allTrials.filter((t) => t.phase === "ads"), scopeTrials = allTrials.filter((t) => t.phase === "scope");
-    check("ADS & scope mode ran 3 ADS + 2 scoped real trials with all multipliers", adsTrials.length === 3 && scopeTrials.length === 2 && adsTrials.every((t) => t.valid) && scopeTrials.every((t) => t.valid) && [0.8, 1, 1.2].every((m) => adsTrials.some((t) => Math.abs(t.multiplier - m) < 1e-6)) && [0.8, 1].every((m) => scopeTrials.some((t) => Math.abs(t.multiplier - m) < 1e-6)), { ads: adsTrials.map((t) => [t.multiplier, t.score]), scope: scopeTrials.map((t) => [t.multiplier, t.score]) });
+    check("ADS & scope mode ran 9 ADS + 9 scoped real trials with all multipliers", adsTrials.length === 9 && scopeTrials.length === 9 && adsTrials.every((t) => t.valid) && scopeTrials.every((t) => t.valid) && [0.8, 1, 1.2].every((m) => adsTrials.filter((t) => Math.abs(t.multiplier - m) < 1e-6).length === 3) && [0.8, 1, 1.2].every((m) => scopeTrials.filter((t) => Math.abs(t.multiplier - m) < 1e-6).length === 3), { ads: adsTrials.map((t) => [t.multiplier, t.score]), scope: scopeTrials.map((t) => [t.multiplier, t.score]) });
     check("ADS/scope result guidance exposes tested multipliers, effective sens and notes", !!result.ads?.tested?.length && !!result.scoped?.tested?.length && Number.isFinite(result.ads.effective?.guardian) && Number.isFinite(result.scoped.effective?.operatorFirst) && typeof result.ads.note === "string", { adsMult: result.ads.multiplier, scopedMult: result.scoped.multiplier });
   } else {
     check("hipfire-only result leaves ADS/scoped guidance marked untested with effective sens previews", result.ads?.tested?.length === 0 && result.scoped?.tested?.length === 0 && Number.isFinite(result.ads.effective?.guardian) && Number.isFinite(result.scoped.effective?.operatorFirst), { adsMult: result.ads.multiplier, scopedMult: result.scoped.multiplier });

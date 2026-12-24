@@ -31,7 +31,7 @@
     micro: { id: "micro", label: "Micro precision", short: "Micro", kind: "click", scenario: "micro", duration: 6, parRate: 1.0, parTime: 0.85, hint: "Small targets near the middle. Make tiny, controlled adjustments." },
     switching: { id: "switching", label: "Target switching", short: "Switching", kind: "click", scenario: "switching", duration: 6, parRate: 1.6, parTime: 0.55, hint: "Several targets are up. Move from one to the next and click." },
     ads: { id: "ads", label: "ADS flicking", short: "ADS", kind: "click", scenario: "ads", duration: 6, parRate: 0.85, parTime: 0.9, zoom: true, zoomKind: "ads", zoomMultiplier: 1.5, weapon: "Guardian", hint: "Aim down the Guardian's 1.5x sight (switched on for you) and flick onto targets." },
-    scope: { id: "scope", label: "Scoped precision", short: "Scope", kind: "click", scenario: "scope", duration: 8, parRate: 0.24, parTime: 1.45, zoom: true, zoomKind: "scope", zoomMultiplier: 2.5, weapon: "Operator", hint: "The Operator's 2.5x scope is on. Place the crosshair carefully, then click." },
+    scope: { id: "scope", label: "Scoped precision", short: "Scope", kind: "click", scenario: "scope", duration: 8, parRate: 0.9, parTime: 0.95, zoom: true, zoomKind: "scope", zoomMultiplier: 2.5, weapon: "Operator", hint: "The Operator's 2.5x scope is on. Place the crosshair carefully, then click." },
   });
   const HIP_TASKS = Object.freeze(["tracking", "flick", "micro", "switching"]);
   const CODE_POOL = Object.freeze(["A", "B", "C", "D"]);
@@ -597,11 +597,21 @@
       }
       s.queue.push(...shuffle(trials, () => this.rand()).map((spec) => makeTrial(s, spec)));
     }
-    _hipRecAtConfirm(includePending = false) {
+    _hipRecAtConfirm() {
       const s = this.state;
       const obs = countedHipTrials(s);
       const fit = fitPerformanceModel(obs, s.goal);
-      const sens = clampSens(Math.exp(fit ? clamp(fit.optimumLog, BOUNDS.lo, BOUNDS.hi) : Math.log(s.currentSens)));
+      let sens = clampSens(Math.exp(fit ? clamp(fit.optimumLog, BOUNDS.lo, BOUNDS.hi) : Math.log(s.currentSens)));
+      // Anchor the blind ADS/scope multiplier checks on the same conservative hipfire
+      // recommendation the results screen will show (not the raw peak when it is uncertain).
+      const conf = s.trials.filter((t) => t.phase === "confirm");
+      const recTrials = conf.filter((t) => t.candidateRole === "rec"), chalTrials = conf.filter((t) => t.candidateRole === "challenger");
+      const recMean = recTrials.length ? meanOf(recTrials.map((t) => t.score)) : null;
+      const chalMean = chalTrials.length ? meanOf(chalTrials.map((t) => t.score)) : null;
+      const delta = recMean !== null && chalMean !== null ? recMean - chalMean : 0;
+      const uncertain = !fit || fit.flat === true || (Number.isFinite(fit.seLog) && fit.seLog > 0.07);
+      if (uncertain && delta < 6) sens = clampSens(s.currentSens);
+      if (Math.abs(sens - s.currentSens) / s.currentSens < 0.03) sens = clampSens(s.currentSens);
       return round3(sens);
     }
     _planAds() {
@@ -610,22 +620,27 @@
       s.hipSens = hipSens;
       const mults = [0.8, 1.0, 1.2];
       const codes = shuffledCodes(mults.length, () => this.rand());
-      const order = shuffle([0, 1, 2], () => this.rand());
-      const specs = order.map((mi) => makeTrial(s, { phase: "ads", taskId: "ads", scenario: "ads", sens: hipSens, zoom: true, zoomKind: "ads", zoomMultiplier: 1.5, multiplier: mults[mi], blindCode: codes[mi], candidateKey: "ads-" + mults[mi], candidateRole: "ads", counted: false }));
-      s.queue.push(...specs);
+      const specs = [];
+      // Three blind trials per multiplier + median aggregation keep one bad trial from flipping close multipliers.
+      for (let rep = 0; rep < 3; rep++) for (let mi = 0; mi < mults.length; mi++) {
+        specs.push(makeTrial(s, { phase: "ads", taskId: "ads", scenario: "ads", sens: hipSens, zoom: true, zoomKind: "ads", zoomMultiplier: 1.5, multiplier: mults[mi], blindCode: codes[mi], candidateKey: "ads-" + mults[mi], candidateRole: "ads", counted: false }));
+      }
+      s.queue.push(...shuffle(specs, () => this.rand()));
     }
     _planScope() {
       const s = this.state;
       const hipSens = s.hipSens || this._hipRecAtConfirm();
-      const mults = [0.8, 1.0];
-      const codes = shuffledCodes(2, () => this.rand(), ["A", "B"]);
-      const order = shuffle([0, 1], () => this.rand());
-      const specs = order.map((mi) => makeTrial(s, { phase: "scope", taskId: "scope", scenario: "scope", sens: hipSens, zoom: true, zoomKind: "scope", zoomMultiplier: 2.5, multiplier: mults[mi], blindCode: codes[mi], candidateKey: "scope-" + mults[mi], candidateRole: "scope", counted: false }));
-      s.queue.push(...specs);
+      const mults = [0.8, 1.0, 1.2];
+      const codes = shuffledCodes(mults.length, () => this.rand());
+      const specs = [];
+      for (let rep = 0; rep < 3; rep++) for (let mi = 0; mi < mults.length; mi++) {
+        specs.push(makeTrial(s, { phase: "scope", taskId: "scope", scenario: "scope", sens: hipSens, zoom: true, zoomKind: "scope", zoomMultiplier: 2.5, multiplier: mults[mi], blindCode: codes[mi], candidateKey: "scope-" + mults[mi], candidateRole: "scope", counted: false }));
+      }
+      s.queue.push(...shuffle(specs, () => this.rand()));
     }
     progress() {
       const s = this.state;
-      const total = { hipfire: 25, adsScope: 30 }[s.mode] || 25;
+      const total = { hipfire: 25, adsScope: 43 }[s.mode] || 25;
       const completed = s.trials.length;
       const next = s.queue[0] || null;
       const phase = s.finished ? "done" : next ? next.phase : "planning";
@@ -652,7 +667,20 @@
   }
   function multiplierChoice(trials, phase, fallback) {
     const rows = trials.filter((t) => t.phase === phase && Number.isFinite(t.multiplier) && Number.isFinite(t.score));
-    const tested = rows.map((t) => ({ multiplier: t.multiplier, score: t.score, blindCode: t.blindCode }));
+    // Average repeated blind trials per multiplier before comparing (two trials each in the plan).
+    const groups = new Map();
+    for (const t of rows) {
+      const key = round3(t.multiplier);
+      const g = groups.get(key) || { multiplier: t.multiplier, scores: [], blindCode: t.blindCode };
+      g.scores.push(t.score); groups.set(key, g);
+    }
+    const tested = [...groups.values()].map((g) => {
+      const sorted = [...g.scores].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const med = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      const mean = sorted.reduce((a, b) => a + b, 0) / sorted.length;
+      return { multiplier: g.multiplier, score: round3(med), mean: round3(mean), trials: sorted.length, blindCode: g.blindCode };
+    }).sort((a, b) => a.multiplier - b.multiplier);
     const base = tested.find((t) => Math.abs(t.multiplier - 1.0) < 1e-6);
     const alts = tested.filter((t) => Math.abs(t.multiplier - 1.0) >= 1e-6).sort((a, b) => b.score - a.score);
     const bestAlt = alts[0] || null;
@@ -663,7 +691,7 @@
       if (margin >= 4.0) { chosen = bestAlt.multiplier; confidence = margin >= 9 ? "Medium" : "Low"; }
       else confidence = margin <= -3 ? "Medium" : "Low";
     } else if (!base && tested.length) { chosen = fallback ?? 1.0; }
-    return { multiplier: chosen, defaulted: chosen === 1.0, tested: tested.sort((a, b) => a.multiplier - b.multiplier), margin: round3(margin), confidence, baseScore, bestAlt: bestAlt ? bestAlt.multiplier : null };
+    return { multiplier: chosen, defaulted: chosen === 1.0, tested, margin: round3(margin), confidence, baseScore, bestAlt: bestAlt ? bestAlt.multiplier : null };
   }
   function buildRecommendation(s) {
     const goalCfg = GOALS[s.goal]; const obs = countedHipTrials(s);
@@ -716,9 +744,10 @@
     // look artificially precise; add an honest boundary term to the displayed uncertainty.
     const edgeDist = Math.min(recLog - BOUNDS.lo, BOUNDS.hi - recLog);
     const boundaryProx = clamp(1 - (edgeDist - 0.12) / 0.40, 0, 1);
-    const seUi = Math.sqrt((1.15 * seLog) ** 2 + 0.035 ** 2 + (0.07 * boundaryProx) ** 2);
+    // Wide residual noise makes model bias/tails more likely even when the local profile looks sharp.
+    const seUi = Math.sqrt((1.15 * seLog) ** 2 + 0.035 ** 2 + (0.07 * boundaryProx) ** 2 + (0.01 * sigma) ** 2);
     // 90% range: the profile width is roughly a 1-sigma error in log-sensitivity.
-    const ciSpan = clamp(1.8 * seUi, 0.035, 1.3);
+    const ciSpan = clamp(2.0 * seUi, 0.04, 1.3);
     const ciLow = round3(clampSens(recSens * Math.exp(-ciSpan)));
     const ciHigh = round3(clampSens(recSens * Math.exp(ciSpan)));
     // Confidence is calibrated against the expected peak-location error: high only when the profile
@@ -754,8 +783,8 @@
     const scopeObs = s.trials.filter((t) => t.phase === "scope").map((t) => ({ multiplier: t.multiplier, score: t.score, blindCode: t.blindCode }));
     const guidance = guidanceFor(recSens, adsChoice.multiplier, scopeChoice.multiplier, s.dpi);
     if (s.mode === "adsScope") {
-      guidance.ads = { ...guidance.ads, ...adsChoice, tested: adsObs, hipSens: recSens, note: adsChoice.defaulted ? "1.00 held up best in the ADS check (or was within noise); VALORANT default keeps zoomed aim proportional to zoom." : "This ADS multiplier beat 1.00 in the blind check by " + adsChoice.margin + " pts; effective sens = hip x " + adsChoice.multiplier + " / zoom." };
-      guidance.scoped = { ...guidance.scoped, ...scopeChoice, tested: scopeObs, hipSens: recSens, note: scopeChoice.defaulted ? "1.00 held up best in the scope check (or was within noise); VALORANT default scales the Operator scope with zoom." : "This Scoped multiplier beat 1.00 in the blind check by " + scopeChoice.margin + " pts; effective sens = hip x " + scopeChoice.multiplier + " / zoom." };
+      guidance.ads = { ...guidance.ads, ...adsChoice, tested: adsChoice.tested, observations: adsObs, hipSens: recSens, note: adsChoice.defaulted ? "1.00 held up best in the ADS check (or was within noise); VALORANT default keeps zoomed aim proportional to zoom." : "This ADS multiplier beat 1.00 in the blind check by " + adsChoice.margin + " pts; effective sens = hip x " + adsChoice.multiplier + " / zoom." };
+      guidance.scoped = { ...guidance.scoped, ...scopeChoice, tested: scopeChoice.tested, observations: scopeObs, hipSens: recSens, note: scopeChoice.defaulted ? "1.00 held up best in the scope check (or was within noise); VALORANT default scales the Operator scope with zoom." : "This Scoped multiplier beat 1.00 in the blind check by " + scopeChoice.margin + " pts; effective sens = hip x " + scopeChoice.multiplier + " / zoom." };
     } else {
       guidance.ads = { ...guidance.ads, ...adsChoice, tested: [] };
       guidance.scoped = { ...guidance.scoped, ...scopeChoice, tested: [] };

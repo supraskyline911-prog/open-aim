@@ -6,10 +6,10 @@ This fork drops the Windows native engine (C++/D3D11 `aimval-engine.exe`, MSVC/v
 
 ## What you get
 
-- **Single file:** `app/dist/openVaim-CachyOS-x86_64.AppImage` (1957.1 MiB, sha256 `259e944d4cfc69af8ad9a924380a4275f9a833d2592e13e9562909c4aa007f50`). No `.deb`, no installer, no external runtime.
+- **Single file:** `app/dist/openVaim-CachyOS-x86_64.AppImage` (1957.1 MiB, sha256 `ba1aed82033a7b0391a2e9711c68de6ec14846d63a7347ae496dd859b18b2f46`). No `.deb`, no installer, no external runtime.
 - **Raw mouse aiming:** reads `REL_X`/`REL_Y` straight from `/dev/input/event*` (physical mice are readable through the standard `input`-group ACL). No compositor pointer acceleration, no `unadjustedMovement` dependency.
 - **VALORANT sensitivity:** hipfire is exactly `0.07° × sensitivity` per count; ADS/scoped aim uses the game's zoom-level formula `multiplier / zoomMultiplier` (Vandal 1.25×, Operator 2.5×/5×, …). Verified in the live round: +300 counts at sens 0.5 turned the camera by exactly 10.5°; +200 counts while ADS with the Vandal turned it 5.6° (0.07 × 0.5 ÷ 1.25). `player-tools.js` computes counts-for-360° as `360 / (sens × 0.07)`.
-- **Sensitivity Finder:** a dedicated guided calibration mode in the lobby top bar, Tools menu and Sens tools. It runs 25 real-engine trials (or 30 with ADS & scope) through six generated drills, hides shuffled A/B/C/D candidate sensitivities, fits an asymmetric Gaussian response with task offsets and outlier-robust search, reports VALORANT hipfire sens, eDPI, cm/360, confidence range, expected improvement, performance curve and per-task breakdown, checks ADS (0.8/1.0/1.2) and scoped (0.8/1.0) multipliers, and adds Apply/Keep/Undo, Retest, JSON export, share summary, history and pause/resume/abort persistence. Nothing is written to settings until Apply; ADS/scoped Apply updates the running worker live through the game's real Settings inputs.
+- **Sensitivity Finder:** a dedicated guided calibration mode in the lobby top bar, Tools menu and Sens tools. It runs 25 real-engine trials (or 43 with ADS & scope) through six generated drills, hides shuffled A/B/C/D candidate sensitivities, fits an asymmetric Gaussian response with task offsets and outlier-robust search, reports VALORANT hipfire sens, eDPI, cm/360, confidence range, expected improvement, performance curve and per-task breakdown, checks ADS and scoped multipliers (0.8/1.0/1.2 each, 3 blind trials per multiplier compared by median), and adds Apply/Keep/Undo, Retest, JSON export, share summary, history and pause/resume/abort persistence. Nothing is written to settings until Apply; ADS/scoped Apply updates the running worker live through the game's real Settings inputs. Real-engine closed-loop virtual-player recovery is recorded in [`benchmarks/finder/recovery-summary.json`](benchmarks/finder/recovery-summary.json) (8 full AppImage sessions, 76/76 checks: 6 hipfire across 0.2–1.8 / 400–3200 DPI / both goals with one noisy stress session, and 2 ADS+scope sessions recovering hidden 1.2/0.8 and 0.8/1.2 multipliers exactly; all hidden optima inside the 90% range; median absolute error 6.7%).
 - **CachyOS performance defaults:** Unlimited pacing and 3 GPU frames in flight via the existing WebGL fence queue. At 2560×1440 on the Intel Arc B580 this raised the shipped AppImage to **~598–612 FPS mean, 187–193 FPS 1% low, 4.6–5.0 ms p99** in a scripted flick/strafe/fire workload, with **2.37 ms mean input→render-complete** (down from 367–391 FPS / 134–168 FPS 1% low in the untuned baseline).
 - **Zero-touch testing:** no OS pointer or keyboard is used by the test/benchmark scripts (`OPENVAIM_RAW_TEST=1` replaces the evdev helper with an injectable test source and a test-only lock; production builds keep real pointer lock and real evdev input).
 
@@ -42,7 +42,7 @@ Requirements: CachyOS/Arch x86_64, Node.js 20+, npm, Rust/cargo, the bundled Ele
 cd app
 npm install
 npm run build          # runs scripts/linux-build.mjs -> app/dist/openVaim-CachyOS-x86_64.AppImage
-npm test               # 61 offline checks (upstream + Linux invariants + Finder core/synthetic recovery + wiring/evidence)
+npm test               # 63 offline checks (upstream + Linux invariants + Finder core/synthetic recovery + wiring/evidence)
 ```
 
 `scripts/linux-build.mjs` generates `training-set.json`, builds `tools/rawinput`, runs `electron-builder --linux AppImage`, removes the unpacked staging folder and prints the SHA-256.
@@ -53,7 +53,7 @@ npm test               # 61 offline checks (upstream + Linux invariants + Finder
 - `app/raw-input.js` + `tools/rawinput/` — Rust evdev reader and Electron IPC bridge.
 - `app/main.js`, `app/preload.js` — local static server, fullscreen/tiling window handling, preload bridge.
 - `app/display-setting.js`, `app/linux.css` — Display mode setting and Linux-only styles.
-- `app/sensitivity-finder-core.js`, `app/sensitivity-finder.js`, `app/sensitivity-finder.css`, `scripts/make-finder-scenarios.mjs`, `scripts/linux-finder-e2e.mjs`, `scripts/test-sensitivity-finder.cjs` — Sensitivity Finder logic/UI, generated drills, headless E2E harness and tests (screenshots in `benchmarks/finder/`).
+- `app/sensitivity-finder-core.js`, `app/sensitivity-finder.js`, `app/sensitivity-finder.css`, `scripts/make-finder-scenarios.mjs`, `scripts/linux-finder-e2e.mjs`, `scripts/linux-finder-recovery-e2e.mjs`, `scripts/test-sensitivity-finder.cjs` — Sensitivity Finder logic/UI, generated drills, headless E2E and real-engine closed-loop recovery harnesses, and tests (screenshots in `benchmarks/finder/`).
 - `scripts/linux-build.mjs`, `scripts/linux-headless-test.mjs`, `scripts/linux-benchmark.mjs`, `scripts/linux-latency-probe.mjs` — build, functional, throughput and input-latency harnesses.
 - `benchmarks/` — recorded results for every table in LINUX.md.
 

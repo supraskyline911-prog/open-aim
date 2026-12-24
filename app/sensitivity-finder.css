@@ -57,6 +57,13 @@
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
+.es-finder-root.is-hud.is-navigating {
+  pointer-events: auto;
+  background: rgba(3, 6, 11, 0.78);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.es-finder-root.is-hud.is-navigating .sf-hud-controls { opacity: 1; pointer-events: auto; }
 .es-finder-root.is-hud.is-transition .sf-transition { pointer-events: auto; }
 .es-finder-root .sf-dialog {
   position: relative;

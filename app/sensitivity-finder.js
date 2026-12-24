@@ -146,6 +146,33 @@
     return entries.every(([k, v]) => Math.abs(Number(stored[k]) - Number(v)) < 0.006);
   }
 
+  function zoomKeyFor(kind) { return kind === "scope" ? "scopedSensitivity" : "adsSensitivity"; }
+  function zoomOriginalFor(state, kind) { return Number((kind === "scope" ? state.currentScoped : state.currentAds) ?? 1); }
+  async function restoreZoomForState(state) {
+    if (!state) return false;
+    const cur = readAimMultipliers();
+    const updates = {};
+    const wantAds = Number(state.currentAds ?? 1), wantScoped = Number(state.currentScoped ?? 1);
+    if (Math.abs(wantAds - cur.ads) > 0.005) updates.adsSensitivity = wantAds;
+    if (Math.abs(wantScoped - cur.scoped) > 0.005) updates.scopedSensitivity = wantScoped;
+    if (!Object.keys(updates).length) return false;
+    await applyGameSettings(updates);
+    return true;
+  }
+  async function prepareZoomForTrial(trial) {
+    if (!trial || !trial.zoom || !ui.engine) return false;
+    if (!Number.isFinite(Number(trial.multiplier))) return false;
+    const key = zoomKeyFor(trial.zoomKind);
+    const candidate = Number(trial.multiplier);
+    // Compare against the live game setting, not the session's original value: a previous blind
+    // trial may have left 0.80/1.20 in place, and a 1.00 candidate must still switch it back.
+    const cur = readAimMultipliers();
+    const curVal = trial.zoomKind === "scope" ? cur.scoped : cur.ads;
+    if (Math.abs(curVal - candidate) < 0.005) return false;
+    await applyGameSettings({ [key]: candidate });
+    return true;
+  }
+
   // ---------- storage ----------
   function loadActive() {
     const a = readJson(ACTIVE_KEY, null);
@@ -307,8 +334,8 @@
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
     set("#sf-prev-edpi", vals.edpi); set("#sf-prev-cm", vals.cm); set("#sf-prev-counts", vals.counts);
     set("#sf-prev-mult", `ADS ${vals.ads} · Scope ${vals.scoped}`);
-    const total = ui.form.mode === "adsScope" ? 30 : 25;
-    const totalEl = $("#sf-mode-total"); if (totalEl) totalEl.textContent = `${total} trials · ~${total === 30 ? 8 : 6} min`;
+    const total = ui.form.mode === "adsScope" ? 43 : 25;
+    const totalEl = $("#sf-mode-total"); if (totalEl) totalEl.textContent = `${total} trials · ~${total === 43 ? 12 : 6} min`;
     for (const field of ["dpi", "sens"]) {
       const errEl = $(`#sf-${field}-err`); const input = $(`#sf-${field}`);
       if (errEl) errEl.textContent = ui.form.errors[field] || "";
@@ -383,7 +410,10 @@
     void (async () => {
       await leaveRound();
       if (ui.token !== token) return;
-      if (ui.engine && !ui.engine.isFinished()) await restoreTrainerSens(ui.engine.state.startSens);
+      if (ui.engine && !ui.engine.isFinished()) {
+        await restoreZoomForState(ui.engine.state);
+        await restoreTrainerSens(ui.engine.state.startSens);
+      }
       if (ui.token !== token) return;
       if (ui.closeAfterPause) {
         ui.closeAfterPause = false; ui.engine = null; ui.pendingTrial = null; ui.screen = "closed"; ui.modal = false; ui.phase = "idle";
@@ -396,9 +426,11 @@
   }
   async function performAbort() {
     const startSens = ui.engine?.state?.startSens;
+    const abortState = ui.engine?.state ? JSON.parse(JSON.stringify(ui.engine.state)) : null;
     cancelRun();
     ui.confirmAbort = false; ui.phase = "aborting"; render();
     await leaveRound();
+    await restoreZoomForState(abortState);
     if (Number.isFinite(startSens)) await restoreTrainerSens(startSens);
     clearActive();
     ui.engine = null; ui.pendingTrial = null; ui.result = null; ui.resultSource = "live"; ui.resultLive = false;
@@ -409,7 +441,10 @@
   }
   function discardActive() {
     const a = loadActive();
-    if (a) { const s = a.engine?.state?.startSens; if (Number.isFinite(s)) { void restoreTrainerSens(s); } }
+    if (a) {
+      const s = a.engine?.state?.startSens; if (Number.isFinite(s)) { void restoreTrainerSens(s); }
+      if (a.engine?.state) void restoreZoomForState(a.engine.state);
+    }
     clearActive(); ui.confirmDiscard = false;
     if (ui.engine && ui.engine.isFinished()) ui.engine = null;
     render(); dispatchState();
@@ -419,6 +454,7 @@
     ui.phase = "finishing"; render();
     if (ui.engine) ui.finishedState = ui.engine.toJSON();
     await leaveRound();
+    await restoreZoomForState(ui.engine?.state);
     await restoreTrainerSens(rec.currentSens);
     saveHistoryEntry(rec);
     clearActive();
@@ -452,6 +488,14 @@
     if (!ready) { trialError("Could not return to the lobby. Use Pause or End session to continue."); return; }
     await restoreTrainerSens(trial.sens);
     if (!alive()) return;
+    // Blind ADS/scope multiplier check: temporarily set the game's ADS or Scoped multiplier for this
+    // trial (hidden from the player) and restore the original before results/pause/abort.
+    if (trial.zoom) {
+      await prepareZoomForTrial(trial);
+      if (!alive()) return;
+      if (!(await waitFor(lobbyReady, 4000, 100, () => !alive()))) { /* keep going; startCard may still work */ }
+      if (!alive()) return;
+    }
     // 2. Start the generated Finder scenario from the lobby.
     const code = scenarioCode(trial);
     if (!code || !startCard(code)) {
@@ -568,10 +612,14 @@
     if (!ui.engine) return;
     if (!lobbyReady()) { const ok = await waitFor(lobbyReady, 6000, 140, () => !alive()); if (!alive()) return; if (!ok) { const left = await leaveRound(); if (!alive()) return; if (!left) { trialError("Could not return to the lobby for the next trial."); return; } } }
     if (ui.engine.isFinished()) {
+      await restoreZoomForState(ui.engine.state);
       const rec = ui.engine.recommendation() || ui.engine.state.recommendation;
       if (rec) await finishSession(rec); else trialError("The session finished without a recommendation.");
       return;
     }
+    const nextTrial = ui.engine.pendingTrial();
+    if (!nextTrial || !nextTrial.zoom) await restoreZoomForState(ui.engine.state);
+    if (!alive()) return;
     ui.phase = "navigating"; ui.pendingTrial = null; render();
     await beginCurrentTrial(token);
   }
@@ -825,7 +873,7 @@
       ["03", "Adaptive refine", "Three closer candidates around the best bracket on the complementary tasks."],
       ["04", "Fine-tune", "Three points around the fitted peak on your goal tasks."],
       ["05", "Blind confirmation", "Your fitted peak versus your current sensitivity, same tasks, blind codes."],
-      ...(f.mode === "adsScope" ? [["06", "ADS & scope check", "Blind multiplier trials: ADS 0.8 / 1.0 / 1.2, scope 0.8 / 1.0; defaults win ties."]] : []),
+      ...(f.mode === "adsScope" ? [["06", "ADS & scope check", "Three blind trials each for ADS 0.8 / 1.0 / 1.2 and scope 0.8 / 1.0 / 1.2; median wins, ties keep 1.00."]] : []),
       [f.mode === "adsScope" ? "07" : "06", "Your result", "Curve, confidence range, per-task breakdown and expected improvement. Apply or Keep — your call."],
     ];
     const historyHtml = history.length ? history.map((h) => {
@@ -854,7 +902,7 @@
         </div>
         <div class="sf-hero-badges">
           <span class="sf-badge sf-badge-red">VALORANT · 0.07°/count</span>
-          <span class="sf-badge">25–30 trials · ~6–8 min</span>
+          <span class="sf-badge">25–43 trials · ~6–12 min</span>
           <span class="sf-badge">Nothing changes until Apply</span>
         </div>
         <button type="button" class="sf-close sf-clickable" data-action="close" aria-label="Close Sensitivity Finder">✕</button>
@@ -907,13 +955,13 @@
               <label class="sf-choice ${f.mode === "adsScope" ? "is-selected" : ""}">
                 <input type="radio" name="sf-mode" value="adsScope" ${f.mode === "adsScope" ? "checked" : ""}>
                 <span class="sf-choice-dot" aria-hidden="true"></span>
-                <span><b>Hipfire + ADS &amp; scope</b><small>30 trials · adds blind checks for ADS 0.8 / 1.0 / 1.2 and scope 0.8 / 1.0 multipliers.</small></span>
+                <span><b>Hipfire + ADS &amp; scope</b><small>43 trials · adds three blind trials each for ADS 0.8 / 1.0 / 1.2 and scope 0.8 / 1.0 / 1.2 multipliers (median).</small></span>
               </label>
             </div>
           </fieldset>
           <div class="sf-form-actions">
             <button type="submit" class="sf-btn sf-btn-primary sf-btn-lg sf-clickable" ${active ? "disabled" : ""}>Start calibration <span aria-hidden="true">→</span></button>
-            <span class="sf-hint" id="sf-mode-total">${f.mode === "adsScope" ? "30 trials · ~8 min" : "25 trials · ~6 min"}</span>
+            <span class="sf-hint" id="sf-mode-total">${f.mode === "adsScope" ? "43 trials · ~12 min" : "25 trials · ~6 min"}</span>
           </div>
           <p class="sf-form-error" id="sf-form-error" role="alert">${esc(ui.lastError || "")}</p>
           <p class="sf-hint">Blind A/B/C/D candidates · sensitivity is hidden during trials · ${active ? "resume or discard the session above to start a new one." : "your original sensitivity is restored before results."}</p>
@@ -1089,7 +1137,7 @@
   function zoomBlock(r) {
     const ads = r.ads || {}, scoped = r.scoped || {};
     const rows = (tested, chosen) => (tested || []).slice().sort((a, b) => a.multiplier - b.multiplier).map((t) =>
-      `<span class="sf-test-chip ${Math.abs(t.multiplier - chosen) < 1e-6 ? "is-picked" : ""}"><em>${esc(t.blindCode)}</em> ×${Number(t.multiplier).toFixed(2)} · ${fmtScore(t.score)}</span>`).join("");
+      `<span class="sf-test-chip ${Math.abs(t.multiplier - chosen) < 1e-6 ? "is-picked" : ""}"><em>${esc(t.blindCode)}</em> ×${Number(t.multiplier).toFixed(2)} · ${fmtScore(t.score)}${t.trials > 1 ? " (" + t.trials + ")" : ""}</span>`).join("");
     if (r.mode !== "adsScope") {
       const adsMult = r.currentAds ?? 1, scopedMult = r.currentScoped ?? 1;
       const eff = (m, zoom) => fmtSens(r.recSens * m / zoom);
@@ -1107,12 +1155,12 @@
             <div class="sf-eff-grid"><span>Operator 2.5× <b>${eff(scopedMult, 2.5)}</b></span><span>Operator 5× <b>${eff(scopedMult, 5)}</b></span><span>Marshal / Outlaw 3.5× <b>${eff(scopedMult, 3.5)}</b></span></div>
           </div>
         </div>
-        <div class="sf-zoom-cta sf-clickable"><p>Want a blind check of ADS 0.8 / 1.0 / 1.2 and scope 0.8 / 1.0 multipliers? Run the full 30-trial mode.</p><button type="button" class="sf-btn" data-action="retest-ads">Retest with ADS &amp; scope</button></div>
+        <div class="sf-zoom-cta sf-clickable"><p>Want a blind check of ADS 0.8 / 1.0 / 1.2 and scope 0.8 / 1.0 / 1.2 multipliers? Run the full 43-trial mode.</p><button type="button" class="sf-btn" data-action="retest-ads">Retest with ADS &amp; scope</button></div>
       </section>`;
     }
     const chosenAds = ads.multiplier ?? 1, chosenScoped = scoped.multiplier ?? 1;
     return `<section class="sf-card sf-zoom-card">
-      <div class="sf-card-head"><h2>ADS &amp; scoped multipliers</h2><span>Blind single-trial checks at ${fmtSens(r.recSens)} hipfire · ties keep 1.00</span></div>
+      <div class="sf-card-head"><h2>ADS &amp; scoped multipliers</h2><span>Blind three-trial checks per multiplier at ${fmtSens(r.recSens)} hipfire · median wins, ties keep 1.00</span></div>
       <div class="sf-zoom-grid">
         <div class="sf-zoom-panel">
           <div class="sf-zoom-head"><div class="sf-zoom-value">×${Number(chosenAds).toFixed(2)} <small>recommended ADS multiplier</small></div><span class="sf-chip ${ads.defaulted ? "" : "sf-chip-hot"}">${ads.defaulted ? "Default kept" : "Alt won by " + fmtScore(ads.margin) + " pts"}</span></div>
@@ -1406,10 +1454,18 @@
     if (!Number.isFinite(start) || start <= 0) return;
     if (ui.screen === "running") return;
     if (!lobbyReady()) return;
+    let did = false;
     if (Math.abs(getTrainerSens() - start) > 0.0008) {
       note("restoring leftover trial sensitivity " + start);
-      await restoreTrainerSens(start);
+      await restoreTrainerSens(start); did = true;
     }
+    const cur = readAimMultipliers();
+    const st = a.engine.state;
+    if (Math.abs(Number(st.currentAds ?? 1) - cur.ads) > 0.005 || Math.abs(Number(st.currentScoped ?? 1) - cur.scoped) > 0.005) {
+      await restoreZoomForState(st); did = true;
+      if (ui.engine) await restoreTrainerSens(start);
+    }
+    if (did) note("restored leftover session settings");
   }
   function handleStorageEvent() { dispatchState(); }
 

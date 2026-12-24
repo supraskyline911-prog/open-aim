@@ -153,7 +153,7 @@ test("fitPerformanceModel recovers an asymmetric task-biased peak and resists ou
   assert.equal(core.fitPerformanceModel(flatObs.slice(0, 2), "experienced"), null);
 });
 
-test("blind plan: deterministic per seed, balanced, shuffled, unique ids, 25 hipfire / 30 ads+scope trials", () => {
+test("blind plan: deterministic per seed, balanced, shuffled, unique ids, 25 hipfire / 43 ads+scope trials", () => {
   const a = new core.FinderEngine({ currentSens: 0.5, dpi: 800, goal: "experienced", mode: "hipfire", seed: 12345 });
   const b = new core.FinderEngine({ currentSens: 0.5, dpi: 800, goal: "experienced", mode: "hipfire", seed: 12345 });
   const c = new core.FinderEngine({ currentSens: 0.5, dpi: 800, goal: "experienced", mode: "hipfire", seed: 999 });
@@ -192,14 +192,14 @@ test("blind plan: deterministic per seed, balanced, shuffled, unique ids, 25 hip
     assert.ok(!seenIds.has(t.id), "duplicate trial id " + t.id); seenIds.add(t.id);
     phases[t.phase] = (phases[t.phase] || 0) + 1;
     runA.submitTrial({ score: 50 + ((n * 7) % 23) }, { synthetic: true }); n++;
-    assert.ok(n <= 40);
+    assert.ok(n <= 45);
   }
-  assert.equal(n, 30); assert.deepEqual(phases, { warmup: 1, coarse: 8, refine: 6, fine: 6, confirm: 4, ads: 3, scope: 2 });
+  assert.equal(n, 43); assert.deepEqual(phases, { warmup: 1, coarse: 8, refine: 6, fine: 6, confirm: 4, ads: 9, scope: 9 });
   assert.equal(runA.isFinished(), true);
-  assert.equal(runA.recommendation().trialCount, 30);
+  assert.equal(runA.recommendation().trialCount, 43);
   assert.equal(runA.progress().percent, 100);
   // A fresh ads+scope engine reports the larger budget from the start.
-  assert.equal(new core.FinderEngine({ currentSens: 0.5, dpi: 800, mode: "adsScope", seed: 1 }).progress().total, 30);
+  assert.equal(new core.FinderEngine({ currentSens: 0.5, dpi: 800, mode: "adsScope", seed: 1 }).progress().total, 43);
 });
 
 test("synthetic recovery: clean/low noise across 0.05..2.0, DPIs, goals and current sensitivities", () => {
@@ -281,6 +281,17 @@ test("noise/outlier stress: calibrated confidence never says High on a large err
   assert.notEqual(flat.confidenceLabel, "High");
 });
 
+test("uncertainty widens with residual noise and confidence does not overstate noisy fits", () => {
+  const noisy = simulate({ opt: 0.7, noise: 5.0, outlier: 0.10, base: 66 }, { seed: 9001, current: 0.25, goal: "experienced" });
+  // Regression guard from the real-engine noisy recovery session: a sharp local profile next to a
+  // large residual sigma must still widen the displayed range and lower confidence.
+  assert.ok(noisy.uncertainty.seUi >= 0.01 * noisy.uncertainty.sigma - 1e-6);
+  assert.ok(noisy.uncertainty.lowSens <= 0.7 && 0.7 <= noisy.uncertainty.highSens);
+  assert.ok(noisy.uncertainty.lowSens <= noisy.recSens && noisy.recSens <= noisy.uncertainty.highSens);
+  assert.ok(Math.log(noisy.uncertainty.highSens / noisy.uncertainty.lowSens) >= 3.8 * noisy.uncertainty.seUi);
+  assert.notEqual(noisy.confidenceLabel, "High");
+});
+
 test("flat plateau and exact tie keep the current sensitivity", () => {
   const flatObs = [];
   let seq = 0;
@@ -313,23 +324,23 @@ test("flat plateau and exact tie keep the current sensitivity", () => {
   assert.equal(flatRec.improvement.points, 0);
 });
 
-test("ADS & scope: 30-trial flow, blind multipliers, 0.8/1.0/1.2 ADS and 0.8/1.0 scope choices", () => {
+test("ADS & scope: 43-trial flow, blind multipliers, 0.8/1.0/1.2 ADS and 0.8/1.0/1.2 scope choices", () => {
   const scenarios = [
     { prefAds: 0.8, prefScope: 0.8 }, { prefAds: 1.0, prefScope: 1.0 },
-    { prefAds: 1.2, prefScope: 0.8 }, { prefAds: 1.0, prefScope: 1.0 },
-    { prefAds: 0.8, prefScope: 1.0 }, { prefAds: 1.2, prefScope: 1.0 },
+    { prefAds: 1.2, prefScope: 0.8 }, { prefAds: 0.8, prefScope: 1.2 },
+    { prefAds: 0.8, prefScope: 1.2 }, { prefAds: 1.2, prefScope: 1.0 },
   ];
   scenarios.forEach((sc, i) => {
     const opt = i % 2 ? 0.35 : 0.55;
     const rec = simulate({ opt, noise: 0.7, outlier: 0, zoomSlope: 32, prefAds: sc.prefAds, prefScope: sc.prefScope }, {
       seed: 800 + i * 29, goal: i % 2 ? "novice" : "experienced", mode: "adsScope", current: 0.5, dpi: 800,
     });
-    assert.equal(rec.trialCount, 30);
+    assert.equal(rec.trialCount, 43);
     assert.equal(rec.mode, "adsScope");
     assert.equal(rec.ads.multiplier, sc.prefAds, `case ${i} ADS: ${JSON.stringify(rec.ads)}`);
     assert.equal(rec.scoped.multiplier, sc.prefScope, `case ${i} scope: ${JSON.stringify(rec.scoped)}`);
     assert.deepEqual(rec.ads.tested.map((t) => t.multiplier).sort((a, b) => a - b), [0.8, 1, 1.2]);
-    assert.deepEqual(rec.scoped.tested.map((t) => t.multiplier).sort((a, b) => a - b), [0.8, 1]);
+    assert.deepEqual(rec.scoped.tested.map((t) => t.multiplier).sort((a, b) => a - b), [0.8, 1, 1.2]);
     assert.ok(Math.abs(rec.recSens / opt - 1) < 0.12, `hipfire sens ${rec.recSens} vs ${opt}`);
     // Guidance reflects the chosen multipliers and VALORANT zoom formula.
     const expectedAds = core.round3(core.effectiveSens(rec.recSens, rec.ads.multiplier, 1.5));
@@ -350,6 +361,20 @@ test("ADS & scope: 30-trial flow, blind multipliers, 0.8/1.0/1.2 ADS and 0.8/1.0
     { phase: "ads", multiplier: 1.2, score: 55, blindCode: "C" },
   ], "ads", 1.0);
   assert.equal(clear.multiplier, 0.8); assert.equal(clear.defaulted, false); assert.equal(clear.margin, 8);
+  // Repeated blind trials per multiplier are averaged before comparing.
+  const averaged = core.multiplierChoice([
+    { phase: "scope", multiplier: 1.0, score: 70, blindCode: "A" }, { phase: "scope", multiplier: 1.0, score: 60, blindCode: "A" },
+    { phase: "scope", multiplier: 0.8, score: 72, blindCode: "B" }, { phase: "scope", multiplier: 0.8, score: 76, blindCode: "B" },
+    { phase: "scope", multiplier: 1.2, score: 55, blindCode: "C" }, { phase: "scope", multiplier: 1.2, score: 57, blindCode: "C" },
+  ], "scope", 1.0);
+  assert.equal(averaged.multiplier, 0.8); assert.equal(averaged.margin, 9); assert.deepEqual(averaged.tested.map((t) => [t.multiplier, t.score, t.trials]), [[0.8, 74, 2], [1, 65, 2], [1.2, 56, 2]]);
+  // A single low outlier among three tries is ignored by the median.
+  const robust = core.multiplierChoice([
+    { phase: "scope", multiplier: 0.8, score: 80, blindCode: "A" }, { phase: "scope", multiplier: 0.8, score: 82, blindCode: "A" }, { phase: "scope", multiplier: 0.8, score: 35, blindCode: "A" },
+    { phase: "scope", multiplier: 1.0, score: 69, blindCode: "B" }, { phase: "scope", multiplier: 1.0, score: 71, blindCode: "B" }, { phase: "scope", multiplier: 1.0, score: 73, blindCode: "B" },
+    { phase: "scope", multiplier: 1.2, score: 58, blindCode: "C" }, { phase: "scope", multiplier: 1.2, score: 60, blindCode: "C" }, { phase: "scope", multiplier: 1.2, score: 59, blindCode: "C" },
+  ], "scope", 1.0);
+  assert.equal(robust.multiplier, 0.8); assert.equal(robust.tested.find((t) => t.multiplier === 0.8).score, 80); assert.equal(robust.margin, 9);
   // Hipfire-only mode reports current ADS/scoped values but does not test multipliers.
   const hip = simulate({ opt: 0.4, noise: 1.0, outlier: 0 }, { seed: 4321, current: 0.5, mode: "hipfire" });
   assert.equal(hip.trialCount, 25);

@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T03:03:59.705Z",
-  "port": 9239,
+  "when": "2026-12-24T05:57:11.226Z",
+  "port": 9251,
   "passed": 7,
   "total": 7,
   "results": [
@@ -65,16 +65,16 @@
       "name": "shooting: aiming at the bot and firing registers hits",
       "ok": true,
       "detail": {
-        "attempt": 4,
-        "before": "SCORE | 0 | TIME | 4:52 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 513 | FPS",
-        "after": "SCORE | 0 | TIME | 4:52 | HIT RATE | 20% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 516 | FPS",
-        "hitRatePct": 20,
+        "attempt": 3,
+        "before": "SCORE | 0 | TIME | 4:51 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 184 | FPS",
+        "after": "SCORE | 0 | TIME | 4:51 | HIT RATE | 25% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 182 | FPS",
+        "hitRatePct": 25,
         "aim": {
-          "botId": 4415,
-          "bx": 0.005565352161203995,
-          "by": 0.007879523367342245,
-          "yaw": -117.56466076989538,
-          "pitch": -16.968000000000004
+          "botId": 3919,
+          "bx": -0.06137380021870789,
+          "by": -0.06454064645079698,
+          "yaw": -113.28066076989535,
+          "pitch": -16.099999999999998
         }
       }
     },
@@ -83,7 +83,7 @@
       "ok": true,
       "detail": {
         "preCard": "A Main attackAscentPre-aim",
-        "excerpt": "SCORE | 0 | TIME | 0:00 | HIT RATE | — | Reloading | ∞ | 50 | 50 | 100 | N CHANGE AGENT · B BUY MENU | VALORANT TRAINING · COMPLETE | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Time 60.0s · No shots fired this run | TIME'S UP | Time ran out · 14 left standing | 0 pts | Your first time on this task | New personal best | 0% | You just set a new record. | Last 1 runs | Play two more runs to see your trend. | Pre-aim score |"
+        "excerpt": "SCORE | 0 | TIME | 0:00 | HIT RATE | — | Reloading | ∞ | 50 | 50 | 100 | N CHANGE AGENT · B BUY MENU | TIME'S UP | TIME RAN OUT · 14 LEFT STANDING | VALORANT TRAINING · COMPLETE | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Time 60.0s · No shots fired this run | TIME'S UP | Time ran out · 14 left standing | 0 pts | Your first time on this task | New personal best | 0% | You just set a new record. | Last 1 runs | Play two "
       }
     }
   ]
