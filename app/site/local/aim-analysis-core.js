@@ -507,12 +507,19 @@
       const a = list.map(fn).filter((v) => Number.isFinite(v));
       return a.length ? roundTo(mean(a), digits) : null;
     };
-    const timingSummary = (list) => ({
-      avgTimeToFirstHitMs: avgFinite(list, (k) => k.timeToFirstHitMs),
-      avgFirstShotToFirstHitMs: avgFinite(list, (k) => k.firstShotToFirstHitMs),
-      avgFirstHitToKillMs: avgFinite(list, (k) => k.firstHitToKillMs),
-      avgSeenToFirstShotMs: avgFinite(list, (k) => k.seenToFirstShotMs),
-    });
+    const timingSummary = (list) => {
+      // Pre-aim hold only counts kills that actually began with a quiet hold (0 ms means no hold).
+      const holds = list.map((k) => Number(k.preAimHoldMs)).filter((v) => Number.isFinite(v) && v > 0);
+      return {
+        avgTimeToFirstHitMs: avgFinite(list, (k) => k.timeToFirstHitMs),
+        avgFirstShotToFirstHitMs: avgFinite(list, (k) => k.firstShotToFirstHitMs),
+        avgFirstHitToKillMs: avgFinite(list, (k) => k.firstHitToKillMs),
+        avgSeenToFirstShotMs: avgFinite(list, (k) => k.seenToFirstShotMs),
+        avgFirstSeenErrorDeg: avgFinite(list, (k) => k.firstSeenErrorDeg, 3),
+        preAimHoldKills: holds.length,
+        avgPreAimHoldMs: holds.length ? roundTo(mean(holds), 1) : null,
+      };
+    };
     const killSet = (list) => {
       const approaches = list.map((k) => k.approach).filter((a) => a && a.valid !== false);
       const meanOf = (fn) => { const a = approaches.map(fn).filter((v) => Number.isFinite(v)); return a.length ? roundTo(mean(a), 3) : null; };

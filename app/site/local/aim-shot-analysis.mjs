@@ -597,7 +597,7 @@ export function createShotAnalysisTracker(helpers) {
   // starts at the end of that quiet run.  Later pauses / corrections stay in the path.
   function trimApproachStart(samples, tickSeconds, radiusDeg) {
     const n = samples.length;
-    if (n < 12) return samples;
+    if (n < 12) return { samples, holdMs: 0, trimmed: false };
     const speed = new Array(n).fill(0);
     for (let i = 1; i < n; i++) {
       const dt = (samples[i].tick - samples[i - 1].tick) * tickSeconds;
@@ -613,9 +613,13 @@ export function createShotAnalysisTracker(helpers) {
     if (quietEnd + 1 >= QUIET_TICKS && quietEnd < n - 2) {
       let after = 0;
       for (let k = quietEnd + 1; k < n; k++) after += Math.hypot(samples[k].x - samples[k - 1].x, samples[k].y - samples[k - 1].y);
-      if (after >= Math.max(0.25, (Number(radiusDeg) || 0) * 0.25)) return samples.slice(quietEnd);
+      if (after >= Math.max(0.25, (Number(radiusDeg) || 0) * 0.25)) {
+        const cut = samples.slice(quietEnd);
+        const holdMs = (cut[0].tick - samples[0].tick) * tickSeconds * 1000;
+        return { samples: cut, holdMs: core.roundTo(holdMs, 1), trimmed: true };
+      }
     }
-    return samples;
+    return { samples, holdMs: 0, trimmed: false };
   }
 
   function finalizeKill(rec) {
@@ -624,8 +628,15 @@ export function createShotAnalysisTracker(helpers) {
     const startLimit = Math.max(rec.seenTick ?? rec.firstShotTick ?? t, t - KILL_WINDOW_TICKS, all[0]?.tick ?? t);
     const windowed = all.filter((s) => s.tick >= startLimit && s.tick <= t);
     const effectiveRadius = Math.max(Number(rec.killEnemyRadiusDeg) || 0, Number(rec.killHeadRadiusDeg) || 0);
-    const samples = trimApproachStart(windowed, ts, effectiveRadius);
+    const trimmed = trimApproachStart(windowed, ts, effectiveRadius);
+    const samples = trimmed.samples;
     const trailSamples = effectiveRadius > 0 ? samples.map((s) => ({ ...s, radiusDeg: effectiveRadius })) : samples;
+    const firstSeenRef = rec.seenTick ?? rec.sightedTick ?? null;
+    let firstSeenSample = null;
+    if (firstSeenRef !== null) {
+      for (const s of all) if (s.tick >= firstSeenRef && (!firstSeenSample || s.tick < firstSeenSample.tick)) firstSeenSample = s;
+    }
+    const firstSeenErrorDeg = firstSeenSample ? core.roundTo(Math.hypot(firstSeenSample.x, firstSeenSample.y), 3) : null;
     const approach = core.analyzeAimPath(trailSamples, { tickSeconds: ts, killTick: t, radiusDeg: effectiveRadius > 0 ? effectiveRadius : undefined });
     const trail = core.downsampleTrail(trailSamples, { tickSeconds: ts, killTick: t, maxPoints: 40 });
     const shotsForKill = shots.filter((s) => s.targetKey === rec.key && (s.kind === "hit" || s.kind === "miss"));
@@ -672,6 +683,8 @@ export function createShotAnalysisTracker(helpers) {
       sightToFirstHitMs: diffMs(firstSightedTick, firstHitTick),
       firstShotToFirstHitMs: diffMs(firstShotTick, firstHitTick),
       firstHitToKillMs: diffMs(firstHitTick, t),
+      firstSeenErrorDeg,
+      preAimHoldMs: trimmed.holdMs,
       timeToKillMs: diffMs(firstShotTick, t),
       acquisitionMs: diffMs(firstSeenTick, t),
       targetMoving: rec.killMoving === true,

@@ -363,6 +363,8 @@
             <div><span>Shot → kill</span><b>${ms(kill.timeToKillMs)}</b></div>
             <div><span>Seen → 1st hit</span><b>${ms(kill.timeToFirstHitMs)}</b></div>
             <div><span>1st hit → kill</span><b>${ms(kill.firstHitToKillMs)}</b></div>
+            <div><span>First-seen error</span><b>${kill.firstSeenErrorDeg == null ? "–" : `${num(kill.firstSeenErrorDeg, 2)}°`}</b></div>
+            <div><span>Pre-aim hold</span><b>${kill.preAimHoldMs == null ? "–" : ms(kill.preAimHoldMs)}</b></div>
             <div><span>Aim duration</span><b>${ms(a.durationMs)}</b></div>
             <div><span>Path length</span><b>${num(a.pathDeg, 2)}°</b></div>
             <div><span>Path efficiency</span><b>${num(a.straightnessPct, 0)}%</b></div>
@@ -374,7 +376,7 @@
             <div><span>Final error (head)</span><b>${num(a.finalErrorDeg, 2)}°</b></div>
             <div><span>Enemy radius</span><b>${num(a.targetRadiusDeg, 2)}°</b></div>
           </div>
-          <p class="es-aa-kill-line">Entered from <b>${esc(core.directionLabel(a.entryDirection || "center"))}</b> at ${num(a.startErrorDeg, 2)}°, peak ${num(a.peakSpeedDegPerSec, 0)}°/s, ${a.corrections ?? 0} readjustment${(a.corrections ?? 0) === 1 ? "" : "s"} · ${a.stop === "on" ? "settled inside enemy silhouette" : a.stop === "over" ? "overshot past the enemy" : "stopped before the enemy"}${kill.firstSeenSec != null ? ` · first seen ${num(kill.firstSeenSec, 2)}s` : ""}${kill.timeToFirstHitMs != null ? ` · 1st hit ${Math.round(kill.timeToFirstHitMs)} ms after seen` : ""}${kill.firstHitToKillMs != null ? ` · kill ${Math.round(kill.firstHitToKillMs)} ms after 1st hit` : ""}${kill.trueAimEligible === false ? " · excluded from true-aim path aggregate" : ""}.</p>
+          <p class="es-aa-kill-line">Entered from <b>${esc(core.directionLabel(a.entryDirection || "center"))}</b> at ${num(a.startErrorDeg, 2)}°, peak ${num(a.peakSpeedDegPerSec, 0)}°/s, ${a.corrections ?? 0} readjustment${(a.corrections ?? 0) === 1 ? "" : "s"} · ${a.stop === "on" ? "settled inside enemy silhouette" : a.stop === "over" ? "overshot past the enemy" : "stopped before the enemy"}${kill.firstSeenSec != null ? ` · first seen ${num(kill.firstSeenSec, 2)}s${kill.firstSeenErrorDeg != null ? ` (${num(kill.firstSeenErrorDeg, 2)}° off target)` : ""}` : ""}${Number(kill.preAimHoldMs) > 0 ? ` · held ${Math.round(kill.preAimHoldMs)} ms before moving` : ""}${kill.timeToFirstHitMs != null ? ` · 1st hit ${Math.round(kill.timeToFirstHitMs)} ms after seen` : ""}${kill.firstHitToKillMs != null ? ` · kill ${Math.round(kill.firstHitToKillMs)} ms after 1st hit` : ""}${kill.trueAimEligible === false ? " · excluded from true-aim path aggregate" : ""}.</p>
         </div>
       </div>
     </article>`;
@@ -502,7 +504,7 @@
 
       <section class="es-aa-section" aria-label="Aim path to each kill">
         <div class="es-aa-section-head"><h4>Aim path to each kill</h4><span class="es-aa-section-meta">${kills.count ?? 0} kills · ${kills.withPath ?? 0} with path · ${num(kills.avgPathDeg, 1)}° avg · ${kills.overshootCount ?? 0} over / ${kills.undershootCount ?? 0} under</span></div>
-        <p class="es-aa-note">Trails show crosshair error relative to the target head centre (+right / +above, degrees) from the start of the approach to the kill shot; the shaded circle is the whole enemy silhouette. Readjustments count real direction reversals after light smoothing.</p>
+        <p class="es-aa-note">Trails show crosshair error relative to the target head centre (+right / +above, degrees) from the start of the approach to the kill shot; the shaded circle is the whole enemy silhouette. Readjustments count real direction reversals after light smoothing. First-seen error is the crosshair-to-target angle when the enemy first became visible; pre-aim hold is the quiet time before the approach moved.</p>
         <div class="es-aa-kills" data-aa-kills>${killCards}</div>
       </section>
 

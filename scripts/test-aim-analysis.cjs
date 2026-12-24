@@ -138,8 +138,8 @@ test("core: round summary separates spares, miss directions, noise and kill path
   ];
   const approach = { valid: true, durationMs: 400, pathDeg: 12, straightnessPct: 85, corrections: 2, xCorrections: 1, yCorrections: 1, overshootDeg: 0.8, undershootDeg: 0, stop: "on", finalErrorDeg: 0.2, settleMs: 90, peakSpeedDegPerSec: 600, meanSpeedDegPerSec: 30, targetRadiusDeg: 5, entryDirection: "left", startErrorDeg: 12 };
   const kills = [
-    { shots: 1, timeToKillMs: 0, acquisitionMs: 500, timeToFirstHitMs: 180, firstShotToFirstHitMs: 0, firstHitToKillMs: 0, seenToFirstShotMs: 180, recoilHeavyShots: 0, blindedShots: 0, firstShotKill: true, headshot: false, targetMoving: false, targetSpeedMps: 0, approach },
-    { shots: 3, timeToKillMs: 420, acquisitionMs: 800, timeToFirstHitMs: 520, firstShotToFirstHitMs: 320, firstHitToKillMs: 200, seenToFirstShotMs: 200, recoilHeavyShots: 1, blindedShots: 0, firstShotKill: false, headshot: true, targetMoving: true, targetSpeedMps: 3.0, approach: { ...approach, stop: "over", corrections: 1, straightnessPct: 70, settleMs: null } },
+    { shots: 1, timeToKillMs: 0, acquisitionMs: 500, timeToFirstHitMs: 180, firstShotToFirstHitMs: 0, firstHitToKillMs: 0, seenToFirstShotMs: 180, firstSeenErrorDeg: 2.5, preAimHoldMs: 150, recoilHeavyShots: 0, blindedShots: 0, firstShotKill: true, headshot: false, targetMoving: false, targetSpeedMps: 0, approach },
+    { shots: 3, timeToKillMs: 420, acquisitionMs: 800, timeToFirstHitMs: 520, firstShotToFirstHitMs: 320, firstHitToKillMs: 200, seenToFirstShotMs: 200, firstSeenErrorDeg: 0.5, preAimHoldMs: 0, recoilHeavyShots: 1, blindedShots: 0, firstShotKill: false, headshot: true, targetMoving: true, targetSpeedMps: 3.0, approach: { ...approach, stop: "over", corrections: 1, straightnessPct: 70, settleMs: null } },
   ];
   const sum = core.summarizeRound({ shots, kills });
   assert.equal(sum.shots.total, 7);
@@ -230,9 +230,16 @@ test("core: round summary separates spares, miss directions, noise and kill path
   close(sum.kills.avgFirstHitToKillMs, 100, 0.1);
   close(sum.kills.avgFirstShotToFirstHitMs, 160, 0.1);
   close(sum.kills.avgSeenToFirstShotMs, 190, 0.1);
+  // First-seen error (crosshair-to-target angle at sight) and pre-aim hold (quiet time before moving).
+  close(sum.kills.avgFirstSeenErrorDeg, 1.5, 0.001);
+  assert.equal(sum.kills.preAimHoldKills, 1);
+  close(sum.kills.avgPreAimHoldMs, 150, 0.1);
   assert.equal(sum.kills.trueAim.count, 1);
   close(sum.kills.trueAim.avgTimeToFirstHitMs, 180, 0.1);
   close(sum.kills.trueAim.avgFirstHitToKillMs, 0, 0.1);
+  close(sum.kills.trueAim.avgFirstSeenErrorDeg, 2.5, 0.001);
+  assert.equal(sum.kills.trueAim.preAimHoldKills, 1);
+  close(sum.kills.trueAim.avgPreAimHoldMs, 150, 0.1);
   assert.equal(sum.kills.trueAim.avgStraightnessPct, 85);
   assert.equal(sum.kills.trueAim.totalCorrections, 2);
   assert.equal(sum.kills.excludedMoving, 1);
@@ -400,6 +407,9 @@ test("worker tracker: hits, spare after kill, four miss directions and per-kill 
   close(res.kills[0].timeToFirstHitMs, 242.2, 0.1);
   close(res.kills[0].firstHitToKillMs, 0, 0.1);
   close(res.kills[0].firstShotToFirstHitMs, 0, 0.1);
+  // First-seen error is captured from the trail at first sight; kill A starts moving immediately (no hold).
+  assert.ok(res.kills[0].firstSeenErrorDeg > 3 && res.kills[0].firstSeenErrorDeg < 4, "kill A first-seen error " + res.kills[0].firstSeenErrorDeg);
+  assert.equal(res.kills[0].preAimHoldMs, 0);
   assert.equal(res.kills[0].sprayAffected, false);
   assert.equal(res.kills[0].trueAimEligible, true);
   assert.ok(res.kills[0].trail.length >= 2);
@@ -417,6 +427,9 @@ test("worker tracker: hits, spare after kill, four miss directions and per-kill 
   close(res.kills[1].timeToFirstHitMs, 312.5, 0.1);
   close(res.kills[1].firstShotToFirstHitMs, 78.1, 0.1);
   close(res.kills[1].firstHitToKillMs, 0, 0.1);
+  // Kill B was aimed at the spawn point for 29 quiet ticks before the misses (pre-aim hold).
+  assert.ok(res.kills[1].firstSeenErrorDeg != null && res.kills[1].firstSeenErrorDeg < 0.05, "kill B first-seen error " + res.kills[1].firstSeenErrorDeg);
+  close(res.kills[1].preAimHoldMs, 29 * TS * 1000, 0.2);
   assert.equal(res.kills[1].trueAimEligible, true);
   // Every enemy life carries first-seen / first-hit / kill timing (not only kills).
   assert.equal(res.targets.length, 2);

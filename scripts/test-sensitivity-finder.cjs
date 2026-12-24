@@ -599,6 +599,13 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   const driftRec = core.buildRecommendation(driftState);
   assert.ok(driftRec.noise.driftFlag === true, "drift flag " + driftRec.noise.driftPoints);
   assert.ok(driftRec.noise.driftPoints > 4, "drift points " + driftRec.noise.driftPoints);
+  // Session drift lowers confidence through a bounded driftFactor and is exported for transparency.
+  assert.ok(driftRec.noise.driftThreshold > 0);
+  assert.ok(driftRec.noise.driftFactor < 1 && driftRec.noise.driftFactor >= 0.7, "drift factor " + driftRec.noise.driftFactor);
+  assert.equal(strong.noise.driftFlag, false);
+  assert.equal(strong.noise.driftFactor, 1);
+  assert.ok(driftRec.confidence < strong.confidence, `drift confidence ${driftRec.confidence} should drop below ${strong.confidence}`);
+  assert.equal(driftRec.noise.confidence, driftRec.confidence);
 
   // Weak confirmation cannot support a drifted fit: keep the current sensitivity and say so.
   const weak = core.buildRecommendation(stateFor(52, 50));

@@ -1,12 +1,12 @@
 {
-  "when": "2026-12-24T19:31:48.198Z",
+  "when": "2026-12-24T20:00:01.132Z",
   "appImage": {
     "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-    "bytes": 2051434473,
+    "bytes": 2051430316,
     "mib": 1956.4,
-    "sha256": "12f25eea3bd20d62c2dd1154fdc2878d9c9789defcd7ff95e1cb6533ecd69e84"
+    "sha256": "5eb9bb3b5818db02df6ed6ad2301939b1e536dc9be8bb5e62b7fe9304029e31f"
   },
-  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation, per-trial log, noise/drift diagnostics, evidence-weighted trials and centre-aim precision data (LINUX.md §8-§9)",
+  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation, per-trial log, noise/drift diagnostics, drift-aware confidence, evidence-weighted trials and centre-aim precision data (LINUX.md §8-§9)",
   "codeChanges": [
     "worker shot analysis: app/site/local/aim-analysis-core.js + aim-shot-analysis.mjs wired via app/linux-main.cjs",
     "persistence/UI: app/aim-analysis.js + aim-analysis.css (Tools > Aim Analysis, results card, es-aim-analysis-v1)",
@@ -17,7 +17,9 @@
     "Finder per-trial log/export with phase/code/task/sens/score/coaching metrics; keep-current primary action and blind-tested chip",
     "Finder noise diagnostics: residual scatter/outlier summary, per-trial fit residual/noisy flags, low-confidence noise explanations in UI and share text",
     "Centre-relative crosshair aim error on every aimed shot (hits included), true-aim precision summary (mean/median error, bias, first-shot), surfaced in Aim Analysis and Finder trial/per-task metrics",
-    "Evidence-weighted trial fit (kills/shots/frames reliability x phase weight) and residual session-drift diagnostic (driftPoints/driftFlag) with honest low-confidence explanations; blind-tested chip source fix"
+    "Evidence-weighted trial fit (kills/shots/frames reliability x phase weight) and residual session-drift diagnostic (driftPoints/driftFlag) with honest low-confidence explanations; blind-tested chip source fix",
+    "First-seen error (crosshair-to-target angle at first sight) and pre-aim hold (quiet time before the approach moves) per kill and aggregated on all-kill/true-aim summaries, surfaced in Aim Analysis kill cards",
+    "Drift-aware Finder confidence: flagged residual session drift applies a bounded driftFactor (0.70-0.86) to confidence, exported with driftThreshold and explained in UI/share coaching text"
   ],
   "feelParity": "No changes to movement, weapon handling, recoil/spread, abilities, scenarios or rendering; worker only observes existing snapshots/events. Existing lives shape unchanged; shotAnalysis added alongside.",
   "cleanup": "Removed legacy third-party social, donation and supporter UI, old-owner branding/links, bundled docs/changelog and the old workshop backend URL; rebuilt and revalidated on the cleanup build.",
@@ -41,9 +43,9 @@
       "file": "benchmarks/linux-aim-analysis-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051434473,
+        "bytes": 2051430316,
         "mib": 1956.4,
-        "sha256": "12f25eea3bd20d62c2dd1154fdc2878d9c9789defcd7ff95e1cb6533ecd69e84"
+        "sha256": "5eb9bb3b5818db02df6ed6ad2301939b1e536dc9be8bb5e62b7fe9304029e31f"
       }
     },
     "finderE2E": {
@@ -53,9 +55,9 @@
       "file": "benchmarks/linux-finder-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051434473,
+        "bytes": 2051430316,
         "mib": 1956.4,
-        "sha256": "12f25eea3bd20d62c2dd1154fdc2878d9c9789defcd7ff95e1cb6533ecd69e84"
+        "sha256": "5eb9bb3b5818db02df6ed6ad2301939b1e536dc9be8bb5e62b7fe9304029e31f"
       }
     },
     "realDesktopFinderUiRecheck": {

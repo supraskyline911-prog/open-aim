@@ -799,6 +799,42 @@
     // Wide residual noise makes model bias/tails more likely even when the local profile looks sharp.
     const seUi = Math.sqrt((1.15 * seLog) ** 2 + 0.035 ** 2 + (0.07 * boundaryProx) ** 2 + (0.01 * sigma) ** 2);
     const ciSpan = clamp(2.0 * seUi, 0.04, 1.3);
+    // Residual/noise diagnostics: how far each counted trial sits from the fitted curve. Outlier
+    // trials are reported (never hidden) so noise is visible in feedback and exports.
+    const residualById = new Map();
+    let outlierCount = 0, maxAbsResidual = 0;
+    const outlierThreshold = 2.2 * Math.max(0.5, sigma);
+    if (fit && obs.length) {
+      for (const o of obs) {
+        const predicted = fit.predict(Math.log(clampSens(o.sens)), o.taskId);
+        const residual = Number(o.score) - predicted;
+        residualById.set(o.id, { predicted: round3(predicted), residual: round3(residual) });
+        maxAbsResidual = Math.max(maxAbsResidual, Math.abs(residual));
+        if (Math.abs(residual) > outlierThreshold) outlierCount += 1;
+      }
+    }
+    // Residual drift over trial order: positive = scores improved beyond the fixed learning correction
+    // (warm-up/learning), negative = late-session drop (fatigue). Reported honestly when material,
+    // and it lowers confidence so a drifting session is never presented as a precise optimum.
+    let driftPoints = 0, driftFlag = false, driftThreshold = 0, driftFactor = 1;
+    const driftObs = obs.map((o) => {
+      const r = residualById.get(o.id);
+      return r ? { seq: Number.isFinite(o.seq) ? Number(o.seq) : 0, res: r.residual } : null;
+    }).filter(Boolean);
+    if (driftObs.length >= 6) {
+      const mx = mean(driftObs.map((d) => d.seq)), my = mean(driftObs.map((d) => d.res));
+      let num = 0, den = 0;
+      for (const d of driftObs) { const dx = d.seq - mx; num += dx * (d.res - my); den += dx * dx; }
+      const seqs = driftObs.map((d) => d.seq);
+      const span = Math.max(...seqs) - Math.min(...seqs);
+      driftPoints = round3(den > 0 ? (num / den) * span : 0);
+      driftThreshold = Math.max(4, sigma * 0.5);
+      driftFlag = Math.abs(driftPoints) > driftThreshold;
+    }
+    if (driftFlag) {
+      const excess = clamp((Math.abs(driftPoints) - driftThreshold) / Math.max(4, sigma), 0, 1);
+      driftFactor = clamp(0.86 - 0.16 * excess, 0.70, 0.86);
+    }
     // Confidence is calibrated against the expected peak-location error: high only when the profile
     // uncertainty is small enough that the recommendation is very likely within ~10% of the peak.
     const accuracyScore = clamp(1 - (seUi - 0.04) / 0.15, 0, 1);
@@ -808,7 +844,7 @@
     const edgePenalty = (fit && (fit.optimumLog <= BOUNDS.lo + 0.03 || fit.optimumLog >= BOUNDS.hi - 0.03)) ? 0.88 : 1;
     const fitQuality = 0.82 + 0.18 * clamp(((fit?.r2 ?? 0) - 0.55) / 0.4, 0, 1);
     const sampleFactor = 0.92 + 0.08 * clamp((obs.length - 10) / 12, 0, 1);
-    const rawConfidence = 100 * accuracyScore * fitQuality * confirmFactor * edgePenalty * sampleFactor;
+    const rawConfidence = 100 * accuracyScore * fitQuality * confirmFactor * edgePenalty * sampleFactor * driftFactor;
     const confidence = Math.round(clamp(rawConfidence, 5, 97));
     const confidenceLabel = confidence >= 82 ? "High" : confidence >= 55 ? "Medium" : "Low";
     // Coaching gate: a Low-confidence result without a clearly winning head-to-head confirmation keeps current.
@@ -879,36 +915,6 @@
       blindGroups.set(key, g);
     }
     const blindKey = [...blindGroups.values()].map((g) => ({ ...g, meanScore: g.scoreCount ? round3(g.scoreSum / g.scoreCount) : null, scoreSum: undefined, scoreCount: undefined }));
-    // Residual/noise diagnostics: how far each counted trial sits from the fitted curve. Outlier
-    // trials are reported (never hidden) so noise is visible in feedback and exports.
-    const residualById = new Map();
-    let outlierCount = 0, maxAbsResidual = 0;
-    const outlierThreshold = 2.2 * Math.max(0.5, sigma);
-    if (fit && obs.length) {
-      for (const o of obs) {
-        const predicted = fit.predict(Math.log(clampSens(o.sens)), o.taskId);
-        const residual = Number(o.score) - predicted;
-        residualById.set(o.id, { predicted: round3(predicted), residual: round3(residual) });
-        maxAbsResidual = Math.max(maxAbsResidual, Math.abs(residual));
-        if (Math.abs(residual) > outlierThreshold) outlierCount += 1;
-      }
-    }
-    // Residual drift over trial order: positive = scores improved beyond the fixed learning correction
-    // (warm-up/learning), negative = late-session drop (fatigue). Reported honestly when material.
-    let driftPoints = 0, driftFlag = false;
-    const driftObs = obs.map((o) => {
-      const r = residualById.get(o.id);
-      return r ? { seq: Number.isFinite(o.seq) ? Number(o.seq) : 0, res: r.residual } : null;
-    }).filter(Boolean);
-    if (driftObs.length >= 6) {
-      const mx = mean(driftObs.map((d) => d.seq)), my = mean(driftObs.map((d) => d.res));
-      let num = 0, den = 0;
-      for (const d of driftObs) { const dx = d.seq - mx; num += dx * (d.res - my); den += dx * dx; }
-      const seqs = driftObs.map((d) => d.seq);
-      const span = Math.max(...seqs) - Math.min(...seqs);
-      driftPoints = round3(den > 0 ? (num / den) * span : 0);
-      driftFlag = Math.abs(driftPoints) > Math.max(4, sigma * 0.5);
-    }
     const driftText = driftFlag ? `, session drift ${driftPoints > 0 ? "+" : ""}${driftPoints} pts (warm-up/fatigue)` : "";
     // Complete per-trial record for coaching/trends and export (blind code kept; no hidden interpretation).
     const trialMetricKeys = ["duration", "hits", "shots", "kills", "accuracyPct", "rawAccuracyPct", "effectiveShots", "spares", "spareAfterKill",
@@ -941,7 +947,8 @@
       residualSigma: round3(sigma), r2: round3(fit?.r2 ?? 0), outlierCount,
       outlierThreshold: round3(outlierThreshold), maxAbsResidual: round3(maxAbsResidual),
       profileUncertaintyPct: round3(seUi * 100), rangeLowSens: ciLow, rangeHighSens: ciHigh,
-      driftPoints, driftFlag, scoredTrials: obs.length, totalTrials: s.trials.length, confidence, confidenceLabel,
+      driftPoints, driftFlag, driftThreshold: round3(driftThreshold), driftFactor: round3(driftFactor),
+      scoredTrials: obs.length, totalTrials: s.trials.length, confidence, confidenceLabel,
     };
     return {
       version: VERSION, sessionId: s.id, createdAt: s.createdAt, finishedAt: new Date().toISOString(), goal: s.goal, mode: s.mode,
@@ -961,7 +968,7 @@
             : "Kept current sensitivity because the evidence did not justify changing it.")
           : confidenceLabel === "Low"
             ? `Low confidence: the blind confirmation favored the tested candidate over current, but the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, R² ${round3(fit?.r2 ?? 0)}, ${outlierCount} noisy trial(s)${driftText}). Consider retesting or using Undo.`
-            : "Apply only if the result feels right; Undo is always available.",
+            : "Apply only if the result feels right; Undo is always available." + (driftFlag ? " Session drift was detected — retest when fresh to confirm." : ""),
       },
       ads: guidance.ads, scoped: guidance.scoped, guidance,
       curve: buildCurve(fit, obs.map((o) => ({ ...o, goal: s.goal })), s.currentSens, recSens),
