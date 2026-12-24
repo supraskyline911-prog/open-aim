@@ -388,6 +388,9 @@ test("ADS & scope: 43-trial flow, blind multipliers, 0.8/1.0/1.2 ADS and 0.8/1.0
     assert.ok(Math.abs(rec.ads.effective.guardian - expectedAds) < 1e-3);
     assert.ok(Math.abs(rec.scoped.effective.operatorFirst - core.round3(core.effectiveSens(rec.recSens, rec.scoped.multiplier, 2.5))) < 1e-3);
     assert.ok(rec.ads.note.length > 10 && rec.scoped.note.length > 10);
+    assert.ok(Number.isFinite(rec.ads.noise) && typeof rec.ads.noisy === "boolean" && Number.isFinite(rec.ads.minMargin));
+    assert.ok(Number.isFinite(rec.scoped.noise) && typeof rec.scoped.noisy === "boolean" && Number.isFinite(rec.scoped.minMargin));
+    assert.ok(rec.ads.tested.every((t) => Number.isFinite(t.mad) && Number.isFinite(t.range)));
   });
   // Near-ties keep the VALORANT default multiplier 1.0 (explicit tie handling).
   const tie = core.multiplierChoice([
@@ -789,6 +792,40 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.match(diffCmp.note, /Treat a single-session change as a test and retest before committing/);
   assert.match(core.formatShareText({ ...strong, historyComparison: agreeCmp }), /Trend: Agrees with 2 of 2 previous Experienced hipfire sessions/);
   assert.doesNotMatch(core.formatShareText({ ...strong, historyComparison: emptyCmp }), /Trend:/);
+
+  // Noise-aware ADS/scope multiplier choice: clean medians win normally; high trial scatter raises
+  // the win threshold, blocks small noisy edges (keeping 1.00), and never yields Medium confidence.
+  const zoomTrials = (phase, data) => Object.entries(data).flatMap(([m, scores]) => scores.map((score, i) => ({ phase, multiplier: Number(m), score, blindCode: ["A", "B", "C"][i % 3], valid: true })));
+  const cleanZoom = core.multiplierChoice(zoomTrials("ads", { 0.8: [70, 72, 68], 1.0: [60, 58, 62], 1.2: [55, 57, 53] }), "ads", 1.0);
+  assert.equal(cleanZoom.multiplier, 0.8); assert.equal(cleanZoom.defaulted, false); assert.equal(cleanZoom.noisy, false); assert.equal(cleanZoom.blockedByNoise, false);
+  assert.equal(cleanZoom.confidence, "Medium"); assert.equal(cleanZoom.noise, 2); assert.equal(cleanZoom.minMargin, 4.5);
+  assert.ok(cleanZoom.tested.every((t) => Number.isFinite(t.mad) && Number.isFinite(t.min) && Number.isFinite(t.max) && Number.isFinite(t.range)));
+  const cleanKeep = core.multiplierChoice(zoomTrials("ads", { 0.8: [50, 52, 49], 1.0: [60, 58, 62], 1.2: [55, 57, 53] }), "ads", 1.0);
+  assert.equal(cleanKeep.multiplier, 1.0); assert.equal(cleanKeep.defaulted, true); assert.equal(cleanKeep.noisy, false); assert.equal(cleanKeep.confidence, "Medium");
+  const noisyBlocked = core.multiplierChoice(zoomTrials("ads", { 0.8: [80, 66, 50], 1.0: [60, 58, 62], 1.2: [55, 57, 53] }), "ads", 1.0);
+  assert.equal(noisyBlocked.bestAlt, 0.8); assert.equal(noisyBlocked.margin, 6); assert.equal(noisyBlocked.noisy, true);
+  assert.equal(noisyBlocked.noise, 14); assert.equal(noisyBlocked.minMargin, 8); assert.equal(noisyBlocked.blockedByNoise, true);
+  assert.equal(noisyBlocked.multiplier, 1.0); assert.equal(noisyBlocked.defaulted, true); assert.equal(noisyBlocked.confidence, "Low");
+  assert.equal(noisyBlocked.tested.find((t) => t.multiplier === 0.8).mad, 14);
+  const noisyBigWin = core.multiplierChoice(zoomTrials("scope", { 0.8: [95, 88, 40], 1.0: [60, 58, 62], 1.2: [55, 57, 53] }), "scope", 1.0);
+  assert.equal(noisyBigWin.multiplier, 0.8); assert.equal(noisyBigWin.noisy, true); assert.equal(noisyBigWin.blockedByNoise, false);
+  assert.equal(noisyBigWin.confidence, "Low"); assert.equal(noisyBigWin.noise, 7); assert.equal(noisyBigWin.minMargin, 7);
+  // Noisy zoom trials flow into the recommendation with honest notes and flags.
+  const zoomState = stateFor(80, 50);
+  zoomState.mode = "adsScope";
+  const addZoom = (phase, data) => {
+    let id = 20000;
+    for (const [m, scores] of Object.entries(data)) for (const score of scores) zoomState.trials.push({ id: id++, phase, taskId: "ads", sens: 0.5, multiplier: Number(m), zoom: true, zoomKind: "ads", score, valid: true, counted: false, blindCode: "A" });
+  };
+  addZoom("ads", { 0.8: [80, 66, 50], 1.0: [60, 58, 62], 1.2: [55, 57, 53] });
+  addZoom("scope", { 0.8: [70, 72, 68], 1.0: [60, 58, 62], 1.2: [55, 57, 53] });
+  const zoomRec = core.buildRecommendation(zoomState);
+  assert.equal(zoomRec.ads.blockedByNoise, true); assert.equal(zoomRec.ads.multiplier, 1); assert.equal(zoomRec.ads.noisy, true);
+  assert.equal(zoomRec.ads.noise, 14); assert.equal(zoomRec.ads.confidence, "Low");
+  assert.match(zoomRec.ads.note, /Trial scatter was high \(MAD 14 pts\)/);
+  assert.match(zoomRec.ads.note, /safer 1\.00 default was kept/);
+  assert.equal(zoomRec.scoped.blockedByNoise, false); assert.equal(zoomRec.scoped.multiplier, 0.8); assert.equal(zoomRec.scoped.noisy, false);
+  assert.equal(zoomRec.scoped.confidence, "Medium"); assert.equal(zoomRec.scoped.noise, 2); assert.equal(zoomRec.scoped.minMargin, 4.5);
 
   // Weak confirmation cannot support a drifted fit: keep the current sensitivity and say so.
   const weak = core.buildRecommendation(stateFor(52, 50));

@@ -767,7 +767,9 @@
   }
   function multiplierChoice(trials, phase, fallback) {
     const rows = trials.filter((t) => t.phase === phase && Number.isFinite(t.multiplier) && Number.isFinite(t.score));
-    // Average repeated blind trials per multiplier before comparing (two trials each in the plan).
+    const median = (a) => { const b = [...a].sort((x, y) => x - y); if (!b.length) return 0; const mid = Math.floor(b.length / 2); return b.length % 2 ? b[mid] : (b[mid - 1] + b[mid]) / 2; };
+    // Median across repeated blind trials per multiplier, with scatter (MAD/min/max/range) so noisy
+    // zoom trials never produce an over-confident multiplier verdict.
     const groups = new Map();
     for (const t of rows) {
       const key = round3(t.multiplier);
@@ -776,22 +778,34 @@
     }
     const tested = [...groups.values()].map((g) => {
       const sorted = [...g.scores].sort((a, b) => a - b);
-      const mid = Math.floor(sorted.length / 2);
-      const med = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      const med = median(sorted);
       const mean = sorted.reduce((a, b) => a + b, 0) / sorted.length;
-      return { multiplier: g.multiplier, score: round3(med), mean: round3(mean), trials: sorted.length, blindCode: g.blindCode };
+      const mad = median(sorted.map((v) => Math.abs(v - med)));
+      return {
+        multiplier: g.multiplier, score: round3(med), mean: round3(mean), trials: sorted.length, blindCode: g.blindCode,
+        mad: round3(mad), min: round3(sorted[0]), max: round3(sorted[sorted.length - 1]), range: round3(sorted[sorted.length - 1] - sorted[0]),
+      };
     }).sort((a, b) => a.multiplier - b.multiplier);
     const base = tested.find((t) => Math.abs(t.multiplier - 1.0) < 1e-6);
     const alts = tested.filter((t) => Math.abs(t.multiplier - 1.0) >= 1e-6).sort((a, b) => b.score - a.score);
     const bestAlt = alts[0] || null;
     const baseScore = base ? base.score : null;
-    let chosen = 1.0, margin = 0, confidence = "Low";
+    const pooledNoise = median(tested.map((t) => t.mad));
+    const noise = round3(Math.max(pooledNoise, bestAlt ? bestAlt.mad : 0, base ? base.mad : 0));
+    const noisy = noise > 4.0;
+    // Trial scatter raises the win threshold (4 -> up to 8 pts) and prevents "Medium" confidence.
+    const minMargin = round3(4.0 + 0.5 * clamp(noise - 1, 0, 8));
+    let chosen = 1.0, margin = 0, confidence = "Low", blockedByNoise = false;
     if (bestAlt && baseScore !== null) {
       margin = bestAlt.score - baseScore;
-      if (margin >= 4.0) { chosen = bestAlt.multiplier; confidence = margin >= 9 ? "Medium" : "Low"; }
-      else confidence = margin <= -3 ? "Medium" : "Low";
+      if (margin >= minMargin) { chosen = bestAlt.multiplier; confidence = (margin >= 9.0 && !noisy) ? "Medium" : "Low"; }
+      else if (noisy && margin >= 4.0) { chosen = 1.0; confidence = "Low"; blockedByNoise = true; }
+      else confidence = (margin <= -3 && !noisy) ? "Medium" : "Low";
     } else if (!base && tested.length) { chosen = fallback ?? 1.0; }
-    return { multiplier: chosen, defaulted: chosen === 1.0, tested, margin: round3(margin), confidence, baseScore, bestAlt: bestAlt ? bestAlt.multiplier : null };
+    return {
+      multiplier: chosen, defaulted: chosen === 1.0, tested, margin: round3(margin), confidence, baseScore,
+      bestAlt: bestAlt ? bestAlt.multiplier : null, noise, noisy, minMargin, blockedByNoise,
+    };
   }
   // Coaching diagnostics across the scored hipfire trials: shot-noise separation (true aim vs
   // recoil/spread, moving targets and blinding) plus aim habits (finish overshoot/undershoot, path
@@ -1084,8 +1098,17 @@
     const scopeObs = s.trials.filter((t) => t.phase === "scope").map((t) => ({ multiplier: t.multiplier, score: t.score, blindCode: t.blindCode }));
     const guidance = guidanceFor(recSens, adsChoice.multiplier, scopeChoice.multiplier, s.dpi);
     if (s.mode === "adsScope") {
-      guidance.ads = { ...guidance.ads, ...adsChoice, tested: adsChoice.tested, observations: adsObs, hipSens: recSens, note: adsChoice.defaulted ? "1.00 held up best in the ADS check (or was within noise); VALORANT default keeps zoomed aim proportional to zoom." : "This ADS multiplier beat 1.00 in the blind check by " + adsChoice.margin + " pts; effective sens = hip x " + adsChoice.multiplier + " / zoom." };
-      guidance.scoped = { ...guidance.scoped, ...scopeChoice, tested: scopeChoice.tested, observations: scopeObs, hipSens: recSens, note: scopeChoice.defaulted ? "1.00 held up best in the scope check (or was within noise); VALORANT default scales the Operator scope with zoom." : "This Scoped multiplier beat 1.00 in the blind check by " + scopeChoice.margin + " pts; effective sens = hip x " + scopeChoice.multiplier + " / zoom." };
+      const zoomNote = (kind, choice) => {
+        const label = kind === "ADS" ? "ADS" : "Scoped";
+        if (choice.blockedByNoise) return `Trial scatter was high (MAD ${choice.noise} pts): the x${choice.bestAlt} alternative's +${choice.margin} pts median edge was not trusted, so the safer 1.00 default was kept — retest when fresh.`;
+        if (choice.defaulted) {
+          const base = kind === "ADS" ? "1.00 held up best in the ADS check (or was within noise); VALORANT default keeps zoomed aim proportional to zoom." : "1.00 held up best in the scope check (or was within noise); VALORANT default scales the Operator scope with zoom.";
+          return base + (choice.noisy ? ` Trial scatter was high (MAD ${choice.noise} pts).` : "");
+        }
+        return `This ${label} multiplier beat 1.00 in the blind check by ${choice.margin} pts; effective sens = hip x ${choice.multiplier} / zoom.` + (choice.noisy ? ` Trial scatter was high (MAD ${choice.noise} pts) — treat this as Low confidence and retest when fresh.` : "");
+      };
+      guidance.ads = { ...guidance.ads, ...adsChoice, tested: adsChoice.tested, observations: adsObs, hipSens: recSens, note: zoomNote("ADS", adsChoice) };
+      guidance.scoped = { ...guidance.scoped, ...scopeChoice, tested: scopeChoice.tested, observations: scopeObs, hipSens: recSens, note: zoomNote("Scoped", scopeChoice) };
     } else {
       guidance.ads = { ...guidance.ads, ...adsChoice, tested: [] };
       guidance.scoped = { ...guidance.scoped, ...scopeChoice, tested: [] };

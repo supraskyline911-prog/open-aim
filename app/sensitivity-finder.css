@@ -136,6 +136,7 @@
   border: 1px solid var(--sf-line); white-space: nowrap;
 }
 .es-finder-root .sf-chip-hot { color: #fff; background: rgba(255, 70, 85, 0.22); border-color: rgba(255, 70, 85, 0.5); }
+.es-finder-root .sf-chip-warn { color: #fde68a; background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.4); }
 .es-finder-root .sf-hint { color: var(--sf-muted); font-size: 12px; }
 .es-finder-root .sf-small { margin: 8px 0 0; color: var(--sf-muted); font-size: 12.5px; }
 .es-finder-root .sf-spacer { flex: 1 1 auto; }
@@ -421,6 +422,7 @@
 .es-finder-root .sf-test-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: rgba(148, 163, 184, 0.1); border: 1px solid var(--sf-line); font-size: 11px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
 .es-finder-root .sf-test-chip em { font-style: normal; font-weight: 900; color: #ffd7da; }
 .es-finder-root .sf-test-chip.is-picked { background: rgba(255, 70, 85, 0.16); border-color: rgba(255, 70, 85, 0.52); color: #fff; }
+.es-finder-root .sf-test-chip.is-noisy { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
 .es-finder-root .sf-eff-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
 .es-finder-root .sf-eff-grid span { display: flex; flex-direction: column; gap: 2px; padding: 8px 9px; border-radius: 9px; background: rgba(148, 163, 184, 0.07); font-size: 10.5px; color: var(--sf-muted); min-width: 0; }
 .es-finder-root .sf-eff-grid b { font-size: 15px; font-weight: 800; color: #f1f5f9; font-variant-numeric: tabular-nums; }

@@ -1,12 +1,12 @@
 {
-  "when": "2026-12-24T22:35:57.510Z",
+  "when": "2026-12-24T22:58:40.330Z",
   "appImage": {
     "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-    "bytes": 2051442492,
+    "bytes": 2051442650,
     "mib": 1956.4,
-    "sha256": "218a8adafd5c047ae425add8446bc5677158466a64a8ea72c7c0618935018903"
+    "sha256": "59c94fab03e0acc301964118570409acb76f448c6e232f62544b90edf53de03f"
   },
-  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation, per-trial log, noise/drift diagnostics, drift-aware confidence, evidence-weighted trials, noise-gated clean-aim weighting, task-consistent blind confirmation, engagement coverage, session-trend history comparison, early boot restore, centre-aim precision and coaching diagnostics (noise separation + aim habits) data (LINUX.md §8-§9)",
+  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation, per-trial log, noise/drift diagnostics, drift-aware confidence, evidence-weighted trials, noise-gated clean-aim weighting, task-consistent blind confirmation, noise-aware ADS/scope multiplier choice, engagement coverage, session-trend history comparison, early boot restore, centre-aim precision and coaching diagnostics (noise separation + aim habits) data (LINUX.md §8-§9)",
   "codeChanges": [
     "worker shot analysis: app/site/local/aim-analysis-core.js + aim-shot-analysis.mjs wired via app/linux-main.cjs",
     "persistence/UI: app/aim-analysis.js + aim-analysis.css (Tools > Aim Analysis, results card, es-aim-analysis-v1)",
@@ -25,7 +25,8 @@
     "Blind-confirmation task consistency: per-task rec/challenger deltas exported (confirmation.taskDeltas/consistent); a split confirmation (a task contradicting by >4 pts) lowers confidence and never counts as strong confirmation; results box, details and share summary show per-task deltas and agreement",
     "Engagement coverage over every seen enemy life: summary.engagements (seen/hit/killed/unhit/unkilled, hit/kill %, avg seen->shot, avg seen->first-hit, avg first-seen error) plus firstSeenErrorDeg per target; surfaced in Aim Analysis UI and Finder trial metrics/diagnostics advice",
     "Finder session trend: buildHistoryComparison compares a finished result with up to 5 previous same goal/mode sessions (within-3% agreement, status/consistent/latest/rows/note), stored on result/history/export, shown in a Session trend card, added to share text as a Trend line and refreshed when viewing history",
-    "Finder early boot restore: startup poll loop restores leftover blind-trial sensitivity/ADS multipliers as soon as the lobby mounts instead of fixed 1.4s/4.2s timers"
+    "Finder early boot restore: startup poll loop restores leftover blind-trial sensitivity/ADS multipliers as soon as the lobby mounts instead of fixed 1.4s/4.2s timers",
+    "Noise-aware ADS/scope multiplier choice: per-multiplier median with MAD/min/max/range scatter; trial scatter raises win threshold (4->up to 8 pts), blocks small noisy edges (keeps 1.00), prevents Medium confidence when noisy; noise/noisy/minMargin/blockedByNoise exported, honest notes and scatter chips in UI"
   ],
   "feelParity": "No changes to movement, weapon handling, recoil/spread, abilities, scenarios or rendering; worker only observes existing snapshots/events. Existing lives shape unchanged; shotAnalysis added alongside.",
   "cleanup": "Removed legacy third-party social, donation and supporter UI, old-owner branding/links, bundled docs/changelog and the old workshop backend URL; rebuilt and revalidated on the cleanup build.",
@@ -49,9 +50,9 @@
       "file": "benchmarks/linux-aim-analysis-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051442492,
+        "bytes": 2051442650,
         "mib": 1956.4,
-        "sha256": "218a8adafd5c047ae425add8446bc5677158466a64a8ea72c7c0618935018903"
+        "sha256": "59c94fab03e0acc301964118570409acb76f448c6e232f62544b90edf53de03f"
       }
     },
     "finderE2E": {
@@ -61,9 +62,9 @@
       "file": "benchmarks/linux-finder-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051442492,
+        "bytes": 2051442650,
         "mib": 1956.4,
-        "sha256": "218a8adafd5c047ae425add8446bc5677158466a64a8ea72c7c0618935018903"
+        "sha256": "59c94fab03e0acc301964118570409acb76f448c6e232f62544b90edf53de03f"
       }
     },
     "realDesktopFinderUiRecheck": {

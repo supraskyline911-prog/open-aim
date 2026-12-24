@@ -1192,7 +1192,7 @@
   function zoomBlock(r) {
     const ads = r.ads || {}, scoped = r.scoped || {};
     const rows = (tested, chosen) => (tested || []).slice().sort((a, b) => a.multiplier - b.multiplier).map((t) =>
-      `<span class="sf-test-chip ${Math.abs(t.multiplier - chosen) < 1e-6 ? "is-picked" : ""}"><em>${esc(t.blindCode)}</em> ×${Number(t.multiplier).toFixed(2)} · ${fmtScore(t.score)}${t.trials > 1 ? " (" + t.trials + ")" : ""}</span>`).join("");
+      `<span class="sf-test-chip ${Math.abs(t.multiplier - chosen) < 1e-6 ? "is-picked" : ""}${t.mad >= 4 ? " is-noisy" : ""}"><em>${esc(t.blindCode)}</em> ×${Number(t.multiplier).toFixed(2)} · ${fmtScore(t.score)}${t.trials > 1 ? " (" + t.trials + ")" : ""}${t.mad >= 4 ? ` · scatter ${Number(t.mad).toFixed(1)}` : ""}</span>`).join("");
     if (r.mode !== "adsScope") {
       const adsMult = r.currentAds ?? 1, scopedMult = r.currentScoped ?? 1;
       const eff = (m, zoom) => fmtSens(r.recSens * m / zoom);
@@ -1218,8 +1218,8 @@
       <div class="sf-card-head"><h2>ADS &amp; scoped multipliers</h2><span>Blind three-trial checks per multiplier at ${fmtSens(r.recSens)} hipfire · median wins, ties keep 1.00</span></div>
       <div class="sf-zoom-grid">
         <div class="sf-zoom-panel">
-          <div class="sf-zoom-head"><div class="sf-zoom-value">×${Number(chosenAds).toFixed(2)} <small>recommended ADS multiplier</small></div><span class="sf-chip ${ads.defaulted ? "" : "sf-chip-hot"}">${ads.defaulted ? "Default kept" : "Alt won by " + fmtScore(ads.margin) + " pts"}</span></div>
-          <div class="sf-test-row">${rows(ads.tested, chosenAds)}</div>
+          <div class="sf-zoom-head"><div class="sf-zoom-value">×${Number(chosenAds).toFixed(2)} <small>recommended ADS multiplier</small></div><span class="sf-chip ${ads.defaulted ? "" : ads.noisy ? "sf-chip-warn" : "sf-chip-hot"}">${ads.blockedByNoise ? "Noisy — default kept" : ads.defaulted ? "Default kept" : (ads.noisy ? "Alt won (noisy) by " : "Alt won by ") + fmtScore(ads.margin) + " pts"}</span></div>
+          <div class="sf-test-row">${rows(ads.tested, chosenAds)}${Number.isFinite(Number(ads.noise)) ? `<span class="sf-test-chip ${ads.noisy ? "is-noisy" : ""}" data-sf-zoom-noise>scatter MAD ${Number(ads.noise).toFixed(1)} pts${ads.noisy ? " · noisy" : ""}</span>` : ""}</div>
           <p class="sf-small">${esc(ads.note || "")}</p>
           <div class="sf-eff-grid">
             <span>Vandal / Phantom 1.25× <b>${fmtSens(effVs(r, chosenAds, 1.25))}</b></span>
@@ -1228,8 +1228,8 @@
           </div>
         </div>
         <div class="sf-zoom-panel">
-          <div class="sf-zoom-head"><div class="sf-zoom-value">×${Number(chosenScoped).toFixed(2)} <small>recommended Scoped multiplier</small></div><span class="sf-chip ${scoped.defaulted ? "" : "sf-chip-hot"}">${scoped.defaulted ? "Default kept" : "Alt won by " + fmtScore(scoped.margin) + " pts"}</span></div>
-          <div class="sf-test-row">${rows(scoped.tested, chosenScoped)}</div>
+          <div class="sf-zoom-head"><div class="sf-zoom-value">×${Number(chosenScoped).toFixed(2)} <small>recommended Scoped multiplier</small></div><span class="sf-chip ${scoped.defaulted ? "" : scoped.noisy ? "sf-chip-warn" : "sf-chip-hot"}">${scoped.blockedByNoise ? "Noisy — default kept" : scoped.defaulted ? "Default kept" : (scoped.noisy ? "Alt won (noisy) by " : "Alt won by ") + fmtScore(scoped.margin) + " pts"}</span></div>
+          <div class="sf-test-row">${rows(scoped.tested, chosenScoped)}${Number.isFinite(Number(scoped.noise)) ? `<span class="sf-test-chip ${scoped.noisy ? "is-noisy" : ""}" data-sf-zoom-noise>scatter MAD ${Number(scoped.noise).toFixed(1)} pts${scoped.noisy ? " · noisy" : ""}</span>` : ""}</div>
           <p class="sf-small">${esc(scoped.note || "")}</p>
           <div class="sf-eff-grid">
             <span>Operator 2.5× <b>${fmtSens(effVs(r, chosenScoped, 2.5))}</b></span>
