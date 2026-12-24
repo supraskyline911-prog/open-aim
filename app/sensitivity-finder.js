@@ -485,6 +485,7 @@
     await leaveRound();
     await restoreZoomForState(ui.engine?.state);
     await restoreTrainerSens(rec.currentSens);
+    rec.historyComparison = core.buildHistoryComparison(rec, getHistory());
     saveHistoryEntry(rec);
     clearActive();
     ui.engine = null; ui.pendingTrial = null;
@@ -796,7 +797,8 @@
   function viewHistory(sessionId) {
     const entry = getHistory().find((x) => x && x.sessionId === sessionId);
     if (!entry) return;
-    ui.screen = "results"; ui.modal = true; ui.result = entry; ui.resultSource = "history"; ui.resultLive = false;
+    const viewed = { ...entry, historyComparison: core.buildHistoryComparison(entry, getHistory()) };
+    ui.screen = "results"; ui.modal = true; ui.result = viewed; ui.resultSource = "history"; ui.resultLive = false;
     ui.applyState = entry.outcome === "applied"
       ? { applied: true, before: readJson(UNDO_KEY, null)?.sessionId === entry.sessionId ? readJson(UNDO_KEY, null) : null, status: `Applied ${fmtSens(entry.recSens)}${entry.appliedAt ? " on " + fmtDateTime(entry.appliedAt) : ""}.` }
       : entry.outcome === "kept" ? { applied: false, kept: true, status: `Kept ${fmtSens(entry.currentSens)}${entry.keptAt ? " on " + fmtDateTime(entry.keptAt) : ""}.` } : null;
@@ -1324,6 +1326,24 @@
     </section>`;
   }
 
+  function historyBlock(r) {
+    const h = r.historyComparison;
+    if (!h) return "";
+    const rows = (h.rows || []).map((x) => `<span class="sf-hist-chip ${x.agrees ? "is-agree" : "is-diff"}">${fmtSens(x.recSens)} · ${x.choseCurrent ? "kept" : "test"} · ${esc(x.confidenceLabel)}</span>`).join("");
+    const ctx = `${h.goal === "novice" ? "Novice" : "Experienced"} ${h.mode === "adsScope" ? "ADS & scope" : "hipfire"}`;
+    const statusLabel = h.status === "agrees" ? "Agrees with history" : h.status === "differs" ? "Differs from history" : h.status === "mixed" ? "Mixed history" : "First session";
+    return `<section class="sf-card sf-history-card" data-sf-history>
+      <div class="sf-card-head"><h2>Session trend</h2><span>${h.sessions ? `Compared with ${h.sessions} previous ${esc(ctx)} session${h.sessions === 1 ? "" : "s"}` : `No previous ${esc(ctx)} session yet`}</span></div>
+      <div class="sf-hist-grid">
+        <div class="sf-hist-tile"><span>Status</span><b>${esc(statusLabel)}</b></div>
+        <div class="sf-hist-tile"><span>Agreement</span><b>${h.sessions ? `${h.agreeCount}/${h.sessions} (${Number(h.agreePct ?? 0).toFixed(0)}%)` : "–"}</b></div>
+        <div class="sf-hist-tile"><span>Latest prior</span><b>${h.latest ? `${fmtSens(h.latest.recSens)} · ${h.latest.choseCurrent ? "kept" : "test"} · ${esc(h.latest.confidenceLabel)}` : "–"}</b></div>
+      </div>
+      ${rows ? `<div class="sf-hist-chips">${rows}</div>` : ""}
+      <p class="sf-small sf-hist-note" data-sf-history-note>${esc(h.note || "")}</p>
+    </section>`;
+  }
+
   function renderResults() {
     const r = ui.result; if (!r) return "";
     const live = ui.resultSource !== "history";
@@ -1426,6 +1446,7 @@
         ${taskTable(r)}
       </section>
       ${coachingBlock(r)}
+      ${historyBlock(r)}
       ${detailsHtml(r)}
       <footer class="sf-footer">Your settings are only changed by Apply. Keep leaves hipfire, ADS and Scoped untouched. Data stays on this device; the app's Backups include Finder history and paused sessions.</footer>
     </div>`;
@@ -1591,9 +1612,21 @@
   updateLobbyButton();
   dispatchState();
   window.addEventListener("storage", handleStorageEvent);
-  // Some app pages re-render the bar; make sure the lobby button label reflects an active session.
-  setTimeout(() => { updateLobbyButton(); void restoreLeftoverSensitivity(); }, 1400);
-  setTimeout(() => { updateLobbyButton(); void restoreLeftoverSensitivity(); }, 4200);
+  // Poll from startup so the lobby button label stays current and any leftover blind-trial
+  // sensitivity is restored as soon as the lobby mounts (and re-checked), rather than lingering
+  // visibly in the lobby input until a fixed late timer fires.
+  (function bootRestoreLoop() {
+    let tries = 0;
+    const tick = async () => {
+      tries += 1;
+      updateLobbyButton();
+      if (ui.screen !== "running" && lobbyReady()) {
+        try { await restoreLeftoverSensitivity(); } catch {}
+      }
+      if (tries < 90) setTimeout(tick, tries < 30 ? 60 : 250);
+    };
+    tick();
+  })();
 
   window.__aimFinder = {
     open: openFinder, close: closeFinder, hasActiveSession: () => !!loadActive(), updateLobbyButton,

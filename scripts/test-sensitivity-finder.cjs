@@ -751,6 +751,45 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.match(core.formatShareText(diagRec), /noisy trial\(s\) down-weighted/);
   assert.equal(diagRec.countedTrials, strong.countedTrials);
 
+  // History comparison: same goal+mode sessions, within-3% agreement, honest change/mixed framing.
+  const emptyCmp = core.buildHistoryComparison(strong, []);
+  assert.equal(emptyCmp.sessions, 0); assert.equal(emptyCmp.status, "first"); assert.equal(emptyCmp.consistent, null);
+  assert.equal(emptyCmp.agreePct, null); assert.equal(emptyCmp.latest, null);
+  assert.match(emptyCmp.note, /First saved Experienced hipfire session/);
+  const hist = [
+    { sessionId: "other", goal: "experienced", mode: "hipfire", recSens: 0.6, currentSens: 0.4, choseCurrent: false, confidenceLabel: "Low", confidence: 20 },
+    { sessionId: "other2", goal: "experienced", mode: "hipfire", recSens: 0.61, currentSens: 0.4, choseCurrent: false, confidenceLabel: "Medium", confidence: 60 },
+    { sessionId: "ignored-mode", goal: "experienced", mode: "adsScope", recSens: 1.2, currentSens: 0.4, choseCurrent: false, confidenceLabel: "High", confidence: 90 },
+    { sessionId: "ignored-goal", goal: "novice", mode: "hipfire", recSens: 1.2, currentSens: 0.4, choseCurrent: false, confidenceLabel: "High", confidence: 90 },
+    { sessionId: strong.sessionId, goal: "experienced", mode: "hipfire", recSens: 0.6, currentSens: 0.4, choseCurrent: false, confidenceLabel: "High", confidence: 90 },
+  ];
+  const agreeCmp = core.buildHistoryComparison(strong, hist);
+  assert.equal(agreeCmp.sessions, 2); assert.equal(agreeCmp.agreeCount, 2); assert.equal(agreeCmp.agreePct, 100);
+  assert.equal(agreeCmp.status, "agrees"); assert.equal(agreeCmp.consistent, true);
+  assert.match(agreeCmp.note, /Agrees with 2 of 2 previous Experienced hipfire sessions/);
+  assert.ok(agreeCmp.rows.every((r) => r.agrees === true));
+  const agreeLowCmp = core.buildHistoryComparison(strong, [
+    { sessionId: "a", goal: "experienced", mode: "hipfire", recSens: 0.6, currentSens: 0.5, choseCurrent: true, confidenceLabel: "Low" },
+  ]);
+  assert.equal(agreeLowCmp.sessions, 1); assert.equal(agreeLowCmp.status, "agrees"); assert.equal(agreeLowCmp.previousKeptCount, 1);
+  assert.match(agreeLowCmp.note, /previous sessions were all Low confidence/);
+  const mixedCmp = core.buildHistoryComparison(strong, [
+    { sessionId: "a", goal: "experienced", mode: "hipfire", recSens: 0.6 },
+    { sessionId: "b", goal: "experienced", mode: "hipfire", recSens: 0.5, currentSens: 0.5, choseCurrent: true, confidenceLabel: "Low" },
+  ]);
+  assert.equal(mixedCmp.sessions, 2); assert.equal(mixedCmp.agreeCount, 1); assert.equal(mixedCmp.status, "mixed");
+  assert.equal(mixedCmp.consistent, true); assert.equal(mixedCmp.previousKeptCount, 1);
+  assert.match(mixedCmp.note, /Split with history: agrees with 1 of 2/);
+  const diffCmp = core.buildHistoryComparison(strong, [
+    { sessionId: "a", goal: "experienced", mode: "hipfire", recSens: 0.5, currentSens: 0.5, choseCurrent: true, confidenceLabel: "Low" },
+    { sessionId: "b", goal: "experienced", mode: "hipfire", recSens: 0.52, currentSens: 0.5, choseCurrent: false, confidenceLabel: "Low" },
+  ]);
+  assert.equal(diffCmp.sessions, 2); assert.equal(diffCmp.agreeCount, 0); assert.equal(diffCmp.status, "differs"); assert.equal(diffCmp.consistent, false);
+  assert.match(diffCmp.note, /Differs from all 2 previous Experienced hipfire sessions/);
+  assert.match(diffCmp.note, /Treat a single-session change as a test and retest before committing/);
+  assert.match(core.formatShareText({ ...strong, historyComparison: agreeCmp }), /Trend: Agrees with 2 of 2 previous Experienced hipfire sessions/);
+  assert.doesNotMatch(core.formatShareText({ ...strong, historyComparison: emptyCmp }), /Trend:/);
+
   // Weak confirmation cannot support a drifted fit: keep the current sensitivity and say so.
   const weak = core.buildRecommendation(stateFor(52, 50));
   assert.equal(weak.recSens, 0.4);

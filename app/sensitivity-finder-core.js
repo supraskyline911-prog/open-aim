@@ -1168,6 +1168,49 @@
     };
   }
 
+  // ---------- history comparison ----------
+  // Compares a finished result with up to five earlier saved sessions of the same goal and mode:
+  // repeated agreement (within 3%, the same threshold used to keep current) makes a recommendation
+  // more trustworthy; disagreement is framed honestly as a test-and-retest signal.
+  function buildHistoryComparison(result, history) {
+    if (!result || !Number.isFinite(Number(result.recSens))) return null;
+    const list = Array.isArray(history) ? history.filter((h) => h && h.sessionId !== result.sessionId && Number.isFinite(Number(h.recSens))) : [];
+    const sameContext = list.filter((h) => h.goal === result.goal && h.mode === result.mode);
+    const rows = sameContext
+      .slice()
+      .sort((a, b) => String(b.finishedAt || b.createdAt || "").localeCompare(String(a.finishedAt || a.createdAt || "")))
+      .slice(0, 5)
+      .map((h) => {
+        const cur = Number(h.currentSens ?? h.startSens ?? h.recSens);
+        const agrees = Math.abs(Math.log(clampSens(h.recSens) / clampSens(result.recSens))) < 0.03;
+        return {
+          sessionId: h.sessionId, finishedAt: h.finishedAt || h.createdAt || null,
+          recSens: round3(h.recSens), currentSens: round3(Number.isFinite(cur) ? cur : h.recSens),
+          choseCurrent: h.choseCurrent === true, recommendationSource: h.recommendationSource || "fit",
+          confidenceLabel: h.confidenceLabel || "Low", confidence: Number(h.confidence) || 0, agrees,
+        };
+      });
+    const sessions = rows.length;
+    const agreeCount = rows.filter((r) => r.agrees).length;
+    const disagreeCount = sessions - agreeCount;
+    const previousKeptCount = rows.filter((r) => r.choseCurrent).length;
+    const previousLowCount = rows.filter((r) => r.confidenceLabel === "Low").length;
+    const latest = rows[0] || null;
+    const consistent = sessions ? agreeCount * 2 >= sessions : null;
+    const status = !sessions ? "first" : agreeCount === sessions ? "agrees" : agreeCount === 0 ? "differs" : "mixed";
+    const ctx = `${result.goal === "novice" ? "Novice" : "Experienced"} ${result.mode === "adsScope" ? "ADS & scope" : "hipfire"}`;
+    let note;
+    if (!sessions) note = `First saved ${ctx} session — run Finder again later (same goal & mode) to see whether the recommendation repeats.`;
+    else if (status === "agrees") note = `Agrees with ${agreeCount} of ${sessions} previous ${ctx} session${sessions === 1 ? "" : "s"} (same recommended sensitivity within 3%)${previousLowCount === sessions ? " — previous sessions were all Low confidence, so retest when fresh before trusting a small change" : ""}.`;
+    else if (status === "differs") note = `Differs from ${disagreeCount === sessions ? "all" : disagreeCount + " of"} ${sessions} previous ${ctx} session${sessions === 1 ? "" : "s"} (latest: ${latest.choseCurrent ? "kept " + latest.currentSens.toFixed(3) : "recommended " + latest.recSens.toFixed(3)}, ${latest.confidenceLabel} confidence). Treat a single-session change as a test and retest before committing.`;
+    else note = `Split with history: agrees with ${agreeCount} of ${sessions} previous ${ctx} session${sessions === 1 ? "" : "s"} (latest: ${latest.choseCurrent ? "kept " + latest.currentSens.toFixed(3) : "recommended " + latest.recSens.toFixed(3)}, ${latest.confidenceLabel} confidence). Retest when fresh to break the tie.`;
+    return {
+      goal: result.goal, mode: result.mode, sessions,
+      agreeCount, disagreeCount, agreePct: sessions ? Math.round((agreeCount / sessions) * 1000) / 10 : null,
+      consistent, status, previousKeptCount, previousLowCount, latest, rows, note,
+    };
+  }
+
   // ---------- sharing / formatting ----------
   function formatShareText(result) {
     if (!result) return "";
@@ -1206,6 +1249,9 @@
       const td = result.confirmation.taskDeltas.map((t) => `${TASKS[t.taskId]?.short || t.taskId} ${t.delta >= 0 ? "+" : ""}${Number(t.delta).toFixed(1)}`).join(" · ");
       lines.splice(lines.length - 1, 0, "Blind tasks: " + td + (result.confirmation.consistent === false ? " (split across tasks — inconclusive)" : " (tasks agree)"));
     }
+    if (result.historyComparison && result.historyComparison.sessions > 0) {
+      lines.splice(lines.length - 1, 0, "Trend: " + result.historyComparison.note);
+    }
     return lines.join("\n");
   }
 
@@ -1213,6 +1259,6 @@
     VERSION, YAW_PER_COUNT, SENS_MIN, SENS_MAX, DPI_MIN, DPI_MAX, DPI_DEFAULT, TICK_SECONDS, BOUNDS, SCENARIOS, TASKS, HIP_TASKS, GOALS, MODES,
     clamp, clampSens, round3, counts360, cm360, edpi, effectiveSens, yawDegForCounts, validateDpi, validateSens, guidanceFor,
     scoreTrial, trialReliability, trialNoiseFactor, fitPerformanceModel, coarseBracket, coarseSensList, refineSensList, logsAround, learningPenalty, multiplierChoice,
-    FinderEngine, createEngine: (opts) => new FinderEngine(opts), buildRecommendation, buildCoachingDiagnostics, formatShareText,
+    FinderEngine, createEngine: (opts) => new FinderEngine(opts), buildRecommendation, buildCoachingDiagnostics, buildHistoryComparison, formatShareText,
   };
 });
