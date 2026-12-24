@@ -1303,7 +1303,8 @@
     const noise = r.noise || {};
     const profilePct = Number(noise.profileUncertaintyPct ?? (Number(r.uncertainty?.seUi ?? r.uncertainty?.seLog ?? 0) * 100));
     const profileText = `profile ±${profilePct.toFixed(1)}%`;
-    const noiseText = `profile ±${profilePct.toFixed(1)}%${Number.isFinite(Number(noise.residualSigma)) ? `, residual σ ${Number(noise.residualSigma).toFixed(1)} pts across ${noise.scoredTrials ?? r.countedTrials} scored trials${noise.outlierCount ? `, ${noise.outlierCount} noisy trial(s)` : ""}` : ""}`;
+    const driftText = noise.driftFlag && Number.isFinite(Number(noise.driftPoints)) ? `, session drift ${Number(noise.driftPoints) > 0 ? "+" : ""}${Number(noise.driftPoints).toFixed(1)} pts (warm-up/fatigue)` : "";
+    const noiseText = `profile ±${profilePct.toFixed(1)}%${Number.isFinite(Number(noise.residualSigma)) ? `, residual σ ${Number(noise.residualSigma).toFixed(1)} pts across ${noise.scoredTrials ?? r.countedTrials} scored trials${noise.outlierCount ? `, ${noise.outlierCount} noisy trial(s)` : ""}${driftText}` : ""}`;
     const fittedPeak = conf?.recSens ?? r.recSens;
     const fitGap = r.currentSens > 0 ? Math.abs(Math.log(fittedPeak / r.currentSens)) : 0;
     let leadText;
@@ -1342,7 +1343,7 @@
             <span class="sf-conf sf-conf-${esc(label.toLowerCase())}">${esc(label)} confidence · ${r.confidence}%</span>
             <span class="sf-chip">was ${fmtSens(r.currentSens)}</span>
             ${r.choseCurrent ? `<span class="sf-chip">current kept</span>` : ""}
-            ${!r.choseCurrent && r.recommendationSource === "confirmation" ? `<span class="sf-chip sf-chip-hot">blind-tested</span>` : ""}
+            ${!r.choseCurrent && (r.recommendationSource === "confirmation" || r.confirmation?.matchesRecommendation) ? `<span class="sf-chip sf-chip-hot">blind-tested</span>` : ""}
             ${applied ? `<span class="sf-chip sf-chip-hot">Applied</span>` : kept ? `<span class="sf-chip">Kept current</span>` : ""}
           </div>
         </div>
@@ -1383,7 +1384,7 @@
           <p class="sf-small">${r.choseCurrent ? (fitGap < 0.035 ? "The blind confirmation compared the fitted peak with your current sensitivity; they are effectively the same." : "The blind confirmation and curve did not show a reliable enough gain to justify changing your sensitivity — keeping the current value avoids chasing noise.") : imp.measured ? "Before and after were both played blind on your two confirmation tasks." : "Model prediction on your goal tasks. The blind confirmation compared the recommended and challenger sensitivities directly."}</p>
           ${conf ? `<div class="sf-confirm-box"><b>Blind confirmation</b><div class="sf-confirm-cols"><span>${r.choseCurrent ? "Fitted peak" : "Recommended"} ${fmtSens(conf.recSens)}<strong>${fmtScore(conf.recScore)}</strong></span><span>${conf.challengerIsCurrent ? "Current" : "Challenger"} ${fmtSens(conf.challengerSens)}<strong>${fmtScore(conf.challengerScore)}</strong></span></div><small>Δ ${signed(conf.delta)} pts on ${esc((conf.tasks || []).map((t) => core.TASKS[t]?.label || t).join(" + "))} · 2 trials each, blind codes.</small></div>` : ""}
           <p class="sf-small sf-uncertainty">90% range ${fmtSens(r.uncertainty?.lowSens)}–${fmtSens(r.uncertainty?.highSens)} · profile uncertainty ±${(Number(r.uncertainty?.seUi ?? r.uncertainty?.seLog ?? 0) * 100).toFixed(1)}% · fit R² ${Number(r.fit?.r2 ?? 0).toFixed(2)}.</p>
-          <p class="sf-small sf-noise-check" data-sf-noise>Noise check: ${profileText} · residual scatter σ ${Number(noise.residualSigma ?? r.fit?.sigma ?? 0).toFixed(2)} pts · R² ${Number(noise.r2 ?? r.fit?.r2 ?? 0).toFixed(2)} · ${noise.outlierCount ?? 0} noisy trial(s)${noise.outlierThreshold ? ` outside ${Number(noise.outlierThreshold).toFixed(1)} pts` : ""} · ${r.countedTrials ?? 0}/${r.trialCount ?? 0} trials scored.${label === "Low" ? " Low confidence reflects wide peak uncertainty and/or noisy scatter — retest before trusting a small gain." : " Lower uncertainty and scatter mean a sharper, more trustworthy curve."}</p>
+          <p class="sf-small sf-noise-check" data-sf-noise>Noise check: ${profileText} · residual scatter σ ${Number(noise.residualSigma ?? r.fit?.sigma ?? 0).toFixed(2)} pts · R² ${Number(noise.r2 ?? r.fit?.r2 ?? 0).toFixed(2)} · ${noise.outlierCount ?? 0} noisy trial(s)${noise.outlierThreshold ? ` outside ${Number(noise.outlierThreshold).toFixed(1)} pts` : ""}${noise.driftFlag ? ` · session drift ${Number(noise.driftPoints) > 0 ? "+" : ""}${Number(noise.driftPoints).toFixed(1)} pts (warm-up/fatigue)` : ""} · ${r.countedTrials ?? 0}/${r.trialCount ?? 0} trials scored.${label === "Low" ? " Low confidence reflects wide peak uncertainty and/or noisy scatter — retest before trusting a small gain." : " Lower uncertainty and scatter mean a sharper, more trustworthy curve."}</p>
         </aside>
       </div>
       ${zoomBlock(r)}

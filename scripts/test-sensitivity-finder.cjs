@@ -464,11 +464,12 @@ test("FinderEngine resumes exactly from serialized state and builds a complete s
   // Synthetic submissions carry no metrics; real engine trials do (checked through scoreTrial tests).
   assert.ok(recB.trials.every((t) => "metrics" in t));
   assert.ok(recB.trials.every((t) => t.taskId && Number.isFinite(t.sens) && Number.isFinite(t.score)));
-  // Noise diagnostics: residual scatter/outlier summary and per-trial fit residual are exported.
+  // Noise diagnostics: residual scatter/outlier summary, drift flag and per-trial fit residual are exported.
   assert.ok(recB.noise && Number.isFinite(recB.noise.residualSigma) && Number.isFinite(recB.noise.r2));
   assert.equal(recB.noise.scoredTrials, recB.countedTrials);
   assert.equal(recB.noise.totalTrials, recB.trialCount);
-  assert.ok(recB.trials.every((t) => "predicted" in t && "residual" in t && "noisy" in t));
+  assert.ok(Number.isFinite(recB.noise.driftPoints) && typeof recB.noise.driftFlag === "boolean");
+  assert.ok(recB.trials.every((t) => "predicted" in t && "residual" in t && "noisy" in t && "weight" in t && "reliability" in t));
   assert.ok(recB.trials.some((t) => Number.isFinite(t.predicted) && Number.isFinite(t.residual)));
   JSON.stringify(recB); // serializable for localStorage history
   const text = core.formatShareText(recB);
@@ -538,12 +539,12 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
       const d = Math.log(sens) - Math.log(0.8);
       const base = { tracking: 58, flick: 62, micro: 64, switching: 60 }[taskId];
       const score = base + 22 * Math.exp(-0.5 * (d / 0.32) ** 2) + (((i++ * 13) % 5) - 2) * 0.6;
-      trials.push({ id: id++, phase: "coarse", taskId, sens, score, valid: true, counted: true, blindCode: "A" });
+      const seq = id - 1; trials.push({ id: id++, seq, phase: "coarse", taskId, sens, score, valid: true, counted: true, blindCode: "A" });
     }
-    trials.push({ id: 9001, phase: "confirm", taskId: "switching", sens: 0.6, score: confirmRec, valid: true, counted: true, blindCode: "A", candidateRole: "rec" });
-    trials.push({ id: 9002, phase: "confirm", taskId: "micro", sens: 0.6, score: confirmRec, valid: true, counted: true, blindCode: "A", candidateRole: "rec" });
-    trials.push({ id: 9003, phase: "confirm", taskId: "switching", sens: 0.4, score: confirmChal, valid: true, counted: true, blindCode: "B", candidateRole: "challenger" });
-    trials.push({ id: 9004, phase: "confirm", taskId: "micro", sens: 0.4, score: confirmChal, valid: true, counted: true, blindCode: "B", candidateRole: "challenger" });
+    trials.push({ id: 9001, seq: 40, phase: "confirm", taskId: "switching", sens: 0.6, score: confirmRec, valid: true, counted: true, blindCode: "A", candidateRole: "rec" });
+    trials.push({ id: 9002, seq: 39, phase: "confirm", taskId: "micro", sens: 0.6, score: confirmRec, valid: true, counted: true, blindCode: "A", candidateRole: "rec" });
+    trials.push({ id: 9003, seq: 38, phase: "confirm", taskId: "switching", sens: 0.4, score: confirmChal, valid: true, counted: true, blindCode: "B", candidateRole: "challenger" });
+    trials.push({ id: 9004, seq: 37, phase: "confirm", taskId: "micro", sens: 0.4, score: confirmChal, valid: true, counted: true, blindCode: "B", candidateRole: "challenger" });
     return { version: 1, id: "finder-coherence", createdAt: "2026-12-24T00:00:00Z", goal: "experienced", mode: "hipfire", dpi: 800, seed: 1,
       startSens: 0.4, currentSens: 0.4, currentAds: 1, currentScoped: 1, trials,
       confirmPlan: { recSens: 0.6, challengerSens: 0.4, challengerIsCurrent: true, tasks: ["switching", "micro"], roleCode: { rec: "A", challenger: "B" } } };
@@ -572,6 +573,32 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.ok(outlierRec.noise.outlierCount >= 1, "outlier count " + outlierRec.noise.outlierCount);
   assert.ok(outlierRec.noise.maxAbsResidual > outlierRec.noise.outlierThreshold);
   assert.ok(outlierRec.trials.some((t) => t.noisy === true && Number.isFinite(t.residual)));
+
+  // Evidence weighting: richer trials count more, thin/legacy payloads keep weight 1.
+  assert.equal(core.trialReliability("flick", null), 1);
+  assert.equal(core.trialReliability("flick", {}), 1);
+  assert.ok(core.trialReliability("flick", { kills: 1, shots: 3 }) < core.trialReliability("flick", { kills: 6, shots: 8 }));
+  assert.equal(core.trialReliability("flick", { kills: 8, shots: 8 }), 1);
+  assert.ok(core.trialReliability("tracking", { frames: 200 }) < core.trialReliability("tracking", { frames: 900 }));
+  assert.equal(core.trialReliability("tracking", { frames: 900 }), 1);
+
+  // When the fit peak already equals the planned blind candidate, strong confirmation labels the
+  // recommendation as confirmation-sourced (blind-tested chip) rather than generic fit.
+  const matched = stateFor(80, 50);
+  matched.confirmPlan.recSens = 0.8;
+  for (const t of matched.trials) if (t.phase === "confirm" && t.candidateRole === "rec") t.sens = 0.8;
+  const matchedRec = core.buildRecommendation(matched);
+  assert.ok(Math.abs(matchedRec.recSens / 0.8 - 1) < 0.02, "matched rec " + matchedRec.recSens);
+  assert.equal(matchedRec.recommendationSource, "confirmation");
+  assert.equal(matchedRec.confirmation.matchesRecommendation, true);
+
+  // Late-session upward drift beyond the fixed learning correction is reported (warm-up/learning signal).
+  const driftState = stateFor(80, 50);
+  const scored = driftState.trials.filter((t) => t.counted);
+  for (const t of scored.slice(-8)) t.score = Math.min(100, t.score + 14);
+  const driftRec = core.buildRecommendation(driftState);
+  assert.ok(driftRec.noise.driftFlag === true, "drift flag " + driftRec.noise.driftPoints);
+  assert.ok(driftRec.noise.driftPoints > 4, "drift points " + driftRec.noise.driftPoints);
 
   // Weak confirmation cannot support a drifted fit: keep the current sensitivity and say so.
   const weak = core.buildRecommendation(stateFor(52, 50));

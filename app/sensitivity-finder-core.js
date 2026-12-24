@@ -86,6 +86,23 @@
     if (Array.isArray(input)) return { result: input[0] || {}, outcome: input[1] || {}, layout: input[2] || null, livesArg: input[4] || null };
     return { result: input?.result || input?.[0] || {}, outcome: input?.outcome || {}, layout: input?.layout || null, livesArg: input?.livesArg ?? input?.livesWrap ?? input?.[4] ?? null };
   }
+  // Evidence weight for a valid trial: trials with more kills/shots (or tracking frames) carry more
+  // information about the sensitivity curve than thin, noisy samples. Legacy/synthetic payloads without
+  // metrics keep weight 1 so existing scores and tests are unchanged.
+  function trialReliability(taskId, metrics) {
+    const m = metrics || {};
+    const task = TASKS[taskId];
+    if (!task) return 1;
+    if (task.kind === "tracking") {
+      const frames = Number(m.frames);
+      if (!Number.isFinite(frames) || frames <= 0) return 1;
+      return clamp(0.7 + 0.3 * Math.min(1, frames / 600), 0.7, 1);
+    }
+    const kills = Number(m.kills), shots = Number(m.shots);
+    if (Number.isFinite(kills) && kills > 0) return clamp(0.65 + 0.35 * Math.min(1, kills / 4), 0.65, 1);
+    if (Number.isFinite(shots) && shots > 0) return clamp(0.55 + 0.25 * Math.min(1, shots / 8), 0.55, 0.8);
+    return 1;
+  }
   function scoreTrial(taskId, roundInput, goalId = "experienced") {
     const task = TASKS[taskId]; if (!task) throw new Error("Unknown Finder task: " + taskId);
     const goal = GOALS[goalId] || GOALS.experienced;
@@ -549,10 +566,12 @@
         };
       }
       s.queue.shift();
+      const phaseWeight = trial.phase === "warmup" ? 0 : trial.phase === "confirm" ? 1.25 : trial.phase === "fine" ? 1.15 : trial.phase === "refine" ? 1.1 : 1;
+      const reliabilityWeight = trial.phase === "warmup" ? 1 : trialReliability(trial.taskId, scored.metrics);
       const result = {
         ...trial, seq, score: scored.score, valid: scored.valid, taskKind: scored.kind,
         metrics: scored.metrics || {}, components: scored.components || {},
-        weight: trial.phase === "warmup" ? 0 : trial.phase === "confirm" ? 1.25 : trial.phase === "fine" ? 1.15 : trial.phase === "refine" ? 1.1 : 1,
+        weight: phaseWeight * reliabilityWeight, reliabilityWeight: round3(reliabilityWeight),
         at: options.at || new Date().toISOString(),
       };
       s.trials.push(result); s.updatedAt = new Date().toISOString();
@@ -760,8 +779,9 @@
     if (!choseCurrent && plannedSens !== null && Math.abs(Math.log(recSens / plannedSens)) > 0.10) {
       if (challengerIsCurrent && !strongConfirmation) { recSens = clampSens(s.currentSens); choseCurrent = true; recommendationSource = "current"; }
       else { recSens = plannedSens; recommendationSource = "confirmation"; }
-    } else if (!choseCurrent && strongConfirmation && plannedSens !== null && Math.abs(Math.log(recSens / plannedSens)) > 0.02) {
-      recSens = plannedSens; recommendationSource = "confirmation";
+    } else if (!choseCurrent && strongConfirmation && plannedSens !== null) {
+      if (Math.abs(Math.log(recSens / plannedSens)) > 0.02) recSens = plannedSens;
+      recommendationSource = "confirmation";
     }
     if (!choseCurrent && Math.abs(recSens - s.currentSens) / s.currentSens < 0.03) { recSens = clampSens(s.currentSens); choseCurrent = true; recommendationSource = "current"; }
     recSens = round3(recSens);
@@ -873,6 +893,23 @@
         if (Math.abs(residual) > outlierThreshold) outlierCount += 1;
       }
     }
+    // Residual drift over trial order: positive = scores improved beyond the fixed learning correction
+    // (warm-up/learning), negative = late-session drop (fatigue). Reported honestly when material.
+    let driftPoints = 0, driftFlag = false;
+    const driftObs = obs.map((o) => {
+      const r = residualById.get(o.id);
+      return r ? { seq: Number.isFinite(o.seq) ? Number(o.seq) : 0, res: r.residual } : null;
+    }).filter(Boolean);
+    if (driftObs.length >= 6) {
+      const mx = mean(driftObs.map((d) => d.seq)), my = mean(driftObs.map((d) => d.res));
+      let num = 0, den = 0;
+      for (const d of driftObs) { const dx = d.seq - mx; num += dx * (d.res - my); den += dx * dx; }
+      const seqs = driftObs.map((d) => d.seq);
+      const span = Math.max(...seqs) - Math.min(...seqs);
+      driftPoints = round3(den > 0 ? (num / den) * span : 0);
+      driftFlag = Math.abs(driftPoints) > Math.max(4, sigma * 0.5);
+    }
+    const driftText = driftFlag ? `, session drift ${driftPoints > 0 ? "+" : ""}${driftPoints} pts (warm-up/fatigue)` : "";
     // Complete per-trial record for coaching/trends and export (blind code kept; no hidden interpretation).
     const trialMetricKeys = ["duration", "hits", "shots", "kills", "accuracyPct", "rawAccuracyPct", "effectiveShots", "spares", "spareAfterKill",
       "avgKillTime", "avgTimeToFirstHitMs", "avgFirstHitToKillMs", "trueAimAccuracyPct", "trueAimShots", "trueAimMisses", "recoilHeavyMisses", "movingMisses",
@@ -889,6 +926,7 @@
       return {
         id: t.id, phase: t.phase, taskId: t.taskId,
         sens: round3(t.sens), multiplier: Number.isFinite(t.multiplier) ? t.multiplier : null,
+        weight: round3(Number.isFinite(Number(t.weight)) ? Number(t.weight) : 1), reliability: round3(Number.isFinite(Number(t.reliabilityWeight)) ? Number(t.reliabilityWeight) : 1),
         zoom: t.zoom === true, zoomKind: t.zoomKind ?? null,
         blindCode: t.blindCode ?? null, candidateRole: t.candidateRole ?? null,
         counted: t.counted === true, valid: t.valid !== false,
@@ -903,7 +941,7 @@
       residualSigma: round3(sigma), r2: round3(fit?.r2 ?? 0), outlierCount,
       outlierThreshold: round3(outlierThreshold), maxAbsResidual: round3(maxAbsResidual),
       profileUncertaintyPct: round3(seUi * 100), rangeLowSens: ciLow, rangeHighSens: ciHigh,
-      scoredTrials: obs.length, totalTrials: s.trials.length, confidence, confidenceLabel,
+      driftPoints, driftFlag, scoredTrials: obs.length, totalTrials: s.trials.length, confidence, confidenceLabel,
     };
     return {
       version: VERSION, sessionId: s.id, createdAt: s.createdAt, finishedAt: new Date().toISOString(), goal: s.goal, mode: s.mode,
@@ -919,10 +957,10 @@
         plannedSens: plannedSens === null ? null : round3(plannedSens),
         note: choseCurrent
           ? (confidenceLabel === "Low"
-            ? `Kept current sensitivity: the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, ${outlierCount} noisy trial(s)) and confirmation did not show a clear, reliable gain.`
+            ? `Kept current sensitivity: the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, ${outlierCount} noisy trial(s)${driftText}) and confirmation did not show a clear, reliable gain.`
             : "Kept current sensitivity because the evidence did not justify changing it.")
           : confidenceLabel === "Low"
-            ? `Low confidence: the blind confirmation favored the tested candidate over current, but the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, R² ${round3(fit?.r2 ?? 0)}, ${outlierCount} noisy trial(s)). Consider retesting or using Undo.`
+            ? `Low confidence: the blind confirmation favored the tested candidate over current, but the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, R² ${round3(fit?.r2 ?? 0)}, ${outlierCount} noisy trial(s)${driftText}). Consider retesting or using Undo.`
             : "Apply only if the result feels right; Undo is always available.",
       },
       ads: guidance.ads, scoped: guidance.scoped, guidance,
@@ -953,6 +991,7 @@
       if (Number.isFinite(n.profileUncertaintyPct)) parts.push(`profile ±${Number(n.profileUncertaintyPct).toFixed(1)}%`);
       if (Number.isFinite(n.residualSigma)) parts.push(`residual σ ${Number(n.residualSigma).toFixed(1)} pts`);
       if (Number.isFinite(n.outlierCount)) parts.push(`${n.outlierCount} noisy trial(s)`);
+      if (n.driftFlag && Number.isFinite(n.driftPoints)) parts.push(`session drift ${n.driftPoints > 0 ? "+" : ""}${Number(n.driftPoints).toFixed(1)} pts`);
       const detail = parts.length ? ` (${parts.join(", ")})` : "";
       lines.splice(lines.length - 1, 0, result.choseCurrent
         ? `Note: low confidence — the peak is uncertain${detail}; kept current instead of chasing noise.`
@@ -964,7 +1003,7 @@
   return {
     VERSION, YAW_PER_COUNT, SENS_MIN, SENS_MAX, DPI_MIN, DPI_MAX, DPI_DEFAULT, TICK_SECONDS, BOUNDS, SCENARIOS, TASKS, HIP_TASKS, GOALS, MODES,
     clamp, clampSens, round3, counts360, cm360, edpi, effectiveSens, yawDegForCounts, validateDpi, validateSens, guidanceFor,
-    scoreTrial, fitPerformanceModel, coarseBracket, coarseSensList, refineSensList, logsAround, learningPenalty, multiplierChoice,
+    scoreTrial, trialReliability, fitPerformanceModel, coarseBracket, coarseSensList, refineSensList, logsAround, learningPenalty, multiplierChoice,
     FinderEngine, createEngine: (opts) => new FinderEngine(opts), buildRecommendation, formatShareText,
   };
 });
