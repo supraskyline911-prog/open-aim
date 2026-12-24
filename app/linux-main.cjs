@@ -113,8 +113,8 @@ fs.readFileSync = function (file, ...args) {
       "cp tracker factory"
     );
     once("return{observe(E,y){if(a)return;", "return{observe(E,y){__aa.observe(E,y);if(a)return;", "cp observe entry");
-    once("R&&R.record.seenTick===null&&(R.record.seenTick=E.tick)", "R&&R.record.seenTick===null&&(R.record.seenTick=E.tick,__aa.markSeen(R.record.actorId,R.record.bornTick,E.tick))", "cp hit seen");
-    once("U.record.seenTick=_,U.trail=[])", "U.record.seenTick=_,U.trail=[],__aa.markSeen(O.id,O.bornTick,_))", "cp seen loop");
+    once("R&&R.record.seenTick===null&&(R.record.seenTick=E.tick)", "R&&R.record.seenTick===null&&(R.record.seenTick=E.tick,__aa.markSeen(R.record.actorId,R.record.bornTick,E.tick,\"hit\"))", "cp hit seen");
+    once("U.record.seenTick=_,U.trail=[])", "U.record.seenTick=_,U.trail=[],__aa.markSeen(O.id,O.bornTick,_,\"sight\"))", "cp seen loop");
     once(
       "for(const M of E.actors){if(!M.alive)continue;const w=o.get(M.id);if(!w?.trail)continue;const O=n.get(M.templateId);if(!O)continue;const U=__aimTrailTarget(w,I,M,O,Gn(R,M.id),_);w.trail.push({tick:_,yaw:g.yaw,pitch:g.pitch,ex:na(g.yaw-U.yaw)*Math.cos(U.pitch)*rn,ey:(g.pitch-U.pitch)*rn,radiusDeg:U.radius*rn}),w.trail.length>Ul*2&&(w.trail=w.trail.slice(-Ul))}",
       "for(const M of E.actors){if(!M.alive)continue;const w=o.get(M.id),__aaWant=__aa.wantsTrail(M);if(!w||!(w.trail||__aaWant))continue;const O=n.get(M.templateId);if(!O)continue;const U=__aimTrailTarget(w,I,M,O,Gn(R,M.id),_);w.trail?.push({tick:_,yaw:g.yaw,pitch:g.pitch,ex:na(g.yaw-U.yaw)*Math.cos(U.pitch)*rn,ey:(g.pitch-U.pitch)*rn,radiusDeg:U.radius*rn}),w.trail&&w.trail.length>Ul*2&&(w.trail=w.trail.slice(-Ul)),__aaWant&&__aa.sample(M,U,_)}",

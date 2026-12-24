@@ -94,7 +94,7 @@
 .es-aa-dirbar-track i { display: block; height: 100%; background: linear-gradient(90deg, #ff8a94, #ff4655); }
 .es-aa-dirbar b { text-align: right; }
 .es-aa-dirbar small { text-align: right; color: #8b93a2; font-size: 10.5px; }
-.es-aa-context { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.es-aa-context { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .es-aa-context > div { padding: 8px 9px; background: rgba(255, 255, 255, .03); border-top: 2px solid #343b4a; min-width: 0; }
 .es-aa-context span { display: block; font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; color: #9aa1ae; line-height: 1.3; min-height: 24px; }
 .es-aa-context b { display: block; font-size: 16px; font-weight: 800; margin: 2px 0; }
@@ -109,6 +109,7 @@
 .es-aa-badge.is-good { background: rgba(74, 222, 128, .18); color: #76e6a0; }
 .es-aa-badge.is-head { background: rgba(255, 209, 102, .18); color: #ffd166; }
 .es-aa-badge.is-move { background: rgba(126, 208, 245, .16); color: #8fd6f5; }
+.es-aa-badge.is-spray { background: rgba(255, 107, 119, .16); color: #ff9aa2; }
 .es-aa-kill-body { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 12px; align-items: start; }
 .es-aa-kill-chart { min-width: 0; }
 .es-aa-svg { display: block; width: 100%; height: auto; border: 1px solid #2b3240; background: #0b0e13; }

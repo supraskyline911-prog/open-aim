@@ -401,10 +401,16 @@
     const firstHits = firstShots.filter((s) => s.kind === "hit");
     const firstMisses = firstShots.filter((s) => s.kind === "miss");
     const followShots = shots.filter((s) => s.kind !== "spare" && s.isFirstShot === false);
-    const cleanShots = shots.filter((s) => s.kind !== "spare" && s.isFirstShot === true && !s.blinded && (Number(s.recoilSpreadDeg) || 0) <= CLEAN_RECOIL_DEG);
+    const aimedShots = shots.filter((s) => s.kind !== "spare");
+    const cleanShots = aimedShots.filter((s) => s.isFirstShot === true && s.blinded !== true && s.targetMoving !== true && (Number(s.recoilSpreadDeg) || 0) <= CLEAN_RECOIL_DEG);
     const cleanMisses = cleanShots.filter((s) => s.kind === "miss");
-    const movingShots = shots.filter((s) => s.kind !== "spare" && s.targetMoving === true);
-    const stillShots = shots.filter((s) => s.kind !== "spare" && s.targetMoving === false);
+    const trueAimShots = aimedShots.filter((s) => s.blinded !== true && s.targetMoving !== true && (Number(s.recoilSpreadDeg) || 0) <= CLEAN_RECOIL_DEG);
+    const trueAimMisses = trueAimShots.filter((s) => s.kind === "miss");
+    const trueAimHits = trueAimShots.filter((s) => s.kind === "hit");
+    const recoilHeavyShots = aimedShots.filter((s) => (Number(s.recoilSpreadDeg) || 0) > CLEAN_RECOIL_DEG);
+    const recoilHeavyMisses = recoilHeavyShots.filter((s) => s.kind === "miss");
+    const movingShots = aimedShots.filter((s) => s.targetMoving === true);
+    const stillShots = aimedShots.filter((s) => s.targetMoving === false);
     const movingMisses = movingShots.filter((s) => s.kind === "miss");
     const stillMisses = stillShots.filter((s) => s.kind === "miss");
     const blindedShots = shots.filter((s) => s.blinded === true);
@@ -412,6 +418,9 @@
     const firstShotDirections = directionStats(firstMisses, { h: "h", v: "v", total: "total", dir: "direction" });
     const firstAimDirections = directionStats(firstMisses, { h: "aimH", v: "aimV", total: "aimTotal", dir: "aimDirection" });
     const cleanAimDirections = directionStats(cleanMisses, { h: "aimH", v: "aimV", total: "aimTotal", dir: "aimDirection" });
+    // True aim error: crosshair aim only (never bullet/recoil direction), excluding spray/heavy recoil,
+    // moving targets, blinded shots and spares. This is the signal used for "your aim is off this way".
+    const trueAimDirections = directionStats(trueAimMisses, { h: "aimH", v: "aimV", total: "aimTotal", dir: "aimDirection" });
 
     const avgNums = (list, fn) => { const a = list.map(fn).filter((v) => Number.isFinite(v)); return a.length ? roundTo(mean(a), 3) : null; };
     const hitRecoilMean = avgNums(hitShots, (s) => s.recoilSpreadDeg);
@@ -427,65 +436,102 @@
       const key = s.targetKey || `${s.targetId}:${s.targetBorn ?? ""}`;
       let g = groups.get(key);
       if (!g) {
-        g = { targetId: s.targetId, targetBorn: s.targetBorn ?? null, templateId: s.templateId ?? null, shots: 0, hits: 0, misses: 0, spares: 0, headshots: 0, firstShots: 0, firstHits: 0, _m: [] };
+        g = { targetId: s.targetId, targetBorn: s.targetBorn ?? null, templateId: s.templateId ?? null, shots: 0, hits: 0, misses: 0, spares: 0, headshots: 0, firstShots: 0, firstHits: 0, seenTick: null, firstShotTick: null, firstHitTick: null, _m: [] };
         groups.set(key, g);
       }
       g.shots += 1;
+      if (s.kind !== "spare" && Number.isFinite(s.tick)) {
+        if (g.firstShotTick === null || s.tick < g.firstShotTick) g.firstShotTick = s.tick;
+        if (Number.isFinite(s.targetSeenTick) && (g.seenTick === null || s.targetSeenTick < g.seenTick)) g.seenTick = s.targetSeenTick;
+        if (s.kind === "hit" && g.firstHitTick === null && (s.isFirstHit === true || s.isFirstHit === undefined)) g.firstHitTick = s.tick;
+      }
       if (s.kind === "hit") { g.hits += 1; if (s.hitPart === "head") g.headshots += 1; if (s.isFirstShot) { g.firstShots += 1; g.firstHits += 1; } }
       else if (s.kind === "miss") { g.misses += 1; g._m.push(s); if (s.isFirstShot) g.firstShots += 1; }
       else if (s.kind === "spare") g.spares += 1;
     }
+    const tickSeconds = Number(round?.tickSeconds) > 0 ? Number(round.tickSeconds) : TICK_SECONDS;
     const byTarget = [...groups.values()].map((g) => {
       const ds = directionStats(g._m, { h: "h", v: "v", total: "total", dir: "direction" });
+      const diffMs = (a, b) => (a !== null && b !== null && b >= a) ? roundTo((b - a) * tickSeconds * 1000, 1) : null;
       return {
         targetId: g.targetId, targetBorn: g.targetBorn, templateId: g.templateId, shots: g.shots, hits: g.hits, misses: g.misses, spares: g.spares,
         headshots: g.headshots, firstShots: g.firstShots, firstHits: g.firstHits,
+        seenTick: g.seenTick, firstShotTick: g.firstShotTick, firstHitTick: g.firstHitTick,
+        seenToFirstShotMs: diffMs(g.seenTick, g.firstShotTick),
+        timeToFirstHitMs: diffMs(g.seenTick, g.firstHitTick),
+        firstShotToFirstHitMs: diffMs(g.firstShotTick, g.firstHitTick),
         accuracyPct: pct(g.hits, g.hits + g.misses), meanH: ds.meanH, meanV: ds.meanV, meanTotal: ds.meanTotal, directions: ds.counts,
       };
     }).sort((a, b) => (a.targetId ?? 0) - (b.targetId ?? 0));
 
     // Kill/path aggregates
-    const approaches = kills.map((k) => k.approach).filter((a) => a && a.valid !== false);
-    const meanOf = (fn) => { const a = approaches.map(fn).filter((v) => Number.isFinite(v)); return a.length ? roundTo(mean(a), 3) : null; };
-    const stopCount = (stop) => approaches.filter((a) => a.stop === stop).length;
-    const nA = approaches.length;
-    const killShots = kills.map((k) => k.shots).filter((v) => Number.isFinite(v));
-    const timeToKill = kills.map((k) => k.timeToKillMs).filter((v) => Number.isFinite(v));
-    const acquisition = kills.map((k) => k.acquisitionMs).filter((v) => Number.isFinite(v));
-    const settle = approaches.map((a) => a.settleMs).filter((v) => Number.isFinite(v));
-    const totalCorrections = approaches.reduce((a, x) => a + (Number(x.corrections) || 0), 0);
-    const totalPath = approaches.reduce((a, x) => a + (Number(x.pathDeg) || 0), 0);
+    const avgFinite = (list, fn, digits = 1) => {
+      const a = list.map(fn).filter((v) => Number.isFinite(v));
+      return a.length ? roundTo(mean(a), digits) : null;
+    };
+    const timingSummary = (list) => ({
+      avgTimeToFirstHitMs: avgFinite(list, (k) => k.timeToFirstHitMs),
+      avgFirstShotToFirstHitMs: avgFinite(list, (k) => k.firstShotToFirstHitMs),
+      avgFirstHitToKillMs: avgFinite(list, (k) => k.firstHitToKillMs),
+      avgSeenToFirstShotMs: avgFinite(list, (k) => k.seenToFirstShotMs),
+    });
+    const killSet = (list) => {
+      const approaches = list.map((k) => k.approach).filter((a) => a && a.valid !== false);
+      const meanOf = (fn) => { const a = approaches.map(fn).filter((v) => Number.isFinite(v)); return a.length ? roundTo(mean(a), 3) : null; };
+      const stopCount = (stop) => approaches.filter((a) => a.stop === stop).length;
+      const nA = approaches.length;
+      const killShots = list.map((k) => k.shots).filter((v) => Number.isFinite(v));
+      const timeToKill = list.map((k) => k.timeToKillMs).filter((v) => Number.isFinite(v));
+      const acquisition = list.map((k) => k.acquisitionMs).filter((v) => Number.isFinite(v));
+      const settle = approaches.map((a) => a.settleMs).filter((v) => Number.isFinite(v));
+      const totalCorrections = approaches.reduce((a, x) => a + (Number(x.corrections) || 0), 0);
+      const totalPath = approaches.reduce((a, x) => a + (Number(x.pathDeg) || 0), 0);
+      const firstShotKills = list.filter((k) => k.firstShotKill === true).length;
+      const headshots = list.filter((k) => k.headshot === true).length;
+      return {
+        count: list.length,
+        withPath: nA,
+        avgShotsToKill: killShots.length ? roundTo(mean(killShots), 2) : null,
+        avgTimeToKillMs: timeToKill.length ? roundTo(mean(timeToKill), 1) : null,
+        avgAcquisitionMs: acquisition.length ? roundTo(mean(acquisition), 1) : null,
+        avgDurationMs: meanOf((a) => a.durationMs),
+        avgPathDeg: meanOf((a) => a.pathDeg),
+        totalPathDeg: roundTo(totalPath, 2),
+        avgStraightnessPct: meanOf((a) => a.straightnessPct),
+        avgCorrections: nA ? roundTo(totalCorrections / nA, 2) : null,
+        totalCorrections,
+        avgOvershootDeg: meanOf((a) => a.overshootDeg),
+        avgUndershootDeg: meanOf((a) => a.undershootDeg),
+        avgFinalErrorDeg: meanOf((a) => a.finalErrorDeg),
+        avgSettleMs: settle.length ? roundTo(mean(settle), 1) : null,
+        avgPeakSpeedDegPerSec: meanOf((a) => a.peakSpeedDegPerSec),
+        avgMeanSpeedDegPerSec: meanOf((a) => a.meanSpeedDegPerSec),
+        overshootCount: stopCount("over"),
+        undershootCount: stopCount("under"),
+        onTargetCount: stopCount("on"),
+        overshootPct: pct(stopCount("over"), nA),
+        undershootPct: pct(stopCount("under"), nA),
+        onTargetPct: pct(stopCount("on"), nA),
+        firstShotKills,
+        firstShotKillPct: pct(firstShotKills, list.length),
+        headshots,
+        headshotPct: pct(headshots, list.length),
+        movingTargetKills: list.filter((k) => k.targetMoving === true).length,
+        stationaryTargetKills: list.filter((k) => k.targetMoving === false).length,
+        avgTargetSpeedMps: avgNums(list, (k) => k.targetSpeedMps),
+      };
+    };
+    // True-aim kill subset: still targets, no recoil/spray-heavy shots, player not blinded.
+    // Moving targets and sprays stay visible in every kill card and the all-kill aggregates,
+    // but do not read as pure aim error here.
+    const trueAimKills = kills.filter((k) => k && k.targetMoving !== true && !(Number(k.recoilHeavyShots) > 0) && !(Number(k.blindedShots) > 0));
     const killSummary = {
-      count: kills.length,
-      withPath: nA,
-      avgShotsToKill: killShots.length ? roundTo(mean(killShots), 2) : null,
-      avgTimeToKillMs: timeToKill.length ? roundTo(mean(timeToKill), 1) : null,
-      avgAcquisitionMs: acquisition.length ? roundTo(mean(acquisition), 1) : null,
-      avgDurationMs: meanOf((a) => a.durationMs),
-      avgPathDeg: meanOf((a) => a.pathDeg),
-      totalPathDeg: roundTo(totalPath, 2),
-      avgStraightnessPct: meanOf((a) => a.straightnessPct),
-      avgCorrections: nA ? roundTo(totalCorrections / nA, 2) : null,
-      totalCorrections,
-      avgOvershootDeg: meanOf((a) => a.overshootDeg),
-      avgUndershootDeg: meanOf((a) => a.undershootDeg),
-      avgFinalErrorDeg: meanOf((a) => a.finalErrorDeg),
-      avgSettleMs: settle.length ? roundTo(mean(settle), 1) : null,
-      avgPeakSpeedDegPerSec: meanOf((a) => a.peakSpeedDegPerSec),
-      avgMeanSpeedDegPerSec: meanOf((a) => a.meanSpeedDegPerSec),
-      overshootCount: stopCount("over"),
-      undershootCount: stopCount("under"),
-      onTargetCount: stopCount("on"),
-      overshootPct: pct(stopCount("over"), nA),
-      undershootPct: pct(stopCount("under"), nA),
-      onTargetPct: pct(stopCount("on"), nA),
-      firstShotKills: kills.filter((k) => k.firstShotKill === true).length,
-      firstShotKillPct: pct(kills.filter((k) => k.firstShotKill === true).length, kills.length),
-      headshots: kills.filter((k) => k.headshot === true).length,
-      headshotPct: pct(kills.filter((k) => k.headshot === true).length, kills.length),
-      movingTargetKills: kills.filter((k) => k.targetMoving === true).length,
-      stationaryTargetKills: kills.filter((k) => k.targetMoving === false).length,
-      avgTargetSpeedMps: avgNums(kills, (k) => k.targetSpeedMps),
+      ...killSet(kills),
+      ...timingSummary(kills),
+      trueAim: { ...killSet(trueAimKills), ...timingSummary(trueAimKills) },
+      excludedMoving: kills.filter((k) => k.targetMoving === true).length,
+      excludedRecoilHeavy: kills.filter((k) => Number(k.recoilHeavyShots) > 0).length,
+      excludedBlinded: kills.filter((k) => Number(k.blindedShots) > 0).length,
     };
 
     return {
@@ -513,6 +559,12 @@
         cleanShots: cleanShots.length,
         cleanMisses: cleanMisses.length,
         cleanAccuracyPct: pct(cleanShots.filter((s) => s.kind === "hit").length, cleanShots.length),
+        trueAimShots: trueAimShots.length,
+        trueAimHits: trueAimHits.length,
+        trueAimMisses: trueAimMisses.length,
+        trueAimAccuracyPct: pct(trueAimHits.length, trueAimShots.length),
+        recoilHeavyShots: recoilHeavyShots.length,
+        recoilHeavyMisses: recoilHeavyMisses.length,
         movingShots: movingShots.length,
         movingMisses: movingMisses.length,
         stillShots: stillShots.length,
@@ -527,9 +579,11 @@
       firstShotDirections: firstShotDirections,
       firstShotAimDirections: firstAimDirections,
       cleanAimDirections,
+      trueAimDirections,
       bias: {
         bullet: { meanH: bulletDirections.meanH, meanV: bulletDirections.meanV, meanTotal: bulletDirections.meanTotal, count: bulletDirections.count },
         aim: { meanH: aimDirections.meanH, meanV: aimDirections.meanV, meanTotal: aimDirections.meanTotal, count: aimDirections.count },
+        trueAim: { meanH: trueAimDirections.meanH, meanV: trueAimDirections.meanV, meanTotal: trueAimDirections.meanTotal, count: trueAimDirections.count },
       },
       noise: {
         hitRecoilSpreadDeg: hitRecoilMean,
@@ -538,6 +592,14 @@
         missSpreadDeg: missSpreadMean,
         aimBulletDeltaDeg: aimBulletDelta,
         cleanRecoilThresholdDeg: CLEAN_RECOIL_DEG,
+        trueAimShots: trueAimShots.length,
+        trueAimMisses: trueAimMisses.length,
+        recoilHeavyShots: recoilHeavyShots.length,
+        recoilHeavyMisses: recoilHeavyMisses.length,
+        movingTargetShots: movingShots.length,
+        movingTargetMisses: movingMisses.length,
+        stillTargetShots: stillShots.length,
+        stillTargetMisses: stillMisses.length,
       },
       byTarget,
       kills: killSummary,

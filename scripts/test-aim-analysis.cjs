@@ -128,18 +128,18 @@ test("core: trail downsampling keeps endpoints and millisecond timing relative t
 
 test("core: round summary separates spares, miss directions, noise and kill paths", () => {
   const shots = [
-    { kind: "hit", h: 0.1, v: 0.1, total: 0.14, aimH: 0.1, aimV: 0.1, aimTotal: 0.14, direction: "hit", aimDirection: "above-right", targetId: 1, targetBorn: 1, isFirstShot: true, targetMoving: false, recoilSpreadDeg: 0.2, spreadDeg: 0.25, hitPart: "body", killShot: true },
-    { kind: "miss", h: 1.2, v: 0.1, total: 1.204, direction: "right", aimH: 1.3, aimV: 0.0, aimTotal: 1.3, aimDirection: "right", targetId: 2, targetBorn: 2, isFirstShot: true, targetMoving: false, recoilSpreadDeg: 0.1, spreadDeg: 0.25 },
-    { kind: "miss", h: 0.1, v: 2.0, total: 2.002, direction: "above", aimH: 0.0, aimV: 1.9, aimTotal: 1.9, aimDirection: "above", targetId: 2, targetBorn: 2, isFirstShot: false, targetMoving: true, targetSpeedMps: 3.2, recoilSpreadDeg: 2.4, spreadDeg: 1.0 },
-    { kind: "miss", h: -1.0, v: -1.0, total: 1.414, direction: "below-left", aimH: -0.9, aimV: -0.8, aimTotal: 1.2, aimDirection: "below-left", targetId: 2, targetBorn: 2, isFirstShot: false, targetMoving: true, targetSpeedMps: 3.1, recoilSpreadDeg: 0.4, spreadDeg: 0.25 },
-    { kind: "hit", h: 0.2, v: -0.1, total: 0.22, aimH: 0.2, aimV: -0.1, aimTotal: 0.22, direction: "hit", aimDirection: "below-right", targetId: 2, targetBorn: 2, isFirstShot: false, targetMoving: true, targetSpeedMps: 3.0, recoilSpreadDeg: 1.5, spreadDeg: 1.0, hitPart: "head", killShot: true },
-    { kind: "spare", spareReason: "after-kill", h: 0.1, v: 0.1, total: 0.14, aimH: 0.1, aimV: 0.1, aimTotal: 0.14, direction: "above-right", aimDirection: "above-right", targetId: 1, targetBorn: 1, isFirstShot: false, targetMoving: false },
-    { kind: "spare", spareReason: "no-target", targetId: null, isFirstShot: false, targetMoving: null },
+    { kind: "hit", tick: 10, h: 0.1, v: 0.1, total: 0.14, aimH: 0.1, aimV: 0.1, aimTotal: 0.14, direction: "hit", aimDirection: "above-right", targetId: 1, targetBorn: 1, isFirstShot: true, isFirstHit: true, targetSeenTick: 0, targetMoving: false, recoilSpreadDeg: 0.2, spreadDeg: 0.25, hitPart: "body", killShot: true },
+    { kind: "miss", tick: 20, h: 1.2, v: 0.1, total: 1.204, direction: "right", aimH: 1.3, aimV: 0.0, aimTotal: 1.3, aimDirection: "right", targetId: 2, targetBorn: 2, isFirstShot: true, targetSeenTick: 12, targetMoving: false, recoilSpreadDeg: 0.1, spreadDeg: 0.25 },
+    { kind: "miss", tick: 25, h: 0.1, v: 2.0, total: 2.002, direction: "above", aimH: 0.0, aimV: 1.9, aimTotal: 1.9, aimDirection: "above", targetId: 2, targetBorn: 2, isFirstShot: false, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.2, recoilSpreadDeg: 2.4, spreadDeg: 1.0 },
+    { kind: "miss", tick: 30, h: -1.0, v: -1.0, total: 1.414, direction: "below-left", aimH: -0.9, aimV: -0.8, aimTotal: 1.2, aimDirection: "below-left", targetId: 2, targetBorn: 2, isFirstShot: false, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.1, recoilSpreadDeg: 0.4, spreadDeg: 0.25 },
+    { kind: "hit", tick: 40, h: 0.2, v: -0.1, total: 0.22, aimH: 0.2, aimV: -0.1, aimTotal: 0.22, direction: "hit", aimDirection: "below-right", targetId: 2, targetBorn: 2, isFirstShot: false, isFirstHit: true, targetSeenTick: 12, targetMoving: true, targetSpeedMps: 3.0, recoilSpreadDeg: 1.5, spreadDeg: 1.0, hitPart: "head", killShot: true },
+    { kind: "spare", tick: 50, spareReason: "after-kill", h: 0.1, v: 0.1, total: 0.14, aimH: 0.1, aimV: 0.1, aimTotal: 0.14, direction: "above-right", aimDirection: "above-right", targetId: 1, targetBorn: 1, isFirstShot: false, targetMoving: false },
+    { kind: "spare", tick: 60, spareReason: "no-target", targetId: null, isFirstShot: false, targetMoving: null },
   ];
   const approach = { valid: true, durationMs: 400, pathDeg: 12, straightnessPct: 85, corrections: 2, xCorrections: 1, yCorrections: 1, overshootDeg: 0.8, undershootDeg: 0, stop: "on", finalErrorDeg: 0.2, settleMs: 90, peakSpeedDegPerSec: 600, meanSpeedDegPerSec: 30, targetRadiusDeg: 5, entryDirection: "left", startErrorDeg: 12 };
   const kills = [
-    { shots: 1, timeToKillMs: 0, acquisitionMs: 500, firstShotKill: true, headshot: false, targetMoving: false, targetSpeedMps: 0, approach },
-    { shots: 3, timeToKillMs: 420, acquisitionMs: 800, firstShotKill: false, headshot: true, targetMoving: true, targetSpeedMps: 3.0, approach: { ...approach, stop: "over", corrections: 1, straightnessPct: 70, settleMs: null } },
+    { shots: 1, timeToKillMs: 0, acquisitionMs: 500, timeToFirstHitMs: 180, firstShotToFirstHitMs: 0, firstHitToKillMs: 0, seenToFirstShotMs: 180, recoilHeavyShots: 0, blindedShots: 0, firstShotKill: true, headshot: false, targetMoving: false, targetSpeedMps: 0, approach },
+    { shots: 3, timeToKillMs: 420, acquisitionMs: 800, timeToFirstHitMs: 520, firstShotToFirstHitMs: 320, firstHitToKillMs: 200, seenToFirstShotMs: 200, recoilHeavyShots: 1, blindedShots: 0, firstShotKill: false, headshot: true, targetMoving: true, targetSpeedMps: 3.0, approach: { ...approach, stop: "over", corrections: 1, straightnessPct: 70, settleMs: null } },
   ];
   const sum = core.summarizeRound({ shots, kills });
   assert.equal(sum.shots.total, 7);
@@ -164,13 +164,32 @@ test("core: round summary separates spares, miss directions, noise and kill path
   assert.equal(sum.firstShotDirections.counts.right, 1);
   assert.equal(sum.cleanAimDirections.count, 1); // the low-recoil first-shot right miss
   assert.equal(sum.cleanAimDirections.counts.right, 1);
+  // True aim excludes moving-target misses and recoil-heavy shots; crosshair aim is used, not bullet ray.
+  assert.equal(sum.shots.trueAimShots, 2);
+  assert.equal(sum.shots.trueAimHits, 1);
+  assert.equal(sum.shots.trueAimMisses, 1);
+  assert.equal(sum.shots.trueAimAccuracyPct, 50);
+  assert.equal(sum.shots.recoilHeavyShots, 2);
+  assert.equal(sum.shots.recoilHeavyMisses, 1);
+  assert.equal(sum.trueAimDirections.count, 1);
+  assert.equal(sum.trueAimDirections.counts.right, 1);
+  close(sum.bias.trueAim.meanH, 1.3, 0.001);
+  assert.equal(sum.noise.trueAimMisses, 1);
+  assert.equal(sum.noise.recoilHeavyMisses, 1);
+  assert.equal(sum.noise.movingTargetMisses, 2);
   assert.equal(sum.shots.movingMisses, 2);
   assert.equal(sum.shots.stillMisses, 1);
   assert.equal(sum.byTarget.length, 2);
   const t2 = sum.byTarget.find((t) => t.targetId === 2);
   assert.equal(t2.shots, 4); assert.equal(t2.hits, 1); assert.equal(t2.misses, 3); assert.equal(t2.headshots, 1);
+  assert.equal(t2.seenTick, 12); assert.equal(t2.firstShotTick, 20); assert.equal(t2.firstHitTick, 40);
+  close(t2.seenToFirstShotMs, 62.5, 0.1);
+  close(t2.timeToFirstHitMs, 218.8, 0.1);
+  close(t2.firstShotToFirstHitMs, 156.3, 0.1);
   const t1 = sum.byTarget.find((t) => t.targetId === 1);
   assert.equal(t1.spares, 1);
+  assert.equal(t1.seenTick, 0); assert.equal(t1.firstHitTick, 10);
+  close(t1.timeToFirstHitMs, 78.1, 0.1);
   assert.equal(sum.kills.count, 2);
   assert.equal(sum.kills.firstShotKills, 1);
   assert.equal(sum.kills.overshootCount, 1);
@@ -179,6 +198,18 @@ test("core: round summary separates spares, miss directions, noise and kill path
   assert.equal(sum.kills.avgShotsToKill, 2);
   assert.equal(sum.kills.avgStraightnessPct, 77.5);
   assert.equal(sum.kills.movingTargetKills, 1);
+  // Timing aggregates: seen -> first hit -> kill, separate from spray/moving kills.
+  close(sum.kills.avgTimeToFirstHitMs, 350, 0.1);
+  close(sum.kills.avgFirstHitToKillMs, 100, 0.1);
+  close(sum.kills.avgFirstShotToFirstHitMs, 160, 0.1);
+  close(sum.kills.avgSeenToFirstShotMs, 190, 0.1);
+  assert.equal(sum.kills.trueAim.count, 1);
+  close(sum.kills.trueAim.avgTimeToFirstHitMs, 180, 0.1);
+  close(sum.kills.trueAim.avgFirstHitToKillMs, 0, 0.1);
+  assert.equal(sum.kills.trueAim.avgStraightnessPct, 85);
+  assert.equal(sum.kills.trueAim.totalCorrections, 2);
+  assert.equal(sum.kills.excludedMoving, 1);
+  assert.equal(sum.kills.excludedRecoilHeavy, 1);
 });
 
 test("core: session creation, compaction and storage limits", () => {
@@ -336,6 +367,14 @@ test("worker tracker: hits, spare after kill, four miss directions and per-kill 
   assert.equal(res.kills[0].firstShotKill, true);
   assert.equal(res.kills[0].shots, 1);
   assert.equal(res.kills[0].headshot, true);
+  assert.equal(res.kills[0].firstSeenTick, 0);
+  assert.equal(res.kills[0].firstSeenSource, "sight");
+  assert.equal(res.kills[0].firstHitTick, 31);
+  close(res.kills[0].timeToFirstHitMs, 242.2, 0.1);
+  close(res.kills[0].firstHitToKillMs, 0, 0.1);
+  close(res.kills[0].firstShotToFirstHitMs, 0, 0.1);
+  assert.equal(res.kills[0].sprayAffected, false);
+  assert.equal(res.kills[0].trueAimEligible, true);
   assert.ok(res.kills[0].trail.length >= 2);
   assert.ok(res.kills[0].approach.valid);
   assert.ok(res.kills[0].approach.pathDeg > 1);
@@ -344,6 +383,22 @@ test("worker tracker: hits, spare after kill, four miss directions and per-kill 
   assert.equal(res.kills[1].firstShotKill, false);
   assert.equal(res.kills[1].shots, 5); // 4 misses + 1 hit
   assert.equal(res.kills[1].misses, 4);
+  assert.equal(res.kills[1].firstSeenTick, 70);
+  assert.equal(res.kills[1].firstShotTick, 100);
+  assert.equal(res.kills[1].firstHitTick, 110);
+  close(res.kills[1].seenToFirstShotMs, 234.4, 0.1);
+  close(res.kills[1].timeToFirstHitMs, 312.5, 0.1);
+  close(res.kills[1].firstShotToFirstHitMs, 78.1, 0.1);
+  close(res.kills[1].firstHitToKillMs, 0, 0.1);
+  assert.equal(res.kills[1].trueAimEligible, true);
+  // Every enemy life carries first-seen / first-hit / kill timing (not only kills).
+  assert.equal(res.targets.length, 2);
+  const target1 = res.targets.find((t) => t.actorId === 1), target2 = res.targets.find((t) => t.actorId === 2);
+  assert.equal(target1.firstSeenTick, 0); assert.equal(target1.firstHitTick, 31); assert.equal(target1.killTick, 31);
+  assert.equal(target2.firstSeenTick, 70); assert.equal(target2.firstHitTick, 110); assert.equal(target2.killTick, 110);
+  close(target2.timeToFirstHitMs, 312.5, 0.1);
+  close(res.summary.kills.avgTimeToFirstHitMs, 277.4, 0.1);
+  assert.equal(res.summary.kills.trueAim.count, 2);
   assert.ok(res.kills[1].approach.valid);
   assert.ok("corrections" in res.kills[1].approach);
   assert.equal(res.summary.directions.counts.right, 1);
@@ -351,4 +406,86 @@ test("worker tracker: hits, spare after kill, four miss directions and per-kill 
   assert.equal(res.summary.directions.counts.left, 1);
   assert.equal(res.summary.directions.counts.below, 1);
   assert.equal(res.summary.kills.count, 2);
+});
+
+test("worker tracker: spray recoil and moving targets are excluded from true-aim error", async () => {
+  const { createShotAnalysisTracker } = await import(pathToFileURL(path.join(root, "app/site/local/aim-shot-analysis.mjs")).href);
+  const eye = { x: 0, y: 1.6, z: 0 };
+  const templates = new Map([["t", { body: { shape: "humanoid", headSize: 1 } }]]);
+  const actor = (id, born, x, z) => ({ id, bornTick: born, templateId: "t", alive: true, visible: true, position: { x, y: 0, z }, offset: { x: 0, y: 0, z: 0 }, behavior: {} });
+  function hitboxes(a) {
+    const px = a.position.x, pz = a.position.z;
+    return [
+      { zone: "head", bone: "Head", kind: "sphere", center: { x: px, y: 1.6, z: pz }, radius: 0.12, halfLength: 0, half: { x: 0, y: 0, z: 0 }, q: [0, 0, 0, 1] },
+      { zone: "body", bone: "Spine2", kind: "capsule", center: { x: px, y: 1.15, z: pz }, radius: 0.25, halfLength: 0.35, half: { x: 0, y: 0, z: 0 }, q: [0, 0, 0, 1] },
+      { zone: "legs", bone: "L_Hip", kind: "capsule", center: { x: px, y: 0.55, z: pz }, radius: 0.18, halfLength: 0.35, half: { x: 0, y: 0, z: 0 }, q: [0, 0, 0, 1] },
+    ];
+  }
+  const ms = (a) => ({ x: a.position.x, y: 1.6, z: a.position.z });
+  const tracker = createShotAnalysisTracker({
+    tickSeconds: TS, weapon: { firingRatePerSecond: 9.75, pelletsPerShot: 1 }, rules: { weapon: "vandal", scoring: "clicking", duration: 6 },
+    meta: { name: "True Aim Test", id: "t2", seed: 2 }, templates, ms, hitboxes, eye: () => eye,
+  });
+  const yawPitchTo = (p) => { const dx = p.x - eye.x, dy = p.y - eye.y, dz = p.z - eye.z, h = Math.hypot(dx, dz); return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, h) }; };
+  const snap = (tick, actorList, look) => ({ tick, player: { ...look, position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 }, eye }, actors: actorList });
+  // A: still target. Seen at tick 0; recoil-offset miss at tick 4; first hit at tick 8; killing hit at tick 12.
+  const a = actor(3, 1, 0, -10);
+  const lookA = yawPitchTo(ms(a));
+  tracker.observe(snap(0, [a], lookA), [{ kind: "spawn", tick: 0 }]);
+  tracker.markSeen(3, 1, 0);
+  const dirCenterA = core.directionFromYawPitch(lookA.yaw, lookA.pitch);
+  for (let t = 1; t <= 12; t++) tracker.observe(snap(t, [a], lookA), []);
+  const dirRecoil = core.directionFromYawPitch(lookA.yaw - 1.5 / RAD, lookA.pitch); // 1.5 deg spray offset from crosshair
+  tracker.observe(snap(4, [a], lookA), [{ kind: "shot", tick: 4, origin: eye, direction: dirRecoil, spreadDeg: 0, hitActorId: null }]);
+  tracker.observe(snap(8, [a], lookA), [{ kind: "shot", tick: 8, origin: eye, direction: dirCenterA, spreadDeg: 0, hitActorId: 3, hitPart: "body" }]);
+  tracker.observe(snap(12, [a], lookA), [
+    { kind: "shot", tick: 12, origin: eye, direction: dirCenterA, spreadDeg: 0, hitActorId: 3, hitPart: "body" },
+    { kind: "kill", tick: 12, actorId: 3 },
+  ]);
+  // B: strafing target (moving > 0.35 m/s). Seen at tick 20; first hit tick 26; kill tick 28.
+  const bAt = (tick) => actor(4, 20, (tick - 20) * 0.01, -12);
+  tracker.observe(snap(20, [bAt(20)], yawPitchTo(ms(bAt(20)))), [{ kind: "spawn", tick: 20 }]);
+  tracker.markSeen(4, 20, 20);
+  for (let t = 21; t <= 28; t++) {
+    const b = bAt(t), look = yawPitchTo(ms(b));
+    const events = [];
+    if (t === 26) { const d = core.directionFromYawPitch(look.yaw, look.pitch); events.push({ kind: "shot", tick: t, origin: eye, direction: d, spreadDeg: 0, hitActorId: 4, hitPart: "body" }); }
+    if (t === 28) { const d = core.directionFromYawPitch(look.yaw, look.pitch); events.push({ kind: "shot", tick: t, origin: eye, direction: d, spreadDeg: 0, hitActorId: 4, hitPart: "body" }, { kind: "kill", tick: t, actorId: 4 }); }
+    tracker.observe(snap(t, [b], look), events);
+  }
+  const res = tracker.result();
+  assert.equal(res.error, undefined, res.error);
+  const killA = res.kills.find((k) => k.actorId === 3), killB = res.kills.find((k) => k.actorId === 4);
+  assert.ok(killA && killB);
+  assert.equal(killA.firstSeenTick, 0);
+  assert.equal(killA.firstShotTick, 4);
+  assert.equal(killA.firstHitTick, 8);
+  close(killA.timeToFirstHitMs, 8 * TS * 1000, 0.1); // seen -> first hit
+  close(killA.firstShotToFirstHitMs, 4 * TS * 1000, 0.1); // first shot -> first hit
+  close(killA.firstHitToKillMs, 4 * TS * 1000, 0.1); // first hit -> kill
+  assert.equal(killA.recoilHeavyShots, 1);
+  assert.equal(killA.sprayAffected, true);
+  assert.equal(killA.trueAimEligible, false);
+  assert.equal(killA.targetMoving, false);
+  assert.equal(killB.targetMoving, true);
+  assert.equal(killB.trueAimEligible, false);
+  assert.equal(killB.firstSeenTick, 20);
+  assert.equal(killB.firstHitTick, 26);
+  close(killB.timeToFirstHitMs, 6 * TS * 1000, 0.1);
+  close(killB.firstHitToKillMs, 2 * TS * 1000, 0.1);
+  // The only miss is the 1.5 deg spray shot on A: never true aim.
+  const miss = res.shots.find((s) => s.kind === "miss");
+  assert.equal(miss.recoilHeavy, true);
+  assert.equal(miss.trueAim, false);
+  assert.equal(res.summary.shots.recoilHeavyMisses, 1);
+  assert.equal(res.summary.shots.trueAimMisses, 0);
+  assert.equal(res.summary.trueAimDirections.count, 0);
+  assert.equal(res.summary.shots.trueAimShots, 2); // the two clean hits on the still target
+  assert.equal(res.summary.shots.movingShots, 2); // both hits on the moving target
+  assert.equal(res.summary.kills.trueAim.count, 0);
+  assert.equal(res.summary.kills.excludedMoving, 1);
+  assert.equal(res.summary.kills.excludedRecoilHeavy, 1);
+  const targetA = res.targets.find((t) => t.actorId === 3), targetB = res.targets.find((t) => t.actorId === 4);
+  assert.equal(targetA.firstSeenTick, 0); assert.equal(targetA.firstHitTick, 8);
+  close(targetB.timeToFirstHitMs, 6 * TS * 1000, 0.1);
 });

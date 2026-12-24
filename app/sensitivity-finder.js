@@ -1247,7 +1247,7 @@
       const delta = (p.predictedAtRec ?? 0) - (p.predictedAtCurrent ?? 0);
       const metrics = p.taskId === "tracking"
         ? `Coverage ${p.coveragePct == null ? "–" : Number(p.coveragePct).toFixed(0) + "%"} · Smoothness ${p.smoothnessPct == null ? "–" : Number(p.smoothnessPct).toFixed(0) + "%"}`
-        : `Accuracy ${p.accuracyPct == null ? "–" : Number(p.accuracyPct).toFixed(0) + "%"} · Kill ${p.avgKillTime == null ? "–" : Number(p.avgKillTime).toFixed(2) + "s"} · Over ${p.overshootPct == null ? "–" : Number(p.overshootPct).toFixed(0) + "%"}`;
+        : `Accuracy ${p.accuracyPct == null ? "–" : Number(p.accuracyPct).toFixed(0) + "%"} · Kill ${p.avgKillTime == null ? "–" : Number(p.avgKillTime).toFixed(2) + "s"}${p.avgTimeToFirstHitMs != null ? ` · Seen→1st hit ${Number(p.avgTimeToFirstHitMs).toFixed(0)} ms` : ""}${p.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(p.avgFirstHitToKillMs).toFixed(0)} ms` : ""} · Over ${p.overshootPct == null ? "–" : Number(p.overshootPct).toFixed(0) + "%"}`;
       return `<tr>
         <th scope="row"><b>${esc(task.label)}</b><small>${esc(metrics)}</small></th>
         <td>${p.trials}</td><td>${fmtScore(p.observedMean)}</td>

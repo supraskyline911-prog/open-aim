@@ -68,8 +68,8 @@ export function createShotAnalysisTracker(helpers) {
     if (!rec) {
       rec = {
         key, id: actor.id, actorId: actor.id, bornTick: actor.bornTick, templateId: actor.templateId,
-        seen: false, seenTick: null, shotCount: 0, hitCount: 0, headHits: 0, missCount: 0, spares: 0,
-        firstShotTick: null, trail: [], killTick: null, killId: null, expired: false, expiredTick: null,
+        seen: false, seenTick: null, seenSource: null, sightedTick: null, shotCount: 0, hitCount: 0, headHits: 0, missCount: 0, spares: 0,
+        firstShotTick: null, firstHitTick: null, firstHitPart: null, trail: [], killTick: null, killId: null, expired: false, expiredTick: null,
         speed: 0, moving: false, prevPos: null, prevTick: null, lastHitPart: null, lastShotOrigin: null,
         killFinalized: false, killSpeed: 0, killMoving: false, killParts: null, killCenter: null, killHeadRadiusDeg: null,
       };
@@ -256,12 +256,20 @@ export function createShotAnalysisTracker(helpers) {
     return maxDeg;
   }
 
-  function markSeen(id, bornTick, atTick) {
+  function markSeen(id, bornTick, atTick, source = "sight") {
     try {
       const rec = actors.get(`${id}:${bornTick}`);
       if (!rec) return;
+      const at = Number.isFinite(atTick) ? atTick : null;
+      const src = typeof source === "string" && source ? source : "sight";
+      if (src === "sight" && rec.sightedTick === null && at !== null) rec.sightedTick = at;
       rec.seen = true;
-      if (rec.seenTick === null || atTick < rec.seenTick) rec.seenTick = atTick;
+      if (rec.seenTick === null || (at !== null && at < rec.seenTick)) {
+        rec.seenTick = at;
+        rec.seenSource = src;
+      } else if (rec.seenSource !== "sight" && src === "sight" && at !== null && at <= rec.seenTick) {
+        rec.seenSource = "sight";
+      }
     } catch (err) { noteError("markSeen", err); }
   }
 
@@ -326,6 +334,7 @@ export function createShotAnalysisTracker(helpers) {
     let targetRec = null, geom = null, hitPart = null;
     let targetId = null, targetBorn = null, targetKey = null, templateId = null;
     let targetSpeedMps = null, targetMoving = null, targetRadiusDeg = null;
+    let isFirstHit = false;
 
     if (hit) {
       kind = "hit";
@@ -336,11 +345,16 @@ export function createShotAnalysisTracker(helpers) {
         targetId = targetRec.id; targetBorn = targetRec.bornTick; targetKey = targetRec.key; templateId = targetRec.templateId;
         targetSpeedMps = targetRec.speed; targetMoving = targetRec.moving;
         targetRadiusDeg = geom ? headRadiusDegFor(geom, origin) : null;
-        if (!targetRec.seen || targetRec.seenTick === null) markSeen(targetRec.id, targetRec.bornTick, t);
+        if (!targetRec.seen || targetRec.seenTick === null) markSeen(targetRec.id, targetRec.bornTick, t, "hit");
         if (targetRec.firstShotTick === null) targetRec.firstShotTick = t;
+        hitPart = e.hitPart || null;
+        if (targetRec.firstHitTick === null) {
+          targetRec.firstHitTick = t;
+          targetRec.firstHitPart = hitPart;
+          isFirstHit = true;
+        }
         targetRec.shotCount += 1;
         targetRec.hitCount += 1;
-        hitPart = e.hitPart || null;
         targetRec.lastHitPart = hitPart;
         if (hitPart === "head") targetRec.headHits += 1;
         targetRec.lastShotOrigin = origin;
@@ -360,7 +374,7 @@ export function createShotAnalysisTracker(helpers) {
         targetId = targetRec.id; targetBorn = targetRec.bornTick; targetKey = targetRec.key; templateId = targetRec.templateId;
         targetSpeedMps = targetRec.speed; targetMoving = targetRec.moving;
         targetRadiusDeg = headRadiusDegFor(geom, origin);
-        if (!targetRec.seen || targetRec.seenTick === null) markSeen(targetRec.id, targetRec.bornTick, t);
+        if (!targetRec.seen || targetRec.seenTick === null) markSeen(targetRec.id, targetRec.bornTick, t, "shot");
         if (targetRec.firstShotTick === null) targetRec.firstShotTick = t;
         targetRec.shotCount += 1;
         targetRec.missCount += 1;
@@ -389,6 +403,10 @@ export function createShotAnalysisTracker(helpers) {
     const targetShotIndex = kind === "hit" || kind === "miss" ? targetRec.shotCount - 1 : null;
     const isFirstShot = targetShotIndex === 0;
     const recoilSpreadDeg = Math.acos(core.clamp(core.vdot(aimDir, shotDir), -1, 1)) * RAD2DEG;
+    const recoilHeavy = recoilSpreadDeg > core.CLEAN_RECOIL_DEG;
+    const trueAim = kind !== "spare" && player.blinded !== true && targetMoving === false && !recoilHeavy;
+    const targetSeenTick = targetRec ? (targetRec.seenTick ?? targetRec.sightedTick ?? null) : null;
+    const sinceSeenMs = targetSeenTick !== null && t >= targetSeenTick ? core.roundTo((t - targetSeenTick) * ts * 1000, 1) : null;
     const pSpeed = Number(player.velocity) || 0;
 
     const shot = {
@@ -400,7 +418,8 @@ export function createShotAnalysisTracker(helpers) {
       spare: kind === "spare",
       spareReason,
       targetId, targetBorn, targetKey, templateId,
-      targetShotIndex, isFirstShot,
+      targetShotIndex, isFirstShot, isFirstHit,
+      targetSeenTick, sinceSeenMs,
       h: core.roundTo(hOff, 3), v: core.roundTo(vOff, 3), total: core.roundTo(totalOff, 3), direction,
       aimH: core.roundTo(aimH, 3), aimV: core.roundTo(aimV, 3), aimTotal: core.roundTo(aimTotal, 3), aimDirection,
       gapDeg: core.roundTo(shotRef?.gapDeg, 3),
@@ -413,6 +432,7 @@ export function createShotAnalysisTracker(helpers) {
       spreadDeg: Number.isFinite(e.spreadDeg) ? core.roundTo(e.spreadDeg, 3) : null,
       firingDeg: Number.isFinite(e.firingDeg) ? core.roundTo(e.firingDeg, 3) : null,
       recoilSpreadDeg: core.roundTo(recoilSpreadDeg, 3),
+      recoilHeavy, trueAim,
       afterKillMs: kind === "spare" && spareReason === "after-kill" ? Math.round(sinceKillSec * 1000) : null,
       killShot: false, killId: null,
     };
@@ -550,6 +570,16 @@ export function createShotAnalysisTracker(helpers) {
     const shotsForKill = shots.filter((s) => s.targetKey === rec.key && (s.kind === "hit" || s.kind === "miss"));
     const killShot = shots.find((s) => s.killId === rec.killId) || null;
     const sparesAfter = shots.filter((s) => s.targetKey === rec.key && s.kind === "spare" && s.tick >= t).length;
+    const firstSeenTick = rec.seenTick ?? rec.sightedTick ?? null;
+    const firstSeenSource = rec.seenSource ?? (rec.sightedTick != null ? "sight" : null);
+    const firstSightedTick = rec.sightedTick ?? null;
+    const firstShotTick = rec.firstShotTick ?? null;
+    const firstHitTick = rec.firstHitTick ?? null;
+    const diffMs = (a, b) => (a !== null && a !== undefined && b !== null && b !== undefined && b >= a) ? core.roundTo((b - a) * ts * 1000, 1) : null;
+    const recoilHeavyShots = shotsForKill.filter((s) => s.recoilHeavy === true).length;
+    const blindedShots = shotsForKill.filter((s) => s.blinded === true).length;
+    const maxRecoilSpreadDeg = shotsForKill.reduce((m, s) => Math.max(m, Number(s.recoilSpreadDeg) || 0), 0);
+    const sprayAffected = recoilHeavyShots > 0;
     return {
       id: rec.killId,
       actorId: rec.actorId,
@@ -558,7 +588,16 @@ export function createShotAnalysisTracker(helpers) {
       killTick: t,
       timeSec: core.roundTo(t * ts, 3),
       seenTick: rec.seenTick,
-      firstShotTick: rec.firstShotTick,
+      firstSeenTick,
+      firstSeenSource,
+      firstSightedTick,
+      firstSeenSec: firstSeenTick !== null ? core.roundTo(firstSeenTick * ts, 3) : null,
+      firstSightedSec: firstSightedTick !== null ? core.roundTo(firstSightedTick * ts, 3) : null,
+      firstShotTick,
+      firstShotSec: firstShotTick !== null ? core.roundTo(firstShotTick * ts, 3) : null,
+      firstHitTick,
+      firstHitSec: firstHitTick !== null ? core.roundTo(firstHitTick * ts, 3) : null,
+      firstHitPart: rec.firstHitPart ?? null,
       shots: shotsForKill.length,
       hits: rec.hitCount,
       misses: rec.missCount,
@@ -566,10 +605,21 @@ export function createShotAnalysisTracker(helpers) {
       headshot: (killShot?.hitPart ?? rec.lastHitPart) === "head",
       hitPart: killShot?.hitPart ?? rec.lastHitPart ?? null,
       firstShotKill: shotsForKill.length === 1 && killShot?.kind === "hit" && killShot?.isFirstShot === true,
-      timeToKillMs: rec.firstShotTick !== null ? core.roundTo((t - rec.firstShotTick) * ts * 1000, 1) : null,
-      acquisitionMs: rec.seenTick !== null ? core.roundTo((t - rec.seenTick) * ts * 1000, 1) : null,
+      // Timing chain (128 Hz ticks -> ms): first seen -> first shot -> first hit -> kill.
+      seenToFirstShotMs: diffMs(firstSeenTick, firstShotTick),
+      timeToFirstHitMs: diffMs(firstSeenTick, firstHitTick),
+      sightToFirstHitMs: diffMs(firstSightedTick, firstHitTick),
+      firstShotToFirstHitMs: diffMs(firstShotTick, firstHitTick),
+      firstHitToKillMs: diffMs(firstHitTick, t),
+      timeToKillMs: diffMs(firstShotTick, t),
+      acquisitionMs: diffMs(firstSeenTick, t),
       targetMoving: rec.killMoving === true,
       targetSpeedMps: core.roundTo(rec.killSpeed || 0, 3),
+      recoilHeavyShots,
+      sprayAffected,
+      blindedShots,
+      maxRecoilSpreadDeg: core.roundTo(maxRecoilSpreadDeg, 3),
+      trueAimEligible: rec.killMoving !== true && !sprayAffected && blindedShots === 0,
       sparesAfter,
       trailStartMs: trail.length ? trail[0][0] : 0,
       trail,
@@ -588,6 +638,32 @@ export function createShotAnalysisTracker(helpers) {
         }
         finalizedKills.sort((a, b) => a.killTick - b.killTick);
       }
+      const diffMs = (a, b) => (a !== null && a !== undefined && b !== null && b !== undefined && b >= a) ? core.roundTo((b - a) * ts * 1000, 1) : null;
+      const targets = [...actors.values()]
+        .filter((rec) => rec.seen || rec.seenTick !== null || rec.firstHitTick !== null || rec.killTick !== null)
+        .sort((a, b) => (a.bornTick ?? 0) - (b.bornTick ?? 0) || a.actorId - b.actorId)
+        .map((rec) => {
+          const firstSeenTick = rec.seenTick ?? rec.sightedTick ?? null;
+          const firstSightedTick = rec.sightedTick ?? null;
+          const firstHitTick = rec.firstHitTick ?? null;
+          return {
+            key: rec.key, actorId: rec.actorId, bornTick: rec.bornTick, templateId: rec.templateId,
+            firstSeenTick, firstSeenSource: rec.seenSource ?? (firstSightedTick !== null ? "sight" : null),
+            firstSightedTick,
+            firstSeenSec: firstSeenTick !== null ? core.roundTo(firstSeenTick * ts, 3) : null,
+            firstSightedSec: firstSightedTick !== null ? core.roundTo(firstSightedTick * ts, 3) : null,
+            firstShotTick: rec.firstShotTick ?? null,
+            firstShotSec: rec.firstShotTick != null ? core.roundTo(rec.firstShotTick * ts, 3) : null,
+            firstHitTick, firstHitSec: firstHitTick !== null ? core.roundTo(firstHitTick * ts, 3) : null,
+            killTick: rec.killTick ?? null, killSec: rec.killTick != null ? core.roundTo(rec.killTick * ts, 3) : null,
+            seenToFirstShotMs: diffMs(firstSeenTick, rec.firstShotTick),
+            timeToFirstHitMs: diffMs(firstSeenTick, firstHitTick),
+            sightToFirstHitMs: diffMs(firstSightedTick, firstHitTick),
+            firstShotToFirstHitMs: diffMs(rec.firstShotTick, firstHitTick),
+            firstHitToKillMs: diffMs(firstHitTick, rec.killTick),
+            shots: rec.shotCount, hits: rec.hitCount, misses: rec.missCount, spares: rec.spares, expired: rec.expired === true,
+          };
+        });
       const analysis = {
         version: core.VERSION,
         enabled: rules.scoring !== "tracking",
@@ -602,6 +678,7 @@ export function createShotAnalysisTracker(helpers) {
         durationSec: firstTick !== null && lastTick !== null ? core.roundTo((lastTick - firstTick) * ts, 3) : 0,
         shots,
         kills: finalizedKills,
+        targets,
       };
       if (error) analysis.error = error;
       analysis.summary = core.summarizeRound(analysis);

@@ -156,7 +156,7 @@ try {
   const argsArr = rc.args || []; const livesArg = argsArr[4] || {};
   const analysis = livesArg.shotAnalysis;
   const sum = analysis?.summary;
-  report.summary = { analysis: analysis && { meta: analysis.meta, weapon: analysis.weapon, firingRatePerSecond: analysis.firingRatePerSecond, spareWindowMs: analysis.spareWindowMs, error: analysis.error, summary: sum, kills: analysis.kills?.map((k) => ({ id: k.id, actorId: k.actorId, killTick: k.killTick, shots: k.shots, hits: k.hits, firstShotKill: k.firstShotKill, trail: k.trail?.length, trailStartMs: k.trailStartMs, approach: k.approach })), shots: analysis.shots } };
+  report.summary = { analysis: analysis && { meta: analysis.meta, weapon: analysis.weapon, firingRatePerSecond: analysis.firingRatePerSecond, spareWindowMs: analysis.spareWindowMs, error: analysis.error, summary: sum, kills: analysis.kills?.map((k) => ({ id: k.id, actorId: k.actorId, killTick: k.killTick, shots: k.shots, hits: k.hits, firstShotKill: k.firstShotKill, seenTick: k.seenTick, firstSeenTick: k.firstSeenTick, firstSeenSource: k.firstSeenSource, firstSeenSec: k.firstSeenSec, firstShotTick: k.firstShotTick, firstShotSec: k.firstShotSec, firstHitTick: k.firstHitTick, firstHitSec: k.firstHitSec, seenToFirstShotMs: k.seenToFirstShotMs, timeToFirstHitMs: k.timeToFirstHitMs, firstShotToFirstHitMs: k.firstShotToFirstHitMs, firstHitToKillMs: k.firstHitToKillMs, timeToKillMs: k.timeToKillMs, recoilHeavyShots: k.recoilHeavyShots, trueAimEligible: k.trueAimEligible, trail: k.trail?.length, trailStartMs: k.trailStartMs, approach: k.approach })), targets: analysis.targets, shots: analysis.shots } };
   check("round-complete carries shotAnalysis next to lives", !!analysis && Array.isArray(livesArg.lives), { hasAnalysis: !!analysis, hasLives: Array.isArray(livesArg.lives) });
   check("worker analysis recorded the real Flick drill without errors", analysis?.meta?.name === "Sensitivity Finder — Flick" && analysis?.weapon === "vandal" && analysis?.firingRatePerSecond === 9.75 && Math.abs((analysis?.spareWindowMs || 0) - 462) <= 2 && !analysis?.error, { name: analysis?.meta?.name, weapon: analysis?.weapon, rate: analysis?.firingRatePerSecond, spareWindowMs: analysis?.spareWindowMs, error: analysis?.error });
 
@@ -188,6 +188,8 @@ try {
   check("miss direction agrees with the signs of its horizontal/vertical angles", signOk, misses.map((s) => [s.direction, s.h, s.v]));
   check("directional summary has right, left, above and below misses", axes.right >= 1 && axes.left >= 1 && axes.above >= 1 && axes.below >= 1 && sum.directions.count === misses.length && Object.values(dirs).reduce((a, b) => a + b, 0) === misses.length, { counts: dirs, axes });
   check("crosshair aim directions and bullet directions are both reported", sum.aimDirections?.count === misses.length && misses.every((s) => typeof s.aimDirection === "string"), { aimAxes: sum.aimDirections?.axes, bias: sum.bias });
+  const cleanMisses = misses.filter((s) => s.trueAim === true);
+  check("true-aim directions exclude moving targets, spray/recoil and blinded shots", cleanMisses.length === misses.length && sum.trueAimDirections?.count === cleanMisses.length && misses.every((s) => s.recoilHeavy === false && s.targetMoving === false && Number.isFinite(s.targetSeenTick) && Number.isFinite(s.sinceSeenMs)), { trueAimCount: sum.trueAimDirections?.count, cleanMisses: cleanMisses.length, trueAimShots: ss.trueAimShots, trueAimMisses: ss.trueAimMisses, bias: sum.bias?.trueAim });
 
   const kills = analysis?.kills || [];
   const k0 = kills[0], k1 = kills[1];
@@ -195,6 +197,9 @@ try {
   check("every kill has a persisted aim path and readjustment/timing metrics", pathsOk, kills.map((k) => ({ id: k.id, actorId: k.actorId, shots: k.shots, trail: k.trail?.length, approach: k.approach && { pathDeg: k.approach.pathDeg, straightnessPct: k.approach.straightnessPct, corrections: k.approach.corrections, overshootDeg: k.approach.overshootDeg, settleMs: k.approach.settleMs, peakSpeed: k.approach.peakSpeedDegPerSec, stop: k.approach.stop } })));
   check("first kill is a first-shot kill; second kill includes the four missed shots", k0?.firstShotKill === true && k0?.shots === 1 && k1?.shots === 5 && k1?.misses === 4 && k1?.firstShotKill === false, { first: k0 && { shots: k0.shots, hits: k0.hits, misses: k0.misses, firstShotKill: k0.firstShotKill }, second: k1 && { shots: k1.shots, hits: k1.hits, misses: k1.misses, firstShotKill: k1.firstShotKill } });
   check("kill summary aggregates paths, corrections and stop types", sum.kills?.count === kills.length && sum.kills?.withPath === kills.length && sum.kills?.totalCorrections >= 0 && sum.kills?.avgPathDeg > 0 && sum.kills?.avgPeakSpeedDegPerSec > 0, sum.kills);
+  const timingOk = kills.length >= 2 && kills.every((k) => Number.isFinite(k.firstSeenTick) && Number.isFinite(k.firstHitTick) && Number.isFinite(k.firstHitSec) && Number.isFinite(k.firstSeenSec) && Number.isFinite(k.timeToFirstHitMs) && k.timeToFirstHitMs >= 0 && Number.isFinite(k.firstHitToKillMs) && k.firstHitToKillMs >= 0 && Number.isFinite(k.firstShotToFirstHitMs) && k.firstHitTick >= k.firstSeenTick && k.firstHitTick >= k.firstShotTick && k.killTick >= k.firstHitTick) && sum.kills?.avgTimeToFirstHitMs != null && sum.kills?.avgFirstHitToKillMs != null && sum.kills?.trueAim?.count === kills.length;
+  const targetTimingOk = Array.isArray(analysis.targets) && analysis.targets.length >= 2 && analysis.targets.every((t) => Number.isFinite(t.firstSeenTick)) && analysis.targets.filter((t) => Number.isFinite(t.firstHitTick)).length >= 2 && analysis.targets.filter((t) => Number.isFinite(t.firstHitTick)).every((t) => Number.isFinite(t.timeToFirstHitMs) && t.timeToFirstHitMs >= 0 && Number.isFinite(t.firstHitSec) && Number.isFinite(t.firstSeenSec));
+  check("every kill records first seen, first hit and first-hit-to-kill timing", timingOk && targetTimingOk, { kills: kills.map((k) => ({ id: k.id, seen: k.firstSeenSec, firstHit: k.firstHitSec, seenToHitMs: k.timeToFirstHitMs, hitToKillMs: k.firstHitToKillMs, eligible: k.trueAimEligible })), targets: analysis.targets?.map((t) => ({ actorId: t.actorId, seen: t.firstSeenTick, firstHit: t.firstHitTick, kill: t.killTick, seenToHitMs: t.timeToFirstHitMs })), summary: { avgTimeToFirstHitMs: sum.kills?.avgTimeToFirstHitMs, avgFirstHitToKillMs: sum.kills?.avgFirstHitToKillMs, trueAimKills: sum.kills?.trueAim?.count } });
 
   // 3. Persistence + reload.
   const stored = JSON.parse(await ev(`localStorage.getItem('es-aim-analysis-v1') || '{}'`));
@@ -218,6 +223,7 @@ try {
       sessions:root.querySelectorAll('[data-aa-select]').length, title:root.querySelector('[data-aa-session-title]')?.textContent,
       cells, killCount:kills.length, svgCount:root.querySelectorAll('[data-aa-kill] [data-aa-svg="aim-path"]').length, svgPolyline:svg?.querySelector('polyline')?.getAttribute('points')?.split(' ').length || 0,
       rows:root.querySelectorAll('[data-aa-shot]').length, statAcc:root.querySelector('[data-aa-stat="accuracy"] b')?.textContent, statSpare:root.querySelector('[data-aa-stat="spares"] b')?.textContent,
+      statFirstHit:root.querySelector('[data-aa-stat="firstHit"] b')?.textContent, statFirstHitToKill:root.querySelector('[data-aa-stat="firstHitToKill"] b')?.textContent, statTrueAim:root.querySelector('[data-aa-stat="trueAim"] b')?.textContent,
       text:root.querySelector('.es-aa-main')?.innerText?.slice(0,400)});
   })()`));
   report.ui = ui;
@@ -225,6 +231,7 @@ try {
   const cellMatch = ui.cells.length === 9 && ui.cells.every((c) => dirs[c.dir] === c.count);
   check("9-cell miss grid matches the worker summary counts", cellMatch, ui.cells);
   check("panel shows spare-excluded hit rate and spare count", ui.statAcc && ui.statSpare === String(ss.spares) && Math.abs(parseFloat(ui.statAcc) - ss.accuracyPct) < 0.11, { statAcc: ui.statAcc, statSpare: ui.statSpare });
+  check("panel shows first-hit timing and true-aim tiles", ui.statFirstHit && ui.statFirstHit !== "–" && ui.statFirstHitToKill && ui.statFirstHitToKill !== "–" && ui.statTrueAim && Math.abs(parseFloat(ui.statTrueAim) - ss.trueAimAccuracyPct) < 0.11, { statFirstHit: ui.statFirstHit, statFirstHitToKill: ui.statFirstHitToKill, statTrueAim: ui.statTrueAim });
   check("panel renders every kill with an aim-path SVG", ui.killCount === kills.length && ui.svgCount === kills.length && ui.svgPolyline >= 2, { killCount: ui.killCount, svgCount: ui.svgCount, svgPolyline: ui.svgPolyline });
   await shot("aim-analysis-panel");
 
@@ -232,6 +239,9 @@ try {
   await ev(`document.querySelector('[data-aa-dirmode="aim"]').click(); 1`); await sleep(150);
   const aimCells = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-aa-grid] [data-aa-dir]')].map(e=>({dir:e.dataset.aaDir,count:Number(e.dataset.aaCount)})))`));
   check("crosshair-aim toggle switches the direction grid to aimDirections", aimCells.length === 9 && aimCells.every((c) => (sum.aimDirections.counts[c.dir] || 0) === c.count), aimCells);
+  await ev(`document.querySelector('[data-aa-dirmode="trueAim"]').click(); 1`); await sleep(150);
+  const trueAimCells = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-aa-grid] [data-aa-dir]')].map(e=>({dir:e.dataset.aaDir,count:Number(e.dataset.aaCount)})))`));
+  check("true-aim toggle switches the direction grid to trueAimDirections", trueAimCells.length === 9 && trueAimCells.every((c) => (sum.trueAimDirections.counts[c.dir] || 0) === c.count), trueAimCells);
   await ev(`document.querySelector('[data-aa-dirmode="bullet"]').click(); 1`); await sleep(120);
 
   // Shot filters.

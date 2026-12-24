@@ -24,7 +24,7 @@
   let store = loadStore();
   let selectedId = store.sessions[0]?.id ?? null;
   let panel = null;        // { root, sessions, detail, count, status }
-  let dirMode = "bullet";  // "bullet" | "aim"
+  let dirMode = "bullet";  // "bullet" | "aim" | "trueAim"
   let shotFilter = "all";  // "all" | "misses" | "hits" | "spares"
   let saveState = { ok: true, bytes: 0, dropped: 0, error: null, at: 0 };
   try { saveState.bytes = (localStorage.getItem(core.STORAGE_KEY) || "").length; saveState.dropped = store.dropped || 0; } catch {}
@@ -347,6 +347,7 @@
     if (kill.headshot) badges.push('<span class="es-aa-badge is-head">Headshot</span>');
     else if (kill.hitPart) badges.push(`<span class="es-aa-badge">${esc(kill.hitPart)}</span>`);
     if (kill.targetMoving) badges.push(`<span class="es-aa-badge is-move">Moving ${num(kill.targetSpeedMps, 1)} m/s</span>`);
+    if (kill.sprayAffected || Number(kill.recoilHeavyShots) > 0) badges.push(`<span class="es-aa-badge is-spray">Spray ${kill.recoilHeavyShots ?? 0}</span>`);
     if (kill.sparesAfter) badges.push(`<span class="es-aa-badge">${kill.sparesAfter} spare after</span>`);
     const stopLabel = a.stop === "over" ? "Overshot" : a.stop === "under" ? "Stopped short" : "On target";
     return `<article class="es-aa-kill" data-aa-kill="${escAttr(kill.id)}" data-aa-kill-index="${index}">
@@ -360,6 +361,8 @@
           <div class="es-aa-kill-metrics">
             <div><span>Shots → kill</span><b>${kill.shots ?? "–"}</b></div>
             <div><span>Shot → kill</span><b>${ms(kill.timeToKillMs)}</b></div>
+            <div><span>Seen → 1st hit</span><b>${ms(kill.timeToFirstHitMs)}</b></div>
+            <div><span>1st hit → kill</span><b>${ms(kill.firstHitToKillMs)}</b></div>
             <div><span>Aim duration</span><b>${ms(a.durationMs)}</b></div>
             <div><span>Path length</span><b>${num(a.pathDeg, 2)}°</b></div>
             <div><span>Path efficiency</span><b>${num(a.straightnessPct, 0)}%</b></div>
@@ -371,7 +374,7 @@
             <div><span>Final error (head)</span><b>${num(a.finalErrorDeg, 2)}°</b></div>
             <div><span>Enemy radius</span><b>${num(a.targetRadiusDeg, 2)}°</b></div>
           </div>
-          <p class="es-aa-kill-line">Entered from <b>${esc(core.directionLabel(a.entryDirection || "center"))}</b> at ${num(a.startErrorDeg, 2)}°, peak ${num(a.peakSpeedDegPerSec, 0)}°/s, ${a.corrections ?? 0} readjustment${(a.corrections ?? 0) === 1 ? "" : "s"} · ${a.stop === "on" ? "settled inside enemy silhouette" : a.stop === "over" ? "overshot past the enemy" : "stopped before the enemy"}${kill.acquisitionMs != null ? ` · seen → kill ${Math.round(kill.acquisitionMs)} ms` : ""}.</p>
+          <p class="es-aa-kill-line">Entered from <b>${esc(core.directionLabel(a.entryDirection || "center"))}</b> at ${num(a.startErrorDeg, 2)}°, peak ${num(a.peakSpeedDegPerSec, 0)}°/s, ${a.corrections ?? 0} readjustment${(a.corrections ?? 0) === 1 ? "" : "s"} · ${a.stop === "on" ? "settled inside enemy silhouette" : a.stop === "over" ? "overshot past the enemy" : "stopped before the enemy"}${kill.firstSeenSec != null ? ` · first seen ${num(kill.firstSeenSec, 2)}s` : ""}${kill.timeToFirstHitMs != null ? ` · 1st hit ${Math.round(kill.timeToFirstHitMs)} ms after seen` : ""}${kill.firstHitToKillMs != null ? ` · kill ${Math.round(kill.firstHitToKillMs)} ms after 1st hit` : ""}${kill.trueAimEligible === false ? " · excluded from true-aim path aggregate" : ""}.</p>
         </div>
       </div>
     </article>`;
@@ -379,7 +382,8 @@
 
   function shotRowHtml(s) {
     const resultLabel = s.kind === "hit" ? "Hit" : s.kind === "miss" ? "Miss" : s.kind === "spare" ? "Spare" : esc(s.kind);
-    const resultSub = s.kind === "spare" ? (s.spareReason === "after-kill" ? `after kill${s.afterKillMs != null ? ` +${s.afterKillMs} ms` : ""}` : "no target") : (s.killShot ? "kill shot" : s.isFirstShot ? "first shot" : s.targetShotIndex != null ? `shot ${s.targetShotIndex + 1}` : "");
+    const firstHitTag = s.kind === "hit" && s.isFirstHit === true && !s.isFirstShot ? " · first hit" : "";
+    const resultSub = (s.kind === "spare" ? (s.spareReason === "after-kill" ? `after kill${s.afterKillMs != null ? ` +${s.afterKillMs} ms` : ""}` : "no target") : (s.killShot ? "kill shot" : s.isFirstShot ? "first shot" : s.targetShotIndex != null ? `shot ${s.targetShotIndex + 1}` : "")) + firstHitTag;
     const direction = s.direction && s.direction !== "hit" ? core.directionLabel(s.direction) : "—";
     const aimDirection = s.aimDirection ? core.directionLabel(s.aimDirection) : "—";
     const notes = [];
@@ -411,7 +415,7 @@
     const sum = session.summary || core.summarizeRound({ shots: [], kills: [] });
     const shots = sum.shots || {};
     const kills = sum.kills || {};
-    const dirStats = dirMode === "aim" ? sum.aimDirections : sum.directions;
+    const dirStats = dirMode === "trueAim" ? (sum.trueAimDirections || core.directionStats([], {})) : dirMode === "aim" ? sum.aimDirections : sum.directions;
     const clean = sum.cleanAimDirections || core.directionStats([], {});
     const analysisShots = Array.isArray(session.analysis?.shots) ? session.analysis.shots : [];
     const analysisKills = Array.isArray(session.analysis?.kills) ? session.analysis.kills : [];
@@ -424,6 +428,11 @@
     });
     const biases = sum.bias || {};
     const noise = sum.noise || {};
+    const biasInfo = dirMode === "trueAim"
+      ? { label: "True-aim bias", value: biases.trueAim, note: "crosshair aim only; moving targets, spray/recoil and blinded shots excluded" }
+      : dirMode === "aim"
+      ? { label: "Crosshair bias", value: biases.aim, note: "crosshair direction at the shot; all misses" }
+      : { label: "Bullet bias", value: biases.bullet, note: "actual bullet path" };
     const killCards = analysisKills.length
       ? analysisKills.map((k, i) => killCardHtml(k, i + 1, session.id)).join("")
       : `<p class="es-aa-note">No kills in this round. Kill paths appear as soon as an enemy dies.</p>`;
@@ -447,19 +456,23 @@
         ${statTile("misses", "Real misses", String(shots.misses ?? 0), `${shots.movingMisses ?? 0} on moving · ${shots.stillMisses ?? 0} on still targets`)}
         ${statTile("kills", "Kills", String(kills.count ?? 0), `${pct(kills.firstShotKillPct)} first-shot · ${pct(kills.headshotPct)} headshot`)}
         ${statTile("killTime", "Avg shot → kill", kills.avgTimeToKillMs != null ? `${num(kills.avgTimeToKillMs, 0)} ms` : "–", kills.avgShotsToKill != null ? `${num(kills.avgShotsToKill, 2)} shots / kill` : "")}
+        ${statTile("firstHit", "Avg seen → 1st hit", kills.avgTimeToFirstHitMs != null ? `${num(kills.avgTimeToFirstHitMs, 0)} ms` : "–", kills.avgSeenToFirstShotMs != null ? `seen→shot ${num(kills.avgSeenToFirstShotMs, 0)} · shot→hit ${num(kills.avgFirstShotToFirstHitMs, 0)} ms` : "from first seen to first hit")}
+        ${statTile("firstHitToKill", "Avg 1st hit → kill", kills.avgFirstHitToKillMs != null ? `${num(kills.avgFirstHitToKillMs, 0)} ms` : "–", `${kills.count ?? 0} kills · after first hit`)}
         ${statTile("efficiency", "Avg path efficiency", kills.avgStraightnessPct != null ? pct(kills.avgStraightnessPct, 1) : "–", kills.avgPathDeg != null ? `${num(kills.avgPathDeg, 1)}° avg path` : "")}
         ${statTile("readjust", "Avg readjustments", kills.avgCorrections != null ? num(kills.avgCorrections, 2) : "–", `${kills.totalCorrections ?? 0} total · settle ${kills.avgSettleMs != null ? Math.round(kills.avgSettleMs) + " ms" : "–"}`)}
+        ${statTile("trueAim", "True aim (still, clean)", pct(shots.trueAimAccuracyPct, 1), `${shots.trueAimHits ?? 0}/${shots.trueAimShots ?? 0} shots · ${shots.trueAimMisses ?? 0} misses`)}
+        ${statTile("trueAimKills", "True-aim kills", String(kills.trueAim?.count ?? 0), `${pct(kills.trueAim?.avgStraightnessPct, 1)} path · ${num(kills.trueAim?.avgCorrections, 2)} corr`)}
       </div>
 
       <section class="es-aa-section" aria-label="Miss directions">
-        <div class="es-aa-section-head"><h4>Miss directions</h4><div class="es-aa-toggle" role="group" aria-label="Miss direction source">${dirBtn("bullet", "Bullet path")}${dirBtn("aim", "Crosshair aim")}</div></div>
+        <div class="es-aa-section-head"><h4>Miss directions</h4><div class="es-aa-toggle" role="group" aria-label="Miss direction source">${dirBtn("bullet", "Bullet path")}${dirBtn("aim", "Crosshair aim")}${dirBtn("trueAim", "True aim")}</div></div>
         <div class="es-aa-dir-wrap">
           ${directionGridHtml(dirStats)}
           <div class="es-aa-dir-side">
-            <p class="es-aa-bias"><b>${dirMode === "aim" ? "Crosshair bias" : "Bullet bias"}:</b> ${esc(directionBiasText(biases[dirMode === "aim" ? "aim" : "bullet"]))} <small>(positive = right / above target; ${dirMode === "aim" ? "recoil and spread removed" : "actual bullet path"})</small></p>
+            <p class="es-aa-bias"><b>${esc(biasInfo.label)}:</b> ${esc(directionBiasText(biasInfo.value))} <small>(positive = right / above target; ${esc(biasInfo.note)})</small></p>
             <p class="es-aa-bias"><b>Clean first shots:</b> ${pct(shots.cleanAccuracyPct, 1)} hit (${shots.cleanShots ?? 0} shots, low recoil) · ${shots.cleanMisses ?? 0} clean misses${clean.dominant ? `, mostly ${esc(core.directionLabel(clean.dominant))}` : ""}.</p>
             <div class="es-aa-dirbars">${directionBarsHtml(dirStats) || '<p class="es-aa-note">No misses in this view.</p>'}</div>
-            <p class="es-aa-note">Miss angles are measured to the nearest enemy body part: <b>+</b> horizontal = right of it, <b>+</b> vertical = above it. "Crosshair aim" uses the view direction at the shot (no recoil/spread); "Bullet path" uses the actual bullet ray. Spare shots are never counted as misses.</p>
+            <p class="es-aa-note">Miss angles are measured to the nearest enemy body part: <b>+</b> horizontal = right of it, <b>+</b> vertical = above it. "True aim" uses the crosshair view direction and excludes moving targets, blinded shots and shots with recoil/spread above ${num(core.CLEAN_RECOIL_DEG, 2)}°; "Crosshair aim" shows every miss's crosshair direction; "Bullet path" uses the actual bullet ray. Spare shots are never counted as misses.</p>
           </div>
         </div>
       </section>
@@ -469,9 +482,11 @@
         <div class="es-aa-context">
           <div><span>First-shot accuracy</span><b>${pct(shots.firstShotAccuracyPct, 1)}</b><small>${shots.firstHits ?? 0}/${shots.firstShots ?? 0} first shots</small></div>
           <div><span>Follow-up hit rate</span><b>${pct(shots.followUpHitPct, 1)}</b><small>${shots.followUpShots ?? 0} follow-up shots</small></div>
+          <div><span>True-aim accuracy</span><b>${pct(shots.trueAimAccuracyPct, 1)}</b><small>${shots.trueAimHits ?? 0}/${shots.trueAimShots ?? 0} still, low-recoil shots</small></div>
+          <div><span>True-aim misses</span><b>${shots.trueAimMisses ?? 0}</b><small>still, low recoil · of ${shots.misses ?? 0} misses</small></div>
           <div><span>Moving-target misses</span><b>${shots.movingMisses ?? 0}</b><small>${shots.movingShots ?? 0} shots at moving targets</small></div>
+          <div><span>Recoil-heavy misses</span><b>${shots.recoilHeavyMisses ?? 0}</b><small>${num(noise.missRecoilSpreadDeg, 2)}° avg recoil+spread on misses</small></div>
           <div><span>Still-target misses</span><b>${shots.stillMisses ?? 0}</b><small>${shots.stillShots ?? 0} shots at still targets</small></div>
-          <div><span>Recoil + spread on misses</span><b>${num(noise.missRecoilSpreadDeg, 2)}°</b><small>${num(noise.aimBulletDeltaDeg, 2)}° aim vs bullet gap</small></div>
           <div><span>Blinded misses</span><b>${shots.blindedMisses ?? 0}</b><small>${shots.blindedShots ?? 0} shots while blinded</small></div>
         </div>
       </section>

@@ -122,6 +122,16 @@
     const lives = Array.isArray(livesArg?.lives) ? livesArg.lives : (Array.isArray(livesArg) ? livesArg : []);
     const killTimes = lives.filter((l) => l && l.killTick !== null && l.killTick !== undefined && l.killFromTick !== null && l.killFromTick !== undefined && l.killTick >= l.killFromTick).map((l) => (l.killTick - l.killFromTick) * TICK_SECONDS);
     const avgKillTime = killTimes.length ? mean(killTimes) : null;
+    // First seen -> first hit -> kill timing and true-aim quality from the worker observer.
+    // Legacy payloads without shotAnalysis keep null metrics; the score formula is unchanged.
+    const analysis = livesArg?.shotAnalysis || null;
+    const analysisShotsSummary = analysis?.summary?.shots || null;
+    const analysisKills = Array.isArray(analysis?.kills) ? analysis.kills : [];
+    const firstHitTimes = analysisKills.map((k) => k && k.timeToFirstHitMs).filter((v) => Number.isFinite(v));
+    const hitToKillTimes = analysisKills.map((k) => k && k.firstHitToKillMs).filter((v) => Number.isFinite(v));
+    const avgTimeToFirstHitMs = firstHitTimes.length ? mean(firstHitTimes) : null;
+    const avgFirstHitToKillMs = hitToKillTimes.length ? mean(hitToKillTimes) : null;
+    const numOrNull = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
     const approaches = lives.map((l) => l && l.approach).filter(Boolean);
     const nA = approaches.length;
     const countStop = (kind) => approaches.filter((a) => a.stop === kind).length;
@@ -146,6 +156,9 @@
       metrics: {
         duration, hits, shots, kills, accuracyPct: round3(accuracy * 100), rawAccuracyPct: round3(rawAccuracy * 100),
         effectiveShots, spares: round3(spares), spareAfterKill: Number(analysisShots?.spareAfterKill) || 0, killRate: round3(killRate), avgKillTime: avgKillTime === null ? null : round3(avgKillTime),
+        avgTimeToFirstHitMs: avgTimeToFirstHitMs === null ? null : round3(avgTimeToFirstHitMs), avgFirstHitToKillMs: avgFirstHitToKillMs === null ? null : round3(avgFirstHitToKillMs),
+        trueAimAccuracyPct: numOrNull(analysisShotsSummary?.trueAimAccuracyPct), trueAimShots: numOrNull(analysisShotsSummary?.trueAimShots), trueAimMisses: numOrNull(analysisShotsSummary?.trueAimMisses),
+        recoilHeavyMisses: numOrNull(analysisShotsSummary?.recoilHeavyMisses), movingMisses: numOrNull(analysisShotsSummary?.movingMisses),
         overshootPct: round3(overshoot * 100), undershootPct: round3(undershoot * 100), onTargetPct: round3(onTarget * 100), approaches: nA,
         pathEfficiencyPct: round3(straightness * 100), consistencyPct: round3(consistency * 100), firstShotHits: lives.filter((l) => l && l.firstHit === true).length, firstShotMeasured: lives.filter((l) => l && l.firstHit !== null && l.firstHit !== undefined).length,
         headshots: Number(result.headshots) || 0, humanoidHits: Number(result.humanoidHits) || 0,
@@ -798,7 +811,7 @@
         observedMean: trials.length ? round3(meanOf(trials.map((t) => t.score))) : null,
         best: best ? { sens: round3(best.sens), score: best.score, blindCode: best.blindCode } : null,
         predictedAtRec: fit ? round3(fit.predict(recLog, taskId)) : null, predictedAtCurrent: fit ? round3(fit.predict(curLog, taskId)) : null,
-        accuracyPct: avgMetric("accuracyPct"), avgKillTime: avgMetric("avgKillTime"), overshootPct: avgMetric("overshootPct"), undershootPct: avgMetric("undershootPct"), coveragePct: avgMetric("coveragePct"), smoothnessPct: avgMetric("smoothnessPct"),
+        accuracyPct: avgMetric("accuracyPct"), avgKillTime: avgMetric("avgKillTime"), avgTimeToFirstHitMs: avgMetric("avgTimeToFirstHitMs"), avgFirstHitToKillMs: avgMetric("avgFirstHitToKillMs"), trueAimAccuracyPct: avgMetric("trueAimAccuracyPct"), overshootPct: avgMetric("overshootPct"), undershootPct: avgMetric("undershootPct"), coveragePct: avgMetric("coveragePct"), smoothnessPct: avgMetric("smoothnessPct"),
       };
     });
     const adsObs = s.trials.filter((t) => t.phase === "ads").map((t) => ({ multiplier: t.multiplier, score: t.score, blindCode: t.blindCode }));

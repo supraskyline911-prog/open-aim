@@ -492,4 +492,21 @@ test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
   const allSpare = core.scoreTrial("flick", { ...base, livesArg: { lives: [], shotAnalysis: { summary: { shots: { total: 5, hits: 0, misses: 0, spares: 5, effectiveShots: 0 } } } } }, "experienced");
   assert.equal(allSpare.metrics.accuracyPct, 0);
   assert.equal(allSpare.metrics.effectiveShots, 0);
+
+  // First seen -> first hit -> kill timing and true-aim quality are carried into Finder trial metrics,
+  // while legacy payloads keep null values and the score formula stays unchanged.
+  const timed = core.scoreTrial("flick", { ...base, livesArg: { lives: [], shotAnalysis: {
+    summary: { shots: { total: 5, hits: 2, misses: 3, spares: 1, spareAfterKill: 1, spareNoTarget: 0, effectiveShots: 4, trueAimAccuracyPct: 66.67, trueAimShots: 3, trueAimMisses: 1, recoilHeavyMisses: 2, movingMisses: 1 } },
+    kills: [{ timeToFirstHitMs: 200, firstHitToKillMs: 50 }, { timeToFirstHitMs: 300, firstHitToKillMs: 150 }],
+  } } }, "experienced");
+  assert.equal(timed.metrics.avgTimeToFirstHitMs, 250);
+  assert.equal(timed.metrics.avgFirstHitToKillMs, 100);
+  assert.equal(timed.metrics.trueAimAccuracyPct, 66.67);
+  assert.equal(timed.metrics.trueAimShots, 3);
+  assert.equal(timed.metrics.trueAimMisses, 1);
+  assert.equal(timed.metrics.recoilHeavyMisses, 2);
+  assert.equal(timed.metrics.movingMisses, 1);
+  assert.equal(timed.score, withAnalysis.score); // telemetry only; scoring unchanged
+  assert.equal(withAnalysis.metrics.avgTimeToFirstHitMs, null);
+  assert.equal(withAnalysis.metrics.trueAimAccuracyPct, null);
 });
