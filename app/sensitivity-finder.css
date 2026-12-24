@@ -507,6 +507,11 @@
   background: #7ef7c8; box-shadow: 0 0 0 2px #101620; animation: sf-pulse 1.6s ease-in-out infinite;
 }
 @keyframes sf-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.75; } }
+@media (min-width: 2000px) {
+  /* Plenty of room on 1440p/4K: show the Finder name, not just the red target icon. */
+  html[data-aim-local]:not(#es) body .es-bar > .es-bar-btn.es-finder-launch span { display: inline !important; }
+  html[data-aim-local]:not(#es) body .es-bar > .es-bar-btn.es-finder-launch { padding-inline: 10px !important; }
+}
 .es-finder-cta {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;
   padding: 11px 12px; border-radius: 10px; background: rgba(255, 70, 85, 0.08); border: 1px solid rgba(255, 70, 85, 0.3);

@@ -250,20 +250,27 @@
     for (const b of panel.querySelectorAll(".aim-lang-option")) b.disabled = !lobby && !b.classList.contains("is-active");
   }
 
+  let languageLead = null;
   function setOpen(root, open) {
+    const wasOpen = root.classList.contains("aim-lang-on");
     root.classList.toggle("aim-lang-on", open);
     const tab = root.querySelector(".aim-lang-tab");
     if (tab) {
       tab.classList.toggle("is-active", open);
       tab.setAttribute("aria-selected", String(open));
     }
-    if (open) {
+    const lead = root.querySelector(".st-title p") || document.querySelector(".st-title p");
+    if (open && !wasOpen) {
+      if (lead) { languageLead = lead.textContent; lead.textContent = T.lead; }
       for (const t of root.querySelectorAll(".st-tab:not(.aim-lang-tab)")) {
         t.classList.remove("is-active");
         t.setAttribute("aria-selected", "false");
       }
       const panel = root.querySelector(".aim-lang-panel");
       if (panel) refreshNote(panel);
+    } else if (!open && wasOpen && lead && languageLead !== null) {
+      lead.textContent = languageLead;
+      languageLead = null;
     }
   }
 

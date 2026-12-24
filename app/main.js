@@ -851,6 +851,14 @@ function resolve(reqUrl) {
 // codes. Every other POST is an online feature that doesn't exist offline (404 below); this one is
 // answered from the approved community drills, like the /batch/ address of COMMUNITY_ITEMS.
 const COMMUNITY_LOOKUP = "/prod-api/api/v1/val/aimlab/pw/items/lookup";
+// Offline no-op endpoints: first-party telemetry and play counters have no local service; answer
+// these POSTs with 204 so the console stays clean and clients do not retry 404s.
+const NOOP_POSTS = new Set([
+  "/prod-api/api/v1/public/val/aimlab/desktop-seen",
+  "/prod-api/api/v1/public/val/aimlab/lock-events",
+  "/prod-api/api/v1/error-reports",
+]);
+const NOOP_PLAY_POST = /^\/prod-api\/api\/v1\/public\/val\/aimlab\/plays\/(?:pw|workshop)\/[A-Za-z0-9_-]+$/;
 function readJsonBody(req, limit = 64 * 1024) {
   return new Promise((resolveBody) => {
     let size = 0;
@@ -891,11 +899,13 @@ function isoRunCount() {
 }
 
 async function handle(req, res) {
-  const lookupPost = req.method === "POST" && decode(new URL(req.url, ORIGIN).pathname) === COMMUNITY_LOOKUP;
-  const isoRunPost = !app.isPackaged && req.method === "POST" && decode(new URL(req.url, ORIGIN).pathname) === ISO_RUN_POST;
-  const razeRunPost = !app.isPackaged && req.method === "POST" && decode(new URL(req.url, ORIGIN).pathname) === RAZE_RUN_POST;
-  const vmPosePost = !app.isPackaged && req.method === "POST" && decode(new URL(req.url, ORIGIN).pathname) === VM_POSE_POST;
-  if (req.method !== "GET" && req.method !== "HEAD" && !lookupPost && !isoRunPost && !razeRunPost && !vmPosePost) {
+  const requestPath = decode(new URL(req.url, ORIGIN).pathname);
+  const noopPost = req.method === "POST" && (NOOP_POSTS.has(requestPath) || NOOP_PLAY_POST.test(requestPath));
+  const lookupPost = req.method === "POST" && requestPath === COMMUNITY_LOOKUP;
+  const isoRunPost = !app.isPackaged && req.method === "POST" && requestPath === ISO_RUN_POST;
+  const razeRunPost = !app.isPackaged && req.method === "POST" && requestPath === RAZE_RUN_POST;
+  const vmPosePost = !app.isPackaged && req.method === "POST" && requestPath === VM_POSE_POST;
+  if (req.method !== "GET" && req.method !== "HEAD" && !lookupPost && !isoRunPost && !razeRunPost && !vmPosePost && !noopPost) {
     // Online features (scores, accounts) don't exist offline.
     res.writeHead(404).end();
     return;
@@ -909,6 +919,11 @@ async function handle(req, res) {
   }
   const url = new URL(req.url, ORIGIN);
   const requested = decode(url.pathname);
+  if (noopPost) {
+    req.resume();
+    res.writeHead(204, { "Cache-Control": "no-store" }).end();
+    return;
+  }
   if (razeRunPost) {
     if (req.headers["x-aim-local"] !== "1") { res.writeHead(400).end(); return; }
     const body = await readJsonBody(req, 512 * 1024);
@@ -1503,12 +1518,11 @@ ipcMain.on("aim:frame-log", (_event, report) => {
     console.log(`FRAME LOG: ${err}`);
   }
 });
-// Flush settings saved in the page's localStorage just before restarting.
+// Flush settings saved in the page's localStorage just before restarting, then relaunch after the
+// old process exits (custom helper keeps the AppImage working; see relaunch.js).
 ipcMain.on("aim:shell:restart", () => {
   session.defaultSession.flushStorageData();
-  if (process.env.APPIMAGE) app.relaunch({ execPath: process.env.APPIMAGE, args: process.argv.slice(1).filter((a) => !a.startsWith("--appimage")) });
-  else app.relaunch();
-  app.exit(0);
+  setTimeout(() => { backups.relaunchApp(); app.quit(); }, 250);
 });
 
 app.on("second-instance", () => {

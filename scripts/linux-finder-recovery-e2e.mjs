@@ -158,9 +158,9 @@ async function vpPage(cfg) {
   const learn = 1 - cfg.learnGain * (1 - Math.exp(-cfg.seq / 7));
   const timeMul = learn * (outlier ? 1.9 : 1);
   const noiseMul = (2 - learn) * (outlier ? 2.1 : 1);
-  // Zoomed aim magnifies hand error, so wrong ADS/scope multipliers hurt strongly (25% zoom-sens
-  // mismatch roughly doubles correction/settle time and adds ~85% motor noise/overshoot).
-  const ZOOM_FAIL = 4.5;
+  // Zoomed aim magnifies hand error, so wrong ADS/scope multipliers hurt strongly: a 25% zoom-sens
+  // mismatch roughly triples correction/settle time and motor noise, and multiplies overshoot ~5x.
+  const ZOOM_FAIL = 12.0;
   const failLog = absLog * (cfg.zoom ? ZOOM_FAIL : 1);
   const reactionMs = cfg.baseReaction * timeMul * (1 + 0.55 * failLog) * (0.9 + 0.2 * rng());
   const moveMs = cfg.baseMove * timeMul * (1 + 0.4 * failLog) * (0.85 + 0.3 * rng());

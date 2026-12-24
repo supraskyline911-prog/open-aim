@@ -74,6 +74,12 @@ test("CachyOS performance defaults and runtime patch anchors match the shipped g
     assert.match(s, /function dO\(n,e,t\)\{if\(t===null\|\|e<=0\|\|n\.levels\.length===0\)return 1;const i=n\.levels\[Math\.min\(e,n\.levels\.length\)-1\];return\(ig\(n,e\)\?t\.scoped:t\.ads\)\/i\.zoomMultiplier\}/);
     assert.match(s, /const e_=\.07,zh=103/);
   }
+  for (const file of ["app/site/next/js/Dc2Dm9E6.js", "app/site/_assets/r20261021-1/next/js/Dc2Dm9E6.js"]) {
+    const s = read(file);
+    const legacy = "if(!localStorage.getItem('aim-refresh-default-v1')){cy({frameMode:'refresh'});localStorage.setItem('aim-refresh-default-v1','1');}";
+    assert.equal(s.split(legacy).length - 1, 1, `${file}: fresh-profile display migration anchor`);
+  }
+  assert.match(read("app/linux-main.cjs"), /display default legacy migration anchor/);
   for (const file of ["app/site/next/js/OkAdunfX.js", "app/site/_assets/r20261021-1/next/js/OkAdunfX.js"]) {
     const s = read(file);
     assert.match(s, /attachRawInput as __aimAttachRawInput/);
@@ -114,7 +120,7 @@ test("Rust raw input helper builds and lists selected mice (if built)", (t) => {
 });
 
 test("Linux source files pass Node syntax checks", () => {
-  for (const file of ["app/linux-main.cjs", "app/main.js", "app/preload.js", "app/raw-input.js", "app/display-setting.js", "app/sensitivity-finder-core.js", "app/sensitivity-finder.js", "app/site/local/threaded-game-bridge.mjs", "app/site/aim-ui/pointer-input.mjs", "scripts/linux-benchmark.mjs", "scripts/linux-latency-probe.mjs", "scripts/linux-headless-test.mjs", "scripts/linux-finder-e2e.mjs", "scripts/linux-finder-recovery-e2e.mjs", "scripts/test-sensitivity-finder.cjs", "scripts/linux-build.mjs"]) {
+  for (const file of ["app/linux-main.cjs", "app/main.js", "app/preload.js", "app/raw-input.js", "app/display-setting.js", "app/backups.js", "app/video-settings.js", "app/language.js", "app/player-tools.js", "app/lobby-bar.js", "app/sensitivity-finder-core.js", "app/sensitivity-finder.js", "app/site/local/threaded-game-bridge.mjs", "app/site/aim-ui/pointer-input.mjs", "scripts/linux-benchmark.mjs", "scripts/linux-latency-probe.mjs", "scripts/linux-headless-test.mjs", "scripts/linux-finder-e2e.mjs", "scripts/linux-finder-recovery-e2e.mjs", "scripts/linux-whole-app-audit.mjs", "scripts/test-sensitivity-finder.cjs", "scripts/linux-build.mjs"]) {
     const r = spawnSync(process.execPath, ["--check", path.join(root, file)], { encoding: "utf8" });
     assert.equal(r.status, 0, file + ": " + r.stderr);
   }
@@ -175,6 +181,54 @@ test("Sensitivity Finder core, UI, lobby entry, scenarios and IPC wiring are pre
   assert.equal(finderCount, 6);
   assert.equal(training.items.length, 125);
   assert.ok(fs.existsSync(path.join(root, "scripts/make-finder-scenarios.mjs")));
+});
+
+test("Linux polish regressions: fresh Unlimited default, backup relaunch, clean offline telemetry and native-only settings hidden", () => {
+  const main = read("app/main.js");
+  for (const needle of ["/prod-api/api/v1/public/val/aimlab/desktop-seen", "/prod-api/api/v1/public/val/aimlab/lock-events", "/prod-api/api/v1/error-reports", "aimlab\\/plays\\/(?:pw|workshop)", "noopPost"]) assert.ok(main.includes(needle), "main.js missing " + needle);
+  const linuxMain = read("app/linux-main.cjs");
+  assert.match(linuxMain, /Dc2Dm9E6\\\.js/);
+  assert.match(linuxMain, /aim-refresh-default-v1/);
+  const backups = read("app/backups.js");
+  assert.match(backups, /function relaunchApp\(/);
+  assert.match(backups, /relaunchApp\(\)/);
+  assert.match(backups, /process\.env\.APPIMAGE/);
+  assert.match(backups, /spawn\("\/bin\/sh"/);
+  assert.match(backups, /sleep "\$1"; shift; for fd in \/proc\/\$\$\/fd/);
+  assert.match(backups, /exec "\$1" "\$\{@:2\}"/);
+  assert.match(backups, /detached: true/);
+  assert.match(backups, /module\.exports = \{ onStartup, register, studioDrills, relaunchApp \}/);
+  assert.match(main, /backups\.relaunchApp\(\)/);
+  assert.doesNotMatch(main, /app\.relaunch\(\{ execPath: process\.env\.APPIMAGE/);
+  const css = read("app/linux.css");
+  assert.match(css, /\[data-setting="rawInputBuffer"\]/);
+  assert.match(css, /\[data-setting="nvidiaReflex"\]/);
+  const finderCss = read("app/sensitivity-finder.css");
+  assert.match(finderCss, /min-width:\s*2000px/);
+  assert.match(finderCss, /es-bar-btn\.es-finder-launch span/);
+  const language = read("app/language.js");
+  assert.match(language, /st-title p/);
+  assert.match(language, /lead\.textContent = T\.lead/);
+  const video = read("app/video-settings.js");
+  assert.doesNotMatch(video, /Not recommended: less smooth than Match display/);
+  assert.match(video, /Unlimited renders unpaced/);
+});
+
+test("whole-app fresh-player AppImage audit passed", (t) => {
+  const file = path.join(root, "benchmarks/whole-app-polish-audit.json");
+  if (!fs.existsSync(file)) return t.skip("no whole-app fresh-player audit recorded yet");
+  const r = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.equal(r.ok, true);
+  assert.ok(r.passed === r.total && r.total >= 25, `${r.passed}/${r.total}`);
+  assert.ok(r.checks.every((c) => c.ok));
+  assert.equal(r.events.length, 0, "console/page/network errors in fresh-player journey");
+  assert.equal(r.result?.trialCount, 25);
+  assert.equal(r.actions?.result?.trials, 25);
+  const yaw = r.actions?.yawApplied;
+  assert.ok(yaw && Math.abs((yaw.dyaw ?? yaw.measured) - yaw.expected) < 0.06);
+  assert.equal(r.actions?.backups?.restored?.history, 0);
+  assert.ok(r.startup?.processToLobbyReady < 15000, "cold start time");
+  assert.equal(r.startup?.workerPacing?.pacing, "unlimited");
 });
 
 test("Sensitivity Finder real-engine closed-loop recovery evidence passed", (t) => {

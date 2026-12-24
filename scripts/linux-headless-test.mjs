@@ -25,7 +25,7 @@ const results = [];
 const record = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}: ${typeof detail === "string" ? detail : JSON.stringify(detail)}`); };
 
 const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-const page = targets.find((t) => t.type === "page" && /localhost:(8000|8137)/.test(t.url));
+const page = targets.find((t) => t.type === "page" && /localhost:\d+/.test(t.url));
 if (!page) throw new Error("openVaim page not found on port " + PORT);
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });

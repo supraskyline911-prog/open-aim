@@ -65,7 +65,7 @@ Chromium/Ozone rejects pointer lock with `WrongDocumentError` if the aura window
 `app/linux-main.cjs` patches the shipped game bundle at read time (same mechanism as the upstream installer):
 
 1. **GPU frames in flight = 3** (`const yE=3,a0=2,...` → `a0=3`): the renderer's `LL` fence queue (`gpuReady()`) defaulted to 2 in-flight frames. At 2560×1440 the 2-frame queue stalled on fence checks every other frame (measured 2–3 GPU retries on ~60% of slow frames). 3 in flight removes most stalls.
-2. **Unlimited pacing by default** (`frameMode:"refresh"` → `"unlimited"` in the default display settings): with a GPU that renders 2× the 280 Hz refresh, the worker's own 280 FPS timer cap was less even (p99 7.6 ms) than rendering unpaced (p99 4.6–5.0 ms). F8 and Settings → Video → Frame mode still switch back to display pacing.
+2. **Unlimited pacing by default** (`frameMode:"refresh"` → `"unlimited"` in the default display settings): with a GPU that renders 2× the 280 Hz refresh, the worker's own 280 FPS timer cap was less even (p99 7.6 ms) than rendering unpaced (p99 4.6–5.0 ms). A fresh-player audit found the bundle default was silently overwritten on first launch by the store's legacy migration in `Dc2Dm9E6.js` (`aim-refresh-default-v1` wrote `frameMode:'refresh'`), so a clean profile actually booted display-paced (59.9 FPS on the 60 Hz headless Weston). `linux-main.cjs` now marks that migration key without writing `refresh`; a fresh profile boots `pacing: unlimited`, `frameMode: unlimited` without F8. F8 and Settings → Video → Frame rate limit still switch pacing, and the old "Not recommended" warning was replaced with an honest note.
 3. **Low-latency/desynchronized off:** Chromium refuses the attribute here (`__aimWorkerLowLatency = {requested:true, desynchronized:false, antialias:false}` even with `lowLatency:true`), matching upstream's Windows finding; keeping it off avoids the failed request.
 
 F8 still toggles pacing and F9 still cycles map culling; the dev badge is hidden in packaged builds.
@@ -80,7 +80,7 @@ OPENVAIM_RAW_TEST=1 AIM_PERF_METER=1 AIM_PROFILE=/tmp/openvaim-test \
 node scripts/linux-headless-test.mjs --port 9228
 ```
 
-Result on the final AppImage (sha256 `ba1aed82…`): **7/7 checks passed**, recorded in `benchmarks/linux-headless-test.json`:
+Result on the final AppImage (sha256 `42c5bf9d…`): **7/7 checks passed**, recorded in `benchmarks/linux-headless-test.json`:
 
 | Check | Measured |
 | --- | --- |
@@ -88,11 +88,20 @@ Result on the final AppImage (sha256 `ba1aed82…`): **7/7 checks passed**, reco
 | Round starts (Aim Rush — Layout 1) | HUD `SCORE 0 / TIME 5:00`, live worker frames |
 | Raw hipfire: +300 counts at sens 0.5 | −10.500° (expected −10.5° = 300 × 0.07 × 0.5) |
 | ADS (Vandal 1.25×): +200 counts while right mouse held | −5.600° (expected −5.6° = 200 × 0.07 × 0.5 ÷ 1.25) |
-| Movement: hold W 450 ms | 0.883 m displacement (1.509 m in an earlier run) |
-| Shooting: steer to tracked bot NDC, fire burst | HIT RATE rose from `0%` to `20%` on the final run (hits registered; 100% in an earlier run) |
+| Movement: hold W 450 ms | 1.541 m displacement (0.883 m in an earlier run) |
+| Shooting: steer to tracked bot NDC, fire burst | HIT RATE rose from `0%` to `33%` on the final run (hits registered; 100% in an earlier run) |
 | Results: full 60 s Ascent pre-aim drill | Results overlay: `VALORANT TRAINING · COMPLETE`, `Time 60.0s`, `TIME'S UP · Time ran out · 14 left standing`, `Bots killed 0 / 14`, `Hit rate 0.0%`, `PLAY AGAIN`, `BACK TO VALORANT TRAINING` |
 
 The HUD during the live round showed 436–535 FPS at 2560×1440 on the test bed.
+
+### 4.1 Whole-app fresh-player audit (final AppImage)
+
+`scripts/linux-whole-app-audit.mjs` cold-launched the final AppImage (`42c5bf9d…`, 1957.1 MiB) from `/tmp/opencode/whole-audit-cwd` (different cwd) with a brand-new isolated profile, then played the whole journey over 31 checks — **31/31 passed** in `benchmarks/whole-app-polish-audit.json` (screenshots in `benchmarks/whole-app/`).
+
+- **Cold launch:** 0.96 s to page target / 1.81 s to the 2560×1440 lobby (Intel Arc B580, ANGLE GL on Wayland, raw test bridge); zero page exceptions, console errors or HTTP errors during startup and the 5 s telemetry timer; worker context confirmed `pacing:"unlimited"`, `frameMode:"unlimited"`, `maxFps:0` without F8.
+- **Discoverability & responsive UI:** at 2560×1440 the red top-bar button now shows its **Sensitivity Finder** label (108 px) beside the target icon; Tools lists Sensitivity Finder / Sens tools / Backups; at 1366×768 the lobby has no horizontal overflow (`docW 1366`), the icon-only Finder + Tools stay visible, Tools menu and Finder intro fit on-screen with the start button reachable.
+- **UI rough edges fixed from this audit:** the lobby bar had hidden the Finder label behind a generic `.es-bar > .es-bar-btn span` rule (now shown at ≥2000 px); the Language settings tab kept the previous tab's subtitle (now shows "Choose the language…" and restores on leave); native-only **Raw input buffer** and **NVIDIA Reflex** rows were visible dead toggles (hidden in `linux.css`); Video's **Unlimited** warning said "Not recommended" (replaced with an accurate latency/refresh note); offline telemetry POSTs (`desktop-seen`, `lock-events`, `plays/workshop/*`) returned console 404s (now local 204 no-ops); **Backups Restore** did not come back after quitting the AppImage (Electron `app.relaunch` started from the transient mount; new detached AppImage spawn waits for the single-instance lock and closes inherited DevTools/page sockets before exec).
+- **Journey verified:** Sens tools math (800 DPI / 0.5 sens → 400 eDPI, 32.7 cm/360, 12.86 in/360, CS2 1.2 → 0.377 VALORANT) and Use in trainer; a full 60 s normal pre-aim drill → real results overlay → Back to lobby → recorded in Training history; full 25-trial Finder hipfire session (virtual player, opt 0.40/current 0.25 → **0.424**, +6.0%, Medium 65%) with pause after 2 trials → close → page reload (Resume Finder, original 0.25 restored) → paused screen → Resume continues at unseen t3 → results; Export JSON + Copy summary; Apply writes 0.424; page reload keeps it; **full AppImage quit/relaunch** (normal `aim:app:quit` lets Chromium flush) keeps 0.424 and history; replaying a normal Layout 1 drill measures **−2.968° per 100 counts** (expected −2.968° = 100 × 0.07 × 0.424); History View reopens the applied result, exports again, and **Undo** restores 0.250 and clears the applied outcome; **Backups Restore** on a clean manual backup relaunches automatically, resets sensitivity to 0.5 and history to 0, and creates `before restore` + `launch` backups. Zero console/page/HTTP errors across the whole journey.
 
 ## 5. Performance measurements
 
@@ -104,20 +113,20 @@ The worker's own detailed capture (AIM_PERF_METER=1) writes `worker-frames.f64`;
 
 ### 5.2 Before → after (direct Wayland, ANGLE OpenGL, 2560×1440, Unlimited)
 
-"Before" is the shipped upstream worker defaults with F8 Unlimited (queue depth 2, no Linux tuning). "After" is the final AppImage with CachyOS defaults (queue depth 3, Unlimited default). Files: `gl-unlimited-run1/2.json`, `baseline-gl-unlimited.json`, `final-appimage-defaults-run1/2.json`.
+"Before" is the shipped upstream worker defaults with F8 Unlimited (queue depth 2, no Linux tuning). "After" is the tuned build with CachyOS defaults (queue depth 3, Unlimited default): the Refine Finder AppImage (`ba1aed82…`, 2 runs) and the final whole-app-polish AppImage (`42c5bf9d…`, 2 fresh-profile runs with no F8). Files: `gl-unlimited-run1/2.json`, `baseline-gl-unlimited.json`, `final-appimage-defaults-run1/2.json`, `whole-app-polish-bench1/2.json`.
 
-| Metric | Before (3 runs) | After: final AppImage (2 runs) |
-| --- | --- | --- |
-| Mean FPS | 367.3 – 391.0 | **597.9 – 612.2** |
-| 1% low FPS | 133.8 – 167.8 | **186.8 – 193.3** |
-| 0.1% low FPS | 76.4 – 127.4 | **148.8 – 157.7** |
-| p50 frame | 2.2 – 2.4 ms | **1.3 – 1.4 ms** |
-| p95 frame | 5.0 – 5.3 ms | **2.9 – 4.1 ms** |
-| p99 frame | 5.5 – 6.3 ms | **4.6 – 5.0 ms** |
-| Worst frame | 11.2 – 22.2 ms | **10.2 – 11.9 ms** |
-| GPU timer (mean) | 1.38 – 1.45 ms | 1.41 – 1.44 ms |
+| Metric | Before (3 runs) | Refine AppImage (2 runs) | Final polish AppImage (2 runs) |
+| --- | --- | --- | --- |
+| Mean FPS | 367.3 – 391.0 | 597.9 – 612.2 | **634.6 – 657.3** |
+| 1% low FPS | 133.8 – 167.8 | 186.8 – 193.3 | **195.8 – 197.6** |
+| 0.1% low FPS | 76.4 – 127.4 | 148.8 – 157.7 | **144.9 – 157.2** |
+| p50 frame | 2.2 – 2.4 ms | 1.3 – 1.4 ms | **1.2 – 1.3 ms** |
+| p95 frame | 5.0 – 5.3 ms | 2.9 – 4.1 ms | **3.7 – 4.0 ms** |
+| p99 frame | 5.5 – 6.3 ms | 4.6 – 5.0 ms | **4.7 ms** |
+| Worst frame | 11.2 – 22.2 ms | 10.2 – 11.9 ms | 9.1 – 12.7 ms |
+| GPU timer (mean) | 1.38 – 1.45 ms | 1.41 – 1.44 ms | 1.36 – 1.43 ms |
 
-Mean FPS rose ~57–67%, 1% lows ~12–44% (range overlap), 0.1% lows ~17–106%, and p99 frame time fell ~15–27%.
+Mean FPS rose ~57–67% over the upstream baseline; the final polish build matches or exceeds the previous AppImage (no throughput regression) and now does so from a clean profile without touching F8. The 0.1% low range is similar (one run 144.9 vs 148.8 FPS, the other 157.2) and every frame-time percentile stays in the same band.
 
 ### 5.3 Why: GPU frames in flight
 
@@ -172,9 +181,12 @@ Notes on present mode and latency extensions:
 | Direct Wayland OpenGL, defaults | 2.86 ms | 2.70 | 5.00 | 5.40 | 1.53 ms | max 3, completed 4563 |
 | Direct Wayland Vulkan, defaults | 2.45 ms | 2.00 | 4.90 | 6.20 | 1.71 ms | max 3, completed 4347 |
 | Gamescope OpenGL, defaults | 2.59 ms | 2.50 | 4.00 | 4.10 | 1.53 ms | max 3, completed 4554 |
-| **Final AppImage, defaults** | **2.37 ms** | **2.20** | **4.20** | **4.80** | **1.39 ms** | max 3, completed 4809 |
+| **Final AppImage (Refine), defaults** | **2.37 ms** | **2.20** | **4.20** | **4.80** | **1.39 ms** | max 3, completed 4809 |
+| **Final polish AppImage, defaults (2 runs)** | **2.45 – 2.57 ms** | **2.10 – 2.40** | **4.30 – 4.70** | **5.50 – 6.10** | **1.54 – 1.81 ms** | max 3, completed 4140 – 4767 |
 
 Queue depth 3 improved latency as well as throughput at 1440p: with depth 2 the worker blocked on fence checks and started the next frame later; with depth 3 fewer blocks occur and the input-bearing frame completes sooner (e.g. Gamescope OpenGL mean 3.51 → 2.16 ms, p99 5.60 → 4.90 ms).
+
+**Whole-app polish regression check:** the final build's two fresh-profile runs (`benchmarks/whole-app-polish-latency.json`, `whole-app-polish-latency2.json`) averaged **2.57 / 2.45 ms** input→render-complete (p50 2.40 / 2.10 ms) with GPU mean 1.54 / 1.81 ms — within ~0.2 ms of the earlier 2.37 ms run and alongside slightly higher throughput (634.6–657.3 vs 597.9–612.2 FPS), so no Finder/recent-change regression is indicated; p99 varied 4.8 → 5.5–6.1 ms in the same headless noise band. Default benchmark run 1 hit **657.3 FPS mean / 197.6 FPS 1% low / 4.7 ms p99** with no F8 press (worker `pacing:"unlimited"`).
 
 **Input-to-photon:** photons were not captured (no high-speed camera or photodiode, and the compositor is headless). As a comparable proxy, taking `input → frame-render-complete + GPU mean + half of one 280 Hz refresh (1.79 ms)` gives **≈5.6 ms** for the final AppImage (2.37 + 1.39 + 1.79), versus ≈7.2 ms for the queue-2 Gamescope OpenGL baseline (3.51 + 1.94 + 1.79). Actual photon latency will additionally include the compositor's submit/scanout pipeline (game's default display-paced mode adds up to a full refresh); treat these as pipeline proxies, not photodiode measurements.
 
@@ -215,26 +227,26 @@ Candidates and codes are balanced, shuffled and seeded per session (the queue re
 **Verification.**
 
 - **Unit + synthetic recovery** — `scripts/test-sensitivity-finder.cjs` (11 tests, part of `npm test`): VALORANT math and validation; `scoreTrial` on real engine arg shapes; asymmetric peak/outlier/task-bias/flat fitting; deterministic balanced blind plan and 25/43 trial budgets; synthetic-player recovery across 0.05–2.0 in log-sensitivity, 10–100+ cm/360-equivalent ranges and 400/800/1600/3200 DPI with Novice/Experienced goals (clean grid: all within 12%, median ≤6%; medium noise + 5% outliers + learning: 12/12 within 22%, ≥9/12 within 15%, median ≤8%; noisy stress: no High-confidence large errors; flat/tie cases keep current); residual-noise uncertainty widening/calibration regression; learning, outlier and median tie handling; ADS 0.8/1.0/1.2 and scope 0.8/1.0/1.2 recovery with 3 blind trials per multiplier plus default-on-tie; serialized resume, result JSON, share text and validation errors. The synthetic player model uses asymmetric Gaussian response per task with task biases, learning, Gaussian noise and random 10–20-point outliers.
-- **Full test suite** — `cd app && npm test`: **63 tests, 63 pass** (41 upstream/other guards + 11 Linux invariant/evidence tests + 11 Finder core tests; includes scenario check: 125 scenarios OK).
-- **Headless AppImage E2E** — `scripts/linux-finder-e2e.mjs` on the final AppImage (`1957.1 MiB`, sha256 `ba1aed82033a7b0391a2e9711c68de6ec14846d63a7347ae496dd859b18b2f46`): **46/46 checks** in `benchmarks/linux-finder-e2e.json` (hipfire **29/29**, ADS+scope **10/10**, existing functional suite **7/7**). It drives the real UI and real engine with test-only raw deltas and capture-frame aiming (no OS pointer/keyboard):
-  - Hipfire session (25 real trials, 254.5 s, 0.5 sens / 800 DPI): finished with recommendation 0.500 (current kept after the blind confirmation favoured current by 23.1 pts; Low confidence 5%), 61-point curve, 4 task rows; Export JSON file validated, Copy summary validated, Apply wrote 0.500, reload preserved history and View reopened the saved result, Keep current marked kept.
-  - ADS+scope session (43 real trials, 454.0 s, 0.4 sens / 1600 DPI, Novice): all 9 ADS and 9 scope trials valid; ADS medians (3 trials each) 0.8=56.9, 1.0=54.8, 1.2=60.3 → **ADS 1.20**, scope medians 0.8=80.2, 1.0=49.5, 1.2=36.6 → **Scoped 0.80**; recommended hipfire 0.251 (+13.0 pts measured on the blind confirmation, Low confidence 5%); Apply updated hipfire + both multipliers, Undo restored 0.400 / 1.00 / 1.00; reload/history/Keep verified.
+- **Full test suite** — `cd app && npm test`: **65 tests, 65 pass** (41 upstream/other guards + 13 Linux invariant/evidence tests + 11 Finder core tests; includes scenario check: 125 scenarios OK).
+- **Headless AppImage E2E** — `scripts/linux-finder-e2e.mjs` on the final AppImage (`1957.1 MiB`, sha256 `42c5bf9d477eebad16ad1601d8c969e406183f4ed52504288954b0dc0787c612`): **46/46 checks** in `benchmarks/linux-finder-e2e.json` (hipfire **29/29**, ADS+scope **10/10**, existing functional suite **7/7**). It drives the real UI and real engine with test-only raw deltas and capture-frame aiming (no OS pointer/keyboard):
+  - Hipfire session (25 real trials, 392.6 s, 0.5 sens / 800 DPI, Experienced): finished with recommendation 1.535 (+36.5 pts measured on the blind confirmation, Low confidence 5%), 61-point curve, 4 task rows; Export JSON file validated, Copy summary validated, Apply wrote 1.535, reload preserved history and View reopened the saved result, Keep current restored 0.500 and marked the history entry kept.
+  - ADS+scope session (43 real trials, 422.2 s, 0.4 sens / 1600 DPI, Novice): all 9 ADS and 9 scope trials valid; ADS medians (3 trials each) 0.8=53.0, 1.0=78.75, 1.2=66.2 → **ADS 1.00**, scope medians 0.8=80.6, 1.0=24.0, 1.2=39.8 → **Scoped 0.80**; recommended hipfire 0.243 (+31.0 pts measured on the blind confirmation, Low confidence 5%); Apply updated hipfire + both multipliers, Undo restored 0.400 / 1.00 / 1.00; reload/history/Keep verified.
   - Audit checks (hipfire run): role/aria/focus trap/keyboard radios/Escape, validation errors, asset-free responsive layouts at four resolutions, Tools menu + Sens tools entry, pause → close → page reload → paused screen → resume at trial 2 without repeating trial 1, end-session mid-round restores sensitivity and clears the session, mid-round reload → Resume banner → discard. A synthetic ADS/scope fixture additionally verified **live worker** effect: at sens 0.75 with applied ADS 0.80, +100 counts in Guardian 1.5× ADS turned −2.800° (expected −2.800°; at ADS 1.00 it is −3.500°), and Undo restored ADS/Scoped to 1.00 live.
   - The headless autopilot aims near the score ceiling and has no human sensitivity preference, so its real-engine sessions often produce flat/uncertain curves; the Finder correctly reports Low confidence and conservatively keeps current. Peak and multiplier recovery are covered by the synthetic-player tests and the real-engine closed-loop recovery suite below. Raw per-trial data (scores, metrics, blind keys) is in the two `benchmarks/linux-finder-e2e-*.json` files.
-- **Real-engine closed-loop recovery (virtual player)** — `scripts/linux-finder-recovery-e2e.mjs` drives full Finder sessions in the AppImage through the real arena engine and raw-mouse path. The in-page virtual player reads only capture-frame telemetry (`__aimPerformanceMeter.latest.worker.frames` after `flush()`), plans hand counts using its hidden optimum and hidden ADS/scope multipliers, and moves aim only with `rawMouse.testDelta`; it fires via canvas mouse events and every round is a full real arena round scored by the Finder's `scoreTrial` (no score injection). Its hidden-and-motor model uses the mismatch ratio `actualEff / hiddenEff`: reaction, movement, settle/correction time, noise and overshoot all grow with `|log mismatch|`; ADS/scope aim magnifies mismatch (`ZOOM_FAIL = 4.5`; a 25% multiplier mismatch roughly doubles settle/correction time and adds ~85% noise/overshoot); movement steps use cumulative integer counts; motor noise, learning drift, occasional outliers (halved in zoom trials), goal-specific tasks and ADS/scope tolerances are fixed per session/trial.
+- **Real-engine closed-loop recovery (virtual player)** — `scripts/linux-finder-recovery-e2e.mjs` drives full Finder sessions in the AppImage through the real arena engine and raw-mouse path. The in-page virtual player reads only capture-frame telemetry (`__aimPerformanceMeter.latest.worker.frames` after `flush()`), plans hand counts using its hidden optimum and hidden ADS/scope multipliers, and moves aim only with `rawMouse.testDelta`; it fires via canvas mouse events and every round is a full real arena round scored by the Finder's `scoreTrial` (no score injection). Its hidden-and-motor model uses the mismatch ratio `actualEff / hiddenEff`: reaction, movement, settle/correction time, noise and overshoot all grow with `|log mismatch|`; ADS/scope aim magnifies mismatch (`ZOOM_FAIL = 12.0`; a 25% multiplier mismatch roughly triples settle/correction time and motor noise and multiplies overshoot ~5×); movement steps use cumulative integer counts; motor noise, learning drift, occasional outliers (halved in zoom trials), goal-specific tasks and ADS/scope tolerances are fixed per session/trial.
   - **Pass tolerances (also recorded in `benchmarks/finder/recovery-summary.json`):** clean sessions hipfire error **±15%**; noisy stress session (1.7× noise, 10% outliers) **±20%**; the hidden optimum must lie inside the reported 90% range (or the error must be ≤8%); **no High confidence** label on an error above the tolerance; hidden ADS/scope multipliers must be recovered **exactly** from 3 blind trials per multiplier compared by median (win threshold ≥4 pts); every trial must be valid through the virtual player (25 hipfire / 43 ADS+scope); blind confirmation means and before/after improvement must match the raw confirmation trials; Apply must write recommended hipfire + multipliers, live worker yaw must match expected within **0.06°**, Undo must restore pre-session hipfire/multipliers and clear the outcome, and Keep must leave/restore the current values and mark kept.
-  - **Result: 76/76 checks, 8/8 full sessions** (6 hipfire: 0.2–1.8 across 400/800/1600/3200 DPI and both goals, 5 clean + 1 noisy stress; 2 ADS+scope with non-default hidden multipliers 1.2/0.8 and 0.8/1.2). Median absolute error across all 8 sessions **6.7%** (hipfire median **8.0%**, clean hipfire mean absolute **7.5%**, noisy **−14.2%**, max **14.2%**); every 90% range covered the hidden optimum; every ADS/scope multiplier matched exactly; all live yaw checks matched expected within 5.2e-14°; Undo/Keep honest in every session. Evidence: `benchmarks/finder/recovery-summary.json`, per-session `benchmarks/finder/recovery-*.json`, screenshots in `benchmarks/finder/recovery-shots/`.
+  - **Result: 76/76 checks, 8/8 full sessions** (6 hipfire: 0.2–1.8 across 400/800/1600/3200 DPI and both goals, 5 clean + 1 noisy stress; 2 ADS+scope with non-default hidden multipliers 1.2/0.8 and 0.8/1.2). Median absolute error across all 8 sessions **3.0%** (hipfire median **5.1%**, clean hipfire mean absolute **5.1%**, noisy **−9.6%**, max hipfire **11.1%**); every 90% range covered the hidden optimum; every ADS/scope multiplier matched exactly; all live yaw checks matched expected within 5.2e-14°; Undo/Keep honest in every session. Evidence: `benchmarks/finder/recovery-summary.json`, per-session `benchmarks/finder/recovery-*.json`, screenshots in `benchmarks/finder/recovery-shots/`.
 
 | Session | Mode / goal / DPI / start | Hidden → recommended (error) | 90% range | Confidence | Hidden ADS / Scoped → recovered |
 | --- | --- | --- | --- | --- | --- |
-| opt-020 | hipfire / experienced / 400 / 0.50 | 0.200 → 0.183 (−8.5%) | 0.146–0.229 (covers) | Low 51 | — |
-| opt-040 | hipfire / novice / 800 / 0.25 | 0.400 → 0.424 (+6.0%) | 0.365–0.493 (covers) | Medium 74 | — |
-| opt-050-noisy | hipfire / experienced / 800 / 0.20; 1.7× noise, 10% outliers | 0.500 → 0.429 (−14.2%) | 0.343–0.536 (covers) | Low 51 | — |
-| opt-070 | hipfire / experienced / 1600 / 1.20 | 0.700 → 0.752 (+7.4%) | 0.621–0.911 (covers) | Medium 60 | — |
-| opt-120 | hipfire / novice / 3200 / 0.60 | 1.200 → 1.252 (+4.3%) | 0.985–1.591 (covers) | Low 47 | — |
-| opt-180 | hipfire / experienced / 800 / 0.50 | 1.800 → 2.000 (+11.1%) | 1.611–2.000 (covers) | Low 47 | — |
-| ads-055 | adsScope / experienced / 1600 / 0.55 | 0.550 → 0.583 (+6.0%) | 0.485–0.701 (covers) | Low 49 | 1.20 / 0.80 → 1.20 / 0.80 |
-| ads-035 | adsScope / novice / 800 / 0.35 | 0.350 → 0.350 (0.0%, current kept) | 0.284–0.432 (covers) | Low 49 | 0.80 / 1.20 → 0.80 / 1.20 |
+| opt-020 | hipfire / experienced / 400 / 0.50 | 0.200 → 0.202 (+1.0%) | 0.176–0.232 (covers) | Medium 79 | — |
+| opt-040 | hipfire / novice / 800 / 0.25 | 0.400 → 0.429 (+7.3%) | 0.359–0.513 (covers) | Medium 62 | — |
+| opt-050-noisy | hipfire / experienced / 800 / 0.20; 1.7× noise, 10% outliers | 0.500 → 0.452 (−9.6%) | 0.373–0.547 (covers) | Medium 60 | — |
+| opt-070 | hipfire / experienced / 1600 / 1.20 | 0.700 → 0.679 (−3.0%) | 0.525–0.878 (covers) | Low 39 | — |
+| opt-120 | hipfire / novice / 3200 / 0.60 | 1.200 → 1.236 (+3.0%) | 0.951–1.606 (covers) | Low 38 | — |
+| opt-180 | hipfire / experienced / 800 / 0.50 | 1.800 → 2.000 (+11.1%) | 1.435–2.000 (covers) | Low 14 | — |
+| ads-055 | adsScope / experienced / 1600 / 0.55 | 0.550 → 0.550 (0.0%, current kept) | 0.460–0.658 (covers) | Medium 64 | 1.20 / 0.80 → 1.20 / 0.80 |
+| ads-035 | adsScope / novice / 800 / 0.35 | 0.350 → 0.350 (0.0%, current kept) | 0.308–0.398 (covers) | High 82 | 0.80 / 1.20 → 0.80 / 1.20 |
 
 ## 7. Reproduce
 
@@ -256,6 +268,13 @@ env -u DISPLAY OPENVAIM_RAW_TEST=1 AIM_PERF_METER=1 AIM_PROFILE=/tmp/ov-prof \
 node scripts/linux-headless-test.mjs --port 9228
 node scripts/linux-benchmark.mjs --port 9228 --label "final-appimage-defaults" --mode unlimited --seconds 15
 node scripts/linux-latency-probe.mjs --port 9228 --label "final-appimage-defaults" --count 50 --gap 90
+
+# Whole-app fresh-player audit: launches the AppImage itself from a different cwd with a fresh profile
+# (headless Weston on XDG_RUNTIME_DIR=/tmp/opencode/xdg-runtime-audit must already run), ends with the
+# app left on CDP 9260 / page 8000 for the performance runs above.
+node scripts/linux-whole-app-audit.mjs --port 9260 --page-port 8000 \
+  --profile /tmp/opencode/prof-whole-audit --cwd /tmp/opencode/whole-audit-cwd \
+  --out benchmarks/whole-app-polish-audit.json --shots benchmarks/whole-app
 
 # Sensitivity Finder E2E on the AppImage: full audited hipfire session (~4.5 min) + ADS/scope (~7.5 min)
 node scripts/linux-finder-e2e.mjs --port 9228 --mode hipfire --goal experienced --sens 0.5 --dpi 800 --audit \
@@ -279,5 +298,6 @@ Drop `OPENVAIM_RAW_TEST=1` (and point `AIM_PROFILE` anywhere) to launch the real
 - KWin direct scanout/mailbox on the physical 280 Hz panel was not measured (testing was headless by request); the equivalent headless compositor paths (Weston, gamescope) were measured.
 - Physical-mouse click → pointer lock was not re-run on the final AppImage after switching to headless testing; pointer lock was exercised functionally via the test-only lock, the real helper was verified reading the three physical mice from the mounted AppImage, and earlier plain pointer-lock acquisition was verified on Wayland with the raw helper active.
 - No `.deb` is produced; `npm run build` yields only `openVaim-CachyOS-x86_64.AppImage`.
+- Whole-app audit is headless test-mode (CDP/DOM events, no physical pointer/keyboard). Backups **Export to folder…**, **Import from folder…** and **Open backups folder** use native file dialogs and were not automated in the headless audit; backup create/list, Restore + automatic AppImage relaunch, and reset of settings/history were exercised and passed. Community Workshop/Leaderboards are static/captured offline when the network is unavailable; Sign in/Discord and download flows were not exercised on the physical desktop, and all UI/engine verification here is headless.
 - Sensitivity Finder real-engine E2E uses a scripted aiming autopilot, and the recovery suite uses a closed-loop virtual player with hidden sensitivity/multipliers, not human players; the AppImage runs exercise every flow, zoom trial, Apply/Keep/history path, live settings update, and sensitivity/multiplier recovery accuracy under the explicit tolerances above, while human feel/comfort remains untested. Physical keyboard/mouse accessibility was verified via DOM/CDP events, not on the physical desktop (testing stayed headless).
 - Windows-only Workshop run replays and rebuilding published Studio drills without a local copy return a clear error; Windows VALORANT settings import and the auto-updater were removed rather than ported.

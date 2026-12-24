@@ -9,6 +9,7 @@
 //   thing on the next start (after one more backup of the current data).
 // - Backups live in "<appData>/AimTrainer-Backups", outside the app's own folder.
 const { app, dialog, session, shell } = require("electron");
+const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
@@ -126,11 +127,37 @@ function onStartup() {
   }
 }
 
+// Relaunch helper for the packaged AppImage. Electron's app.relaunch({ execPath }) does not bring
+// an AppImage back (the new process starts from the transient mount and exits). Spawn the AppImage
+// file itself through a tiny detached shell that waits for this instance to exit (releasing the
+// single-instance lock) and then execs it with the same flags and environment.
+function relaunchApp(delaySeconds = 0.8) {
+  if (process.env.APPIMAGE) {
+    const args = process.argv.slice(1).filter((a) => !a.startsWith("--appimage"));
+    // Close every inherited descriptor (Chromium's DevTools/listening sockets lack CLOEXEC): if the
+    // new AppImage inherits the old one's remote-debugging socket, it cannot bind that port and the
+    // new instance answers the page server but has no working CDP. Then exec the AppImage itself.
+    const cmd = 'sleep "$1"; shift; for fd in /proc/$$/fd/*; do n=${fd##*/}; [ "$n" -gt 2 ] && eval "exec $n>&-" 2>/dev/null || true; done; exec "$1" "${@:2}"';
+    const child = spawn("/bin/sh", ["-c", cmd, "relaunch", String(delaySeconds), process.env.APPIMAGE, ...args], {
+      detached: true, stdio: "ignore", env: process.env,
+    });
+    child.unref();
+    return true;
+  }
+  app.relaunch();
+  return false;
+}
+
 function scheduleRestore(id) {
   if (!fs.existsSync(path.join(root(), id, "Local Storage"))) throw new Error("That backup is missing its data.");
   fs.writeFileSync(path.join(root(), PENDING), JSON.stringify({ id }));
-  // Quit normally (not app.exit) so Chromium finishes writing the current data first.
-  setTimeout(() => { app.relaunch(); app.quit(); }, 300);
+  // Flush the current localStorage so the restore starts from the latest data (and the automatic
+  // "before restore" backup is current), then relaunch after this process exits and releases the
+  // single-instance lock. Works from the packaged AppImage (see relaunch.js).
+  setTimeout(() => {
+    try { session.defaultSession.flushStorageData(); } catch {}
+    setTimeout(() => { relaunchApp(); app.quit(); }, 300);
+  }, 300);
 }
 
 // While the app runs, Chromium keeps recent localStorage changes in memory for a
@@ -193,4 +220,4 @@ function studioDrills(code) {
   return found.sort((a, b) => b.created - a.created);
 }
 
-module.exports = { onStartup, register, studioDrills };
+module.exports = { onStartup, register, studioDrills, relaunchApp };

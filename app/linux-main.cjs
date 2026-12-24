@@ -40,6 +40,19 @@ fs.readFileSync = function (file, ...args) {
     s = s.replace('const yE=3,a0=2,BL="al-exp-gpu-backpressure"', 'const yE=3,a0=3,BL="al-exp-gpu-backpressure"');
     value = Buffer.isBuffer(value) ? Buffer.from(s) : s;
   }
+  // The display-settings store runs a one-time legacy migration on its first load: it seeds
+  // Unlimited, then immediately overwrites frameMode with "refresh" whenever aim-refresh-default-v1
+  // is missing. On a fresh CachyOS profile that silently defeated the bundle default above and left
+  // every new player on display pacing. Mark the migration key without writing "refresh" so the
+  // bundled Unlimited default survives first launch (users can still pick Match display in Settings).
+  if (typeof file === "string" && /site[\\/](?:_assets[\\/]r20261021-1[\\/])?next[\\/]js[\\/]Dc2Dm9E6\.js$/.test(file)) {
+    let s = Buffer.isBuffer(value) ? value.toString() : value;
+    const from = "if(!localStorage.getItem('aim-unlimited-v1')){cy({frameMode:'unlimited',maxFps:0,renderEveryNthFrame:1});localStorage.setItem('aim-unlimited-v1','1');}if(!localStorage.getItem('aim-refresh-default-v1')){cy({frameMode:'refresh'});localStorage.setItem('aim-refresh-default-v1','1');}";
+    const to = "if(!localStorage.getItem('aim-unlimited-v1')){cy({frameMode:'unlimited',maxFps:0,renderEveryNthFrame:1});localStorage.setItem('aim-unlimited-v1','1');}if(!localStorage.getItem('aim-refresh-default-v1')){localStorage.setItem('aim-refresh-default-v1','1');}";
+    assert.equal(s.split(from).length - 1, 1, "display default legacy migration anchor");
+    s = s.replace(from, to);
+    value = Buffer.isBuffer(value) ? Buffer.from(s) : s;
+  }
   // Installed build: keep the dev-only "WORKER TEST" badge out of the game. F8 (display pacing vs
   // unlimited) and F9 (map culling) stay available as power-user switches.
   if (PACKAGED && typeof file === "string" && /site[\\/]local[\\/]threaded-game-bridge\.mjs$/.test(file)) {
