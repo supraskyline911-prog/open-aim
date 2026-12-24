@@ -203,7 +203,7 @@
     strip.className = "es-howto";
     const steps = [
       ["build", "Build a drill", "Pick a map, place bots, set the rules in the Creator"],
-      ["send", "Publish it", "Add a title and a note, sign in with Discord"],
+      ["send", "Publish it", "Add a title and a note, then publish"],
       ["check", "Goes live", "After a quick review, usually the same day"],
     ];
     steps.forEach(([icon, title, text], index) => {
@@ -255,9 +255,9 @@
     const list = document.createElement("ol");
     for (const [name, text] of [
       ["Every upload is played first", "A moderator plays your drill before it goes public. Most are checked the same day."],
-      ["Approved: it goes live", "It appears in Community Workshop for every player, with your Discord name as the creator."],
+      ["Approved: it goes live", "It appears in Community Workshop for every player, with your creator name."],
       ["Not approved: players never see it", "You can change the drill in the Creator and publish it again."],
-      ["Limits", "Up to 10 uploads a day. Your Discord account must be at least 7 days old. A drill can be at most 300 KB (long recordings and many objects make it bigger)."],
+      ["Limits", "Up to 10 uploads a day. A drill can be at most 300 KB (long recordings and many objects make it bigger)."],
       ["Taken down later", "A moderator can still hide or remove a published drill."],
     ]) {
       const item = document.createElement("li");
@@ -630,7 +630,7 @@
       if (when) by.append("  ·  " + (current === "pending" ? "sent " : current === "banned" ? "banned " : "published ") + when);
       if (current === "banned") by.append("  ·  " + entry.drills + (entry.drills === 1 ? " drill" : " drills"));
       if (Number.isFinite(item.docBytes)) by.append("  ·  " + Math.ceil(item.docBytes / 1024) + " KB");
-      const id = el("span", "es-review-id", "Discord ID " + entry.authorId);
+      const id = el("span", "es-review-id", "Account ID " + entry.authorId);
       by.append(id);
       info.append(top, description, stats, by);
       const actions = el("div", "es-review-actions");
@@ -695,7 +695,7 @@
         message(panel, `Banned ${who}: ${result?.hidden || 0} published drill(s) hidden, ${result?.rejected || 0} waiting drill(s) rejected.`);
       });
     }, parts.actions, "is-quiet");
-    // unban-v1: lift the ban (by Discord account). Their drills stay hidden / rejected; Show again puts a
+    // unban-v1: lift the ban (by creator account). Their drills stay hidden / rejected; Show again puts a
     // published one back.
     const unbanAuthor = (entry, parts, label = "UNBAN AUTHOR") => button(label, async () => {
       const who = entry.item.authorNickname ? `"${entry.item.authorNickname}"` : "this creator";
@@ -945,7 +945,7 @@
 
   // Drill panel (the drawer that opens on a community drill): a Like button next to
   // Favorite (favorites stay on this computer; likes are counted by the workshop for
-  // everyone), the like count in the stats, and the creator's Discord picture.
+  // everyone), the like count in the stats, and the creator's picture.
   const LIKE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-7c1.7 0 2.6 1.2 2.2 2.8L12.5 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>';
   let cardLikes = { at: 0, promise: null, byPrefix: null };
   function loadCardLikes(force) {
@@ -1005,7 +1005,7 @@
       if (liked === undefined && identity) loadLiked(found.code);
       badge.classList.toggle("is-on", liked === true);
       badge.title = (found.likes === 1 ? "1 like" : found.likes + " likes") + " · " +
-        (!identity ? "sign in with Discord to like" : liked ? "click to remove your like" : "click to like");
+        (!identity ? "sign in to like" : liked ? "click to remove your like" : "click to like");
       if (badge.lastElementChild.textContent !== text) badge.lastElementChild.textContent = text;
     }
   }
@@ -1023,7 +1023,7 @@
   async function cardLikeClick(badge) {
     const code = badge.dataset.code;
     if (!code || badge.dataset.busy) return;
-    if (!identity) { api.login().catch(() => {}); return; }
+    if (!identity) { api.login().catch((error) => scoreToast(reason(error, "Signing in is not available in this offline build."), false)); return; }
     badge.dataset.busy = "1";
     const was = likedByCode[code] ?? await loadLiked(code);
     const on = !was;
@@ -1163,7 +1163,7 @@
       pretty.textContent = prettySpot(spot.textContent.trim());
       spot.after(pretty);
     }
-    // Byline: "by <name> · N creations", with the creator's Discord picture (no picture: just the text).
+    // Byline: "by <name> · N creations", with the creator's picture (no picture: just the text).
     const maker = drawer.querySelector(".pw-maker");
     const title = drawer.querySelector(".pw-dr-title");
     if (maker && title) {
@@ -1240,14 +1240,14 @@
       like.setAttribute("aria-pressed", String(state.liked));
       like.querySelector(".es-like-word").textContent = state.liked ? "Liked" : "Like";
       like.querySelector(".es-like-n").textContent = state.likes == null ? "" : String(state.likes);
-      like.title = identity ? (state.liked ? "Remove your like" : "Like this drill (everyone sees the count)") : "Sign in with Discord to like drills";
+      like.title = identity ? (state.liked ? "Remove your like" : "Like this drill (everyone sees the count)") : "Sign in to like drills";
       const count = likeCountNode(drawer);
       if (count && state.likes != null) count.firstElementChild.textContent = String(state.likes);
       const stat = drawer.querySelector(".es-stat-likes");
       if (stat && state.likes != null) stat.textContent = String(state.likes);
     };
     like.onclick = async () => {
-      if (!identity) { api.login().catch(() => {}); return; }
+      if (!identity) { api.login().catch((error) => scoreToast(reason(error, "Signing in is not available in this offline build."), false)); return; }
       like.disabled = true;
       const on = !state.liked;
       const before = state;
@@ -1594,7 +1594,7 @@
   }
 
   // Leaderboard in the drill panel: top 5 and your own best (workshop server, best round per
-  // Discord account). Rounds count when the game marks them eligible: no pre-aim aids, no pause,
+  // account). Rounds count when the game marks them eligible: no pre-aim aids, no pause,
   // no settings changed mid-round (the game's own "aim-local-result" check).
   const boards = {};
   const points = (value) => Math.round(value).toLocaleString("en-US");
@@ -1696,7 +1696,7 @@
       if (rank) rank.textContent = " / " + data.players + " · top " + topPercent(data.me.rank, data.players);
     }
     if (!data.top.length) note.textContent = identity ? "No scores yet. Finish a round to be first." : "No scores yet.";
-    else if (!identity) note.textContent = "Sign in with Discord to get on the board.";
+    else if (!identity) note.textContent = "Sign in to get on the board.";
     else if (!data.me) note.textContent = "Finish a round to get on the board.";
     else note.textContent = box.dataset.slim === "1" ? "" : "Rounds with pre-aim aids, a pause or changed settings don't count.";
   }

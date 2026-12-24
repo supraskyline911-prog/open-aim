@@ -1,15 +1,15 @@
-/* open-aim: offline typography and an independent interface identity. */
+/* openVaim: offline typography and an independent interface identity. */
 html[data-aim-local] {
   --local-font: "Segoe UI", Arial, sans-serif;
   --local-accent: #65d6b0;
   --local-accent-ink: #102c24;
 }
 html[data-aim-local][lang="vi"] {
-  --aim-local-footer: "open-aim · Luyện tập trên máy";
+  --aim-local-footer: "openVaim · Luyện tập trên máy";
   --aim-local-community: "Thư viện cộng đồng trên máy\A Chọn bài tập bên dưới để bắt đầu. Không cần VPN khi chơi.";
 }
 html[data-aim-local][lang="en"] {
-  --aim-local-footer: "open-aim · Local training";
+  --aim-local-footer: "openVaim · Local training";
   --aim-local-community: "Local community library\A Choose a training map below to begin. No VPN required.";
 }
 html[data-aim-local] body,

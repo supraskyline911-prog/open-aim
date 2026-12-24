@@ -1,5 +1,5 @@
 // recover-drills-v1 (19 Dec 2026, user): a published drill whose Studio file is gone. The engine reads the scene back
-// (aimval-engine.exe --studio-import: start, arena, walls, blocks, bots); finish() adds what the scene only holds in
+// (native engine --studio-import: start, arena, walls, blocks, bots); finish() adds what the scene only holds in
 // pieces, using the Studio's own shapes: floor paint and arrows, the hold dot, arena colors and the round switches.
 // Checked on real drills with previews/edit-in-studio/recover.mjs.
 import { markBlocks, LOCK_AGENTS, COMPILER } from "./studio/drill.js";

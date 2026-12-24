@@ -592,7 +592,7 @@ function publishBox(entry, user) {
       opts.lastElementChild.textContent = updating ? "Keep picture" : "No picture";
       sub.textContent = updating ? "Replaces the published drill right away, no review. Players get the new version; its leaderboard stays."
           + (entry.drill?.rebuilt ? " This copy was rebuilt from the published drill: play it once before you update." : "")
-        : `A moderator checks it before anyone else can see it. Once approved, it is public with your Discord display name (${author}) as the author.`;
+        : `A moderator checks it before anyone else can see it. Once approved, it is public with your display name (${author}) as the author.`;
       if (cover) { img.src = cover.url; img.hidden = false; note.hidden = true; }
       else { img.hidden = true; note.hidden = false; note.textContent = mode === "none" ? (updating ? "Current picture" : "Map picture") : busy ? "Making the card picture…" : "The picture could not be made. Pick your own or none."; }
       go.disabled = mode === "made" && busy;
@@ -639,7 +639,7 @@ function copyPrint(drill) {
   for (let i = 0; i < text.length; i++) { a = (a * 33) ^ text.charCodeAt(i); b = (b * 31) ^ text.charCodeAt(i); }
   return `${text.length}-${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
 }
-let publishing = false; // one Publish at a time: a second click must not open a second sign-in or upload
+let publishing = false; // one Publish at a time: a second click must not start a second upload
 async function publishDrill(entry) {
   if (!workshop || publishing) return;
   const from = entry.drill?.basedOn;
@@ -651,8 +651,8 @@ async function publishDrill(entry) {
   try {
     const status = await workshop.status();
     if (!status.user) {
-      await workshop.login();
-      toast("Finish Discord sign-in in your browser, then press Publish again.");
+      try { await workshop.login(); } catch (error) { toast(workshopReason(error, "Publishing is unavailable in this offline build."), true); return; }
+      toast("Finish sign-in in your browser, then press Publish again.");
       return;
     }
     const ok = await publishBox(entry, status.user);

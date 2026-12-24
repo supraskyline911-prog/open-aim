@@ -9,7 +9,7 @@ const { discover } = require("../app/custom-skins.js");
 // Only the index is used for discovery. The native reader checks the payload checksum.
 function index(id) {
   const header = Buffer.alloc(76);
-  header.write("AIMVALPK");
+  header.write("OPENVAIP");
   header.writeUInt32LE(1, 8);
   const number = n => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
   const records = ["json", "bin"].map(ext => {
@@ -52,8 +52,8 @@ test("empty catalog, model-only skins and optional files", t => {
   add("knife", "melee");
   put("CustomSkins/demo/ui/thumbnail.png", "invalid");
   const result = load();
-  assert.equal(result.env.AIMVAL_SKIN_ROOT, path.join(root, "CustomSkins"));
-  assert.equal(result.env.AIMVAL_SKIN_LIST, "demo:vandal:;knife:melee:");
+  assert.equal(result.env.OPENVAIM_SKIN_ROOT, path.join(root, "CustomSkins"));
+  assert.equal(result.env.OPENVAIM_SKIN_LIST, "demo:vandal:;knife:melee:");
   assert.deepEqual(result.errors, []);
   assert.equal(result.list[0].hasPreview, false);
   assert.equal(result.warnings[0].feature, "thumbnail");
@@ -67,7 +67,7 @@ test("variants inherit the parent pack and isolate invalid overrides", t => {
   put(prefix + "bad/variant.json", { version: 1, name: "Bad" });
   put(prefix + "bad/viewmodel/override.pack", "truncated");
   const { list, env, warnings } = load();
-  assert.equal(env.AIMVAL_SKIN_LIST, "demo:vandal:;demo--teal:vandal:D");
+  assert.equal(env.OPENVAIM_SKIN_LIST, "demo:vandal:;demo--teal:vandal:D");
   assert.equal(list[0].family, list[1].family);
   assert.equal(list[1].swatch, "#00aaaa");
   assert.equal(warnings[0].feature, "variants");

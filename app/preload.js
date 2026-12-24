@@ -119,15 +119,12 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     login: () => ipcRenderer.invoke("aim:workshop:login"),
     status: () => ipcRenderer.invoke("aim:workshop:status"),
     logout: () => ipcRenderer.invoke("aim:workshop:logout"),
-    avatar: () => ipcRenderer.invoke("aim:workshop:avatar"),
     like: (code, on) => ipcRenderer.invoke("aim:workshop:like", code, on),
     likeState: (code) => ipcRenderer.invoke("aim:workshop:likeState", code),
     boards: () => ipcRenderer.invoke("aim:workshop:boards"),
     rankedCodes: () => ipcRenderer.invoke("aim:workshop:rankedCodes"), // unrank-fix-v1
     scores: (code, options) => ipcRenderer.invoke("aim:workshop:scores", code, options),
     refresh: () => ipcRenderer.invoke("aim:workshop:refresh"),
-    setPerk: (perk) => ipcRenderer.invoke("aim:workshop:setPerk", perk),
-    setTitle: (title) => ipcRenderer.invoke("aim:workshop:setTitle", title),
     submitScore: (code, round, played) => ipcRenderer.invoke("aim:workshop:submitScore", code, round, played),
     watchRun: (code, place, name) => ipcRenderer.invoke("aim:workshop:watchRun", code, place, name), // run-replay-v1
     setCover: (code, image, type) => ipcRenderer.invoke("aim:workshop:cover", code, image, type),
@@ -174,15 +171,10 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     }),
   },
   restart: () => ipcRenderer.send("aim:shell:restart"),
-  // discord-status-v1: Settings > General > Discord status (discord-status-setting.js)
   // display-mode-v1: 0 Fullscreen, 1 Windowed fullscreen, 2 Windowed (main.js).
   display: {
     get: () => ipcRenderer.sendSync("aim:display:get"),
     set: (mode) => ipcRenderer.send("aim:display:set", Number(mode)),
-  },
-  discord: {
-    get: () => ipcRenderer.sendSync("aim:discord:get"),
-    set: on => ipcRenderer.send("aim:discord:set", on === true),
   },
 });
 

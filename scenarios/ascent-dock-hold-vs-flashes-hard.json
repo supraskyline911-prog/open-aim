@@ -16,8 +16,8 @@
   "updateTime": "2026-12-01 12:00:00"
  },
  "scene": {
-  "authorNickname": "uncs",
-  "authorUid": "uncs",
+  "authorNickname": "openVaim",
+  "authorUid": "openvaim",
   "blockCount": 3,
   "createTime": "2026-12-01 12:00:00",
   "description": "Hold the dock angles while bots flash and swing. Catch as many of them as you can through the flashes.",

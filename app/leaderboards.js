@@ -7,59 +7,8 @@
   const api = window.__aimDesktop?.workshop;
   if (!api?.boards || !api?.scores) return;
 
-  let page = null, tabButton = null, deactivated = null;
-  const state = { view: "home", code: null, query: "", index: null, board: null, loading: false, error: "", me: null };
-  // supporter-perks-v1 (15 Dec 2026, user): a supporter's name is a gradient, their picture gets a ring and their
-  // row an edge bar, in the colour they picked. The service only ever sends the key, so these stay readable.
-  const PERKS = {
-    ember: ["#ff8a3d", "#ff5d6a"], gold: ["#ffd27a", "#ff8a3d"], rose: ["#ff8fb0", "#ff5d6a"],
-    violet: ["#c08cff", "#7f77dd"], cyan: ["#8fd4ff", "#378add"], mint: ["#7ee0b8", "#1d9e75"],
-    lime: ["#c0dd97", "#639922"], silver: ["#ffffff", "#cbd5e1"],
-  };
-  const perkPair = (key) => PERKS[key] || null;
-  const perkStyle = (key) => { const p = perkPair(key); return p ? ` style="--pk1:${p[0]};--pk2:${p[1]}"` : ""; };
-  const perkName = (r, html) => (perkPair(r?.perk) ? `<span class="es-pk"${perkStyle(r.perk)}>${html}</span>` : `<span>${html}</span>`);
-  // supporter-title-v1 (15 Dec 2026, user picked badge C + title A from previews/lb-board-designs/supporter-perks-2.html):
-  // a supporter's picture gets a small cup dot on its corner, and their title (if any) sits on a line under the name.
-  const CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V5Zm13 2h1.5a3 3 0 0 1 0 6H17v-2h1.5a1 1 0 0 0 0-2H17V7ZM3 19h15v2H3z"/></svg>';
-  const supBadge = (r, inner) => (perkPair(r?.perk) ? `<span class="es-avw"${perkStyle(r.perk)}>${inner}<i class="es-sup-dot">${CUP}</i></span>` : inner);
-  const nameBlock = (r, html) => (perkPair(r?.perk) && r?.title
-    ? `<span class="es-who">${perkName(r, html)}<small class="es-ttl"${perkStyle(r.perk)}>${esc(r.title)}</small></span>` : perkName(r, html));
-  // Grouped for the picker; the service keeps the same list (worker.mjs TITLES) and refuses anything else.
-  const TITLE_GROUPS = [
-    ["Aim style", ["Tracking main", "Flick main", "Target switcher", "Click timing", "Smooth tracker", "Reactive tracker"]],
-    ["Setup", ["Low sens", "High sens", "Arm aimer", "Wrist aimer", "Fingertip grip", "Claw grip", "Palm grip"]],
-    ["Grind", ["Benchmarker", "Routine grinder", "Warm-up only", "1w6ts main", "Pasu main"]],
-    ["VALORANT", ["One tap", "Crosshair placement", "Counter-strafer", "Spray transfer", "Op main", "Sheriff main"]],
-  ];
-  // perk-advert-v1 (15 Dec 2026, user picked 2A + 3 from previews/lb-board-designs/perk-advert.html): non-supporters see
-  // a strip where a supporter's picker sits, with a live sample of their own name; hovering a supporter's cup dot says
-  // what it is. Thank-you perks for support, cosmetic only; worded as "support", never "buy perks".
-  const KOFI = "https://ko-fi.com/openvaim";
-  const KOFI_CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h12A1.5 1.5 0 0 1 18 6.5V7h.5a4 4 0 0 1 0 8H18v.5A3.5 3.5 0 0 1 14.5 19h-7A4.5 4.5 0 0 1 3 14.5Zm15 2.5v4h.5a2 2 0 0 0 0-4Z"/><path fill="#ff4655" d="M10.5 15.2 7.9 12.7a1.8 1.8 0 0 1 2.6-2.5 1.8 1.8 0 0 1 2.6 2.5Z"/></svg>';
-  const teaserHtml = () => `<div class="es-lbtz"><div><span class="es-lbtz-l">Supporter perks</span><h4>Stand out on the boards</h4><p>A thank-you for supporting openVaim: coloured name, cup badge and a title, on every board.</p></div>
-      <div class="es-lbtz-demo" style="--pk1:${PERKS.violet[0]};--pk2:${PERKS.violet[1]}"><span class="es-avw"><span class="es-av is-text is-sup">${initials(state.me?.name || "you")}</span><i class="es-sup-dot">${CUP}</i></span><span class="es-who"><span class="es-pk">${esc(state.me?.name || "yourname")}</span><small class="es-ttl">Tracking main</small></span>
-        <span class="es-lbtz-sw">${["ember", "gold", "violet", "cyan", "mint"].map((k) => `<i style="--pk1:${PERKS[k][0]};--pk2:${PERKS[k][1]}"></i>`).join("")}</span></div>
-      <a class="es-lbtz-go" href="${KOFI}" target="_blank" rel="noopener noreferrer">${KOFI_CUP}<span>Support on Ko-fi</span></a></div>`;
-  let supTip = null, supTipHide = 0;
-  function showSupTip(dot) {
-    if (!supTip) {
-      supTip = document.createElement("div");
-      supTip.className = "es-sup-tip";
-      supTip.addEventListener("mouseenter", () => clearTimeout(supTipHide));
-      supTip.addEventListener("mouseleave", () => { supTipHide = setTimeout(() => supTip.remove(), 150); });
-    }
-    clearTimeout(supTipHide);
-    const holder = dot.closest(".es-lba-row, .es-lb-pod");
-    const name = holder?.querySelector(".es-pk")?.textContent?.replace(/\s*\(you\)\s*$/, "") || "This player";
-    const colour = getComputedStyle(dot).getPropertyValue("--pk1").trim() || "#ff8a3d";
-    supTip.innerHTML = `<b><span style="color:${colour}">${CUP}</span>Supporter</b>${esc(name)} supports openVaim on Ko-fi. Supporters get a coloured name, this badge and a title.<a href="${KOFI}" target="_blank" rel="noopener noreferrer">Buy me a Ko-fi ↗</a>`;
-    document.body.appendChild(supTip);
-    const r = dot.getBoundingClientRect();
-    supTip.style.left = Math.max(8, Math.min(window.innerWidth - supTip.offsetWidth - 8, r.left - 14)) + "px";
-    supTip.style.top = (r.bottom + 10) + "px";
-  }
-  function hideSupTip() { supTipHide = setTimeout(() => supTip?.remove(), 150); }
+  let page = null, bar = null, deactivated = null;
+  const state = { view: "home", code: null, query: "", index: null, board: null, loading: false, error: "" };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const pts = (v) => Math.round(v || 0).toLocaleString("en-US");
   const secs = (v) => (v == null ? "" : v < 60 ? v.toFixed(1) + " s" : Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0"));
@@ -68,11 +17,18 @@
   // i18n-count-v1 (17 Dec 2026): each piece looked up whole ("by Thom", "1 min", "10 bots") so the line reads in the chosen language
   const T = (s) => (window.__aimLang && typeof window.__aimLang.t === "function" ? window.__aimLang.t(s) : s);
   const meta = (d) => [d.author ? T("by " + d.author) : "", d.duration ? T(d.duration < 60 ? d.duration + " s" : Math.round(d.duration / 60) + " min") : "", d.bots ? T(d.bots === 1 ? "1 bot" : d.bots + " bots") : ""].filter(Boolean).join(" · ");
+  const initials = (name) => esc(String(name || "?").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?");
+  // player-avatar-v1 (15 Dec 2026, user): a row's picture. The board sends a handle (r.av), never an
+  // account ID; main.js fetches it through the service and keeps it on disk. No handle = initials, as before.
+  const avatar = (r, cls = "") => {
+    const klass = "es-av " + cls;
+    return r?.av
+      ? `<img class="${klass}" src="/api/local/workshop/player/${esc(r.av)}" alt="" loading="lazy" draggable="false">`
+      : `<span class="${klass} is-text">${initials(r?.name)}</span>`;
+  };
 
   async function loadIndex() {
     state.loading = true; state.error = ""; render();
-    // supporter-perks-v1: who is signed in, and whether they are a supporter (the service re-checks the Discord role).
-    api.status?.().then((data) => { state.me = data?.user || null; if (state.view === "home") render(); }).catch(() => {});
     try { state.index = await api.boards(); tops.clear(); loadTops(); }
     catch { state.error = "The leaderboards could not be loaded."; }
     state.loading = false; render();
@@ -100,17 +56,6 @@
     if (state.view === "home") render();
   }
   const pic = (d) => { try { return window.__aimWorkshopPicture?.(d) || ""; } catch { return ""; } };
-  // player-avatar-v1 (15 Dec 2026, user): a row's Discord picture. The board sends a handle (r.av), never an
-  // account ID; main.js fetches it through the service and keeps it on disk. No handle = initials, as before.
-  const initials = (name) => esc(String(name || "?").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?");
-  const avatar = (r, cls = "") => {
-    const pair = perkPair(r?.perk);
-    const klass = "es-av " + cls + (pair ? " is-sup" : "");
-    const style = pair ? ` style="--pk1:${pair[0]};--pk2:${pair[1]}"` : "";
-    return r?.av
-      ? `<img class="${klass}"${style} src="/api/local/workshop/player/${esc(r.av)}" alt="" loading="lazy" draggable="false">`
-      : `<span class="${klass} is-text"${style}>${initials(r?.name)}</span>`;
-  };
   // board-recent-v1 (15 Dec 2026, user): no weekly reset and no period tabs - one board per drill holding every
   // score of the last BOARD_DAYS days (the service drops older ones as they age out).
   const days = () => state.index?.days || 14;
@@ -170,18 +115,11 @@
     const q = state.query.trim().toLowerCase();
     const shown = all.filter((d) => !q || d.name.toLowerCase().includes(q) || d.author.toLowerCase().includes(q)).sort(byPlayers);
     const mine = all.filter((d) => d.me?.rank).sort((a, b) => (a.me.rank / (a.b?.players || 1)) - (b.me.rank / (b.b?.players || 1)));
-    const top3 = (t) => [0, 1, 2].map((i) => { const r = t?.top?.[i]; return `<span class="es-lbc-r is-r${i + 1}"><em>${i + 1}</em><b>${r ? avatar(r, "is-sm") + perkName(r, esc(r.name)) : "<span class=\"es-av is-text is-sm\">?</span><span>Open spot</span>"}</b><strong>${r ? pts(r.score) : "—"}</strong></span>`; }).join("");
+    const top3 = (t) => [0, 1, 2].map((i) => { const r = t?.top?.[i]; return `<span class="es-lbc-r is-r${i + 1}"><em>${i + 1}</em><b>${r ? avatar(r, "is-sm") + esc(r.name) : "<span class=\"es-av is-text is-sm\">?</span><span>Open spot</span>"}</b><strong>${r ? pts(r.score) : "—"}</strong></span>`; }).join("");
     return `
       ${featureHtml()}
       ${mine.length ? `<div class="es-lbm"><span class="es-lbm-label">Your ranks</span>${mine.slice(0, 6).map((d) => `<button type="button" data-open="${esc(d.code)}"><b>#${d.me.rank}</b><span>${esc(d.name)}</span><small>top ${pct(d.me.rank, d.b?.players)}</small></button>`).join("")}</div>`
-        : `<div class="es-lbm is-empty"><span class="es-lbm-label">Your ranks</span><span>Play any ranked board below while signed in with Discord to get your rank.</span></div>`}
-      ${state.me?.supporter ? `<div class="es-lbp"><span class="es-lbp-label">Your supporter colour</span>
-        ${Object.keys(PERKS).map((k) => `<button type="button" class="es-lbp-sw${(state.me.perk || "ember") === k ? " is-on" : ""}" data-perk="${k}" title="${k}" style="--pk1:${PERKS[k][0]};--pk2:${PERKS[k][1]}"></button>`).join("")}
-        <span class="es-lbp-demo">Your name looks like <b class="es-pk" style="--pk1:${(PERKS[state.me.perk] || PERKS.ember)[0]};--pk2:${(PERKS[state.me.perk] || PERKS.ember)[1]}">${esc(state.me.name || "you")}</b>${state.me.title ? `<small class="es-ttl" style="--pk1:${(PERKS[state.me.perk] || PERKS.ember)[0]}">${esc(state.me.title)}</small>` : ""}</span></div>
-      <div class="es-lbt"><span class="es-lbp-label">Your title</span>
-        <button type="button" class="es-lbt-t${state.me.title ? "" : " is-on"}" data-title="">None</button>
-        ${TITLE_GROUPS.map(([group, list]) => `<span class="es-lbt-g">${esc(group)}</span>${list.filter((t) => !Array.isArray(state.me.titles) || state.me.titles.includes(t)).map((t) => `<button type="button" class="es-lbt-t${state.me.title === t ? " is-on" : ""}" data-title="${esc(t)}">${esc(t)}</button>`).join("")}`).join("")}
-      </div>` : teaserHtml()}
+        : `<div class="es-lbm is-empty"><span class="es-lbm-label">Your ranks</span><span>Play any ranked board below to get your rank.</span></div>`}
       ${all.length > 1 ? `<div class="es-lbg-head"><h3>Ranked boards</h3><label class="es-lb-search"><span>Search</span><input type="search" placeholder="Search drills or creators" value="${esc(state.query)}"></label></div>
       <div class="es-lbg">${shown.map((d) => { const p = pic(d), lead = tops.get(d.code)?.top?.[0]?.score ?? d.b?.leader?.score ?? null, count = d.b?.players || 0; return `<button type="button" class="es-lbc" data-open="${esc(d.code)}">
           <span class="es-lbc-pic${p ? "" : " is-blank"}" style="${p ? `background-image:url('${esc(p)}')` : ""}"><i><span>Ranked board</span><span>${count} ${count === 1 ? "player" : "players"}</span></i></span>
@@ -191,9 +129,9 @@
         </button>`; }).join("") || `<p class="es-lb-note">No drill matches.</p>`}</div>` : ""}`;
   }
 
-  // workshop-boards-v1: top 3 as a podium (2 · 1 · 3), names big so supporter colors/badges show here first.
+  // workshop-boards-v1: top 3 as a podium (2 · 1 · 3).
   function podiumHtml(top) {
-    const spot = (r, n) => r ? `<div class="es-lb-pod is-p${n}${perkPair(r.perk) ? " is-sup" : ""}"${perkStyle(r.perk)}>${supBadge(r, `<span class="es-lb-ava">${r.av ? `<img src="/api/local/workshop/player/${esc(r.av)}" alt="" loading="lazy" draggable="false">` : esc(r.name.slice(0, 2).toUpperCase())}</span>`)}<b>${perkName(r, esc(r.name))}${r.mine ? " <i>(you)</i>" : ""}</b>${perkPair(r.perk) && r.title ? `<small class="es-ttl"${perkStyle(r.perk)}>${esc(r.title)}</small>` : ""}<strong>${pts(r.score)}</strong><span class="es-lb-step">#${n}</span></div>`
+    const spot = (r, n) => r ? `<div class="es-lb-pod is-p${n}${r.mine ? " is-me" : ""}"><span class="es-lb-ava">${r.av ? `<img src="/api/local/workshop/player/${esc(r.av)}" alt="" loading="lazy" draggable="false">` : esc(r.name.slice(0, 2).toUpperCase())}</span><b>${esc(r.name)}${r.mine ? " <i>(you)</i>" : ""}</b><strong>${pts(r.score)}</strong><span class="es-lb-step">#${n}</span></div>`
       : `<div class="es-lb-pod is-p${n} is-open"><span class="es-lb-ava">?</span><b>Open spot</b><strong>—</strong><span class="es-lb-step">#${n}</span></div>`;
     return `<div class="es-lb-podium">${spot(top[1], 2)}${spot(top[0], 1)}${spot(top[2], 3)}</div>`;
   }
@@ -204,7 +142,7 @@
     const d = (state.index?.drills || []).find((x) => x.code === state.code) || { name: "Leaderboard", code: state.code };
     const data = state.board;
     const p = pic(d);
-    const line = (r, cls, name) => `<div class="es-lba-row${cls}${perkPair(r?.perk) ? " is-sup" : ""}"${perkStyle(r?.perk)}><em>#${r.rank}</em><b>${supBadge(r, avatar(r))}${nameBlock(r, name)}${r?.run && r.rank <= 10 ? `<button type="button" class="es-lba-watch" data-watch="${r.rank}" data-who="${esc(r.name)}" title="Watch this run from the player's view">▶ Watch</button>` : ""}${r?.uid && !r.mine ? `<button type="button" class="es-lba-watch es-lba-remove" data-remove="${esc(r.uid)}" data-who="${esc(r.name)}" title="Moderator: remove this player from every leaderboard">Remove</button><button type="button" class="es-lba-watch es-lba-remove" data-shadow="${esc(r.uid)}" data-who="${esc(r.name)}" title="Moderator: delete their scores and quietly drop new ones for 4 days">4 days</button>` : ""}</b><strong>${pts(r.score)}</strong><span>${secs(r.seconds)}</span><span>${r.accuracy != null ? r.accuracy.toFixed(1) + "%" : "—"}</span></div>`;
+    const line = (r, cls, name) => `<div class="es-lba-row${cls}"><em>#${r.rank}</em><b>${avatar(r)}${name}${r?.run && r.rank <= 10 ? `<button type="button" class="es-lba-watch" data-watch="${r.rank}" data-who="${esc(r.name)}" title="Watch this run from the player's view">▶ Watch</button>` : ""}${r?.uid && !r.mine ? `<button type="button" class="es-lba-watch es-lba-remove" data-remove="${esc(r.uid)}" data-who="${esc(r.name)}" title="Moderator: remove this player from every leaderboard">Remove</button><button type="button" class="es-lba-watch es-lba-remove" data-shadow="${esc(r.uid)}" data-who="${esc(r.name)}" title="Moderator: delete their scores and quietly drop new ones for 4 days">4 days</button>` : ""}</b><strong>${pts(r.score)}</strong><span>${secs(r.seconds)}</span><span>${r.accuracy != null ? r.accuracy.toFixed(1) + "%" : "—"}</span></div>`;
     const thead = `<div class="es-lba-head"><span>Rank</span><span>Player</span><span>Score</span><span>Time</span><span>Acc</span></div>`;
     let rows = "", pin = "", note = "";
     if (!data) rows = `<p class="es-lb-note">Loading…</p>`;
@@ -249,7 +187,6 @@
   }
 
   function render() {
-    supTip?.remove(); // perk-advert-v1: a redraw can drop the dot under the pointer without a mouseout
     if (!page) return;
     const keepFocus = document.activeElement?.matches?.(".es-lb-search input");
     const caret = keepFocus ? document.activeElement.selectionStart : null;
@@ -266,24 +203,6 @@
   function onClick(e) {
     const t = e.target.closest("button");
     if (!t || !page?.contains(t)) return;
-    // supporter-title-v1: same pattern as the colour: shows at once, goes back if the service refuses it.
-    if (t.dataset.title != null && t.classList.contains("es-lbt-t")) {
-      const title = t.dataset.title || null;
-      if (!state.me || (state.me.title || null) === title) return;
-      const before = state.me.title || null;
-      state.me = { ...state.me, title }; render();
-      api.setTitle?.(title || "").catch(() => { state.me = { ...state.me, title: before }; render(); });
-      return;
-    }
-    if (t.dataset.perk) {
-      const perk = t.dataset.perk;
-      if (!state.me || state.me.perk === perk) return;
-      const before = state.me.perk;
-      state.me = { ...state.me, perk }; render();
-      // The pick shows at once; if the service refuses it (support ended), it goes back to what it was.
-      api.setPerk?.(perk).catch(() => { state.me = { ...state.me, perk: before }; render(); });
-      return;
-    }
     if (t.dataset.slide) { slide = Number(t.dataset.slide); paintFeature(); startRotate(); return; }
     if (t.dataset.open) { state.view = "board"; state.code = t.dataset.open; loadBoard(); return; }
     if (t.classList.contains("es-lb-back")) { state.view = "home"; render(); loadIndex(); return; }
@@ -328,23 +247,16 @@
   }
   function onInput(e) { if (e.target.matches(".es-lb-search input")) { state.query = e.target.value; render(); } }
   // The billboard holds while the pointer is on it, so a card can be read or clicked without it moving on.
-  // perk-advert-v1: the cup-dot tooltip (mouseover/mouseout bubble here from the whole page).
-  function onDot(e) {
-    const dot = e.target.closest?.(".es-sup-dot");
-    if (!dot || dot.closest(".es-lbtz")) return;
-    if (e.type === "mouseover") showSupTip(dot); else if (!dot.contains(e.relatedTarget)) hideSupTip();
-  }
-  function onOver(e) { onDot(e); const on = !!e.target.closest?.(".es-lbh"); if (on !== rotateHold) { rotateHold = on; page?.querySelector(".es-lbh-bar")?.toggleAttribute("data-hold", on); } }
+  function onOver(e) { const on = !!e.target.closest?.(".es-lbh"); if (on !== rotateHold) { rotateHold = on; page?.querySelector(".es-lbh-bar")?.toggleAttribute("data-hold", on); } }
 
   // workshop-boards-v1 (user, 15 Dec): no separate top-bar tab. Community Workshop gets "Browse drills | Leaderboards"
   // at the top of its page; Leaderboards replaces the page's content in place (section.pw.es-lb-on).
-  let bar = null;
   function setMode(on, code) {
     const pw = document.querySelector("section.pw");
     if (!pw) return;
     pw.classList.toggle("es-lb-on", on);
     for (const b of bar?.querySelectorAll("button") || []) b.classList.toggle("is-on", (b.dataset.mode === "lb") === on);
-    if (!on) { stopRotate(); supTip?.remove(); page?.remove(); page = null; return; }
+    if (!on) { stopRotate(); page?.remove(); page = null; return; }
     if (code) { state.view = "board"; state.code = code; }
     if (!page) {
       page = document.createElement("section");

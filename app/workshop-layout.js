@@ -165,7 +165,7 @@
       if (data.me) {
         foot.append(el("span", "", T("Your best")), el("b", "", `#${data.me.rank} · ${pts(data.me.score)}`));
         if (data.me.rank > 1 && top[0]) foot.append(el("small", "", `${T("To take #1")}: +${pts(Math.max(1, top[0].score - data.me.score + 1))}`));
-      } else foot.textContent = !signed ? T("Sign in with Discord to get on the board.") : top.length ? T("Finish a round to get on the board.") : T("No scores yet. Be the first.");
+      } else foot.textContent = !signed ? T("Sign in to get on the board.") : top.length ? T("Finish a round to get on the board.") : T("No scores yet. Be the first.");
     }).catch(() => { if (hero.code === code) foot.textContent = T("The leaderboard could not be loaded."); });
     return box;
   }

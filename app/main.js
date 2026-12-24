@@ -1,5 +1,5 @@
 // flyable-option-removed-v1
-// Desktop wrapper for the offline open-aim game.
+// Desktop wrapper for the offline openVaim game.
 // Serves the site folder on 127.0.0.1:8000 exactly like aim_offline.py and
 // opens http://localhost:8000/aim in a window.
 const { app, BrowserWindow, Menu, dialog, ipcMain, screen, session, shell, clipboard } = require("electron");
@@ -35,9 +35,7 @@ if (process.env.AIM_PROFILE) {
 
 // The game is served on port 8000 (8137 in this test copy). If another program uses it,
 // start the app with --port=<number> (add it to the shortcut's Target) or set AIM_PORT.
-// Settings and training history are saved per port, and Discord sign-in (Community
-// Workshop) only works on 8000 and 8137, the two ports registered with Discord.
-// From open-aim PR 9 (marker `port-option-v1`).
+// Settings and training history are saved per port (marker `port-option-v1`).
 const DEFAULT_PORT = 8000;
 function pickPort() {
   const arg = process.argv.find((a) => a.startsWith("--port="));
@@ -51,7 +49,7 @@ const ORIGIN = `http://localhost:${PORT}`;
 const START_PATH = "/aim";
 const SELF_NAME = "__self__"; // used when a URL path is both a file and a folder
 
-// folder-rename-v1 (14 Nov 2026): base/ = the original open-aim website files (bottom layer);
+// folder-rename-v1 (14 Nov 2026): base/ = the original website files (bottom layer);
 // site/ = our own rebuilt game, whose files replace base/ files at the same URL path (e.g. a weapon
 // skin in site/aim-viewmodel/). Packaged: resources/base + resources/site. Dev: base/ one folder up,
 // app/site/. (Were site/ and app/mods/ before.)
@@ -130,7 +128,6 @@ const SCOPE_ZOOM_SETTING_JS = fs.readFileSync(path.join(__dirname, "scope-zoom-s
 const DISPLAY_SETTING_JS = fs.readFileSync(path.join(__dirname, "display-setting.js"), "utf-8");
 const LINUX_CSS = fs.readFileSync(path.join(__dirname, "linux.css"), "utf-8");
 const AUDIO_MIX_JS = fs.readFileSync(path.join(__dirname, "audio-mix.js"), "utf-8"); // audio-mix-v1
-const DISCORD_STATUS_SETTING_JS = fs.readFileSync(path.join(__dirname, "discord-status-setting.js"), "utf-8"); // discord-status-v1
 // Detailed recording wraps every GPU draw and times every tick; enable only for diagnosis.
 const FRAME_LOG_ENABLED = process.env.AIM_FRAME_LOG === "1";
 const FRAME_LOG_JS = FRAME_LOG_ENABLED ? fs.readFileSync(path.join(__dirname, "frame-log.js"), "utf-8") : "";
@@ -142,7 +139,7 @@ const PAGE_WATCH_JS = fs.readFileSync(path.join(__dirname, "page-watch.js"), "ut
 const VIDEO_SETTINGS_JS = fs.readFileSync(path.join(__dirname, "video-settings.js"), "utf-8");
 // Interface: Performance / Enhanced (Settings > Video > Smoothness).
 const INTERFACE_MODE_JS = fs.readFileSync(path.join(__dirname, "interface-mode.js"), "utf-8");
-// exit-button-v1: X in the top-right corner of the lobby that closes the app (open-aim PR 11 by s-bawaskar, + confirm).
+// exit-button-v1: X in the top-right corner of the lobby that closes the app (+ confirm).
 const EXIT_BUTTON_JS = fs.readFileSync(path.join(__dirname, "exit-button.js"), "utf-8");
 // Backups and sensitivity panels opened from the top bar.
 const SNIPER_SCOPES_JS = fs.readFileSync(path.join(__dirname,"sniper-scopes.js"),"utf-8");
@@ -163,7 +160,7 @@ const LEADERBOARDS_JS = fs.readFileSync(path.join(__dirname, "leaderboards.js"),
 const TARGET_WORKSHOP_JS = fs.readFileSync(path.join(__dirname, "target-workshop.js"), "utf-8");
 // enemy-rank-v1: rank badge + arrows on the lobby drill cards (enemy-rank-cards.js).
 const ENEMY_RANK_CARDS_JS = fs.readFileSync(path.join(__dirname, "enemy-rank-cards.js"), "utf-8");
-// buddy-collection-v1 (unkwsr/open-aim PR 50, rank buddies only, 16 Dec 2026): lobby "Buddies" tab to pick
+// buddy-collection-v1 (rank buddies only, 16 Dec 2026): lobby "Buddies" tab to pick
 // a gun buddy per weapon (buddy-collection.js) with a 3D preview (site/aim-viewmodel/buddy-preview.mjs).
 // Equip saves "es-gun-buddy-<weapon>"; the web 3D reads it in gun-buddy.mjs, the native engine via host settings.
 const KEY_LAYOUT_JS = fs.readFileSync(path.join(__dirname, "key-layout.js"), "utf-8"); // key-layout-v1
@@ -303,7 +300,6 @@ const UI_SCRIPTS = [
   ["AGENT PICKER", AGENT_PICKER_JS],
   ["SCOPE ZOOM SETTING", SCOPE_ZOOM_SETTING_JS],
   ["DISPLAY SETTING", DISPLAY_SETTING_JS],
-  ["DISCORD STATUS SETTING", DISCORD_STATUS_SETTING_JS],
   ["STUDIO LAUNCH", STUDIO_LAUNCH_JS],
   ["COMMUNITY WORKSHOP", COMMUNITY_WORKSHOP_JS],
   ["WORKSHOP LAYOUT", WORKSHOP_LAYOUT_JS],
@@ -407,23 +403,14 @@ const ALWAYS_ALLOWED = new Set(["devtools:", "data:", "blob:", "about:", "chrome
 const WORKSHOP_LIST = "/prod-api/api/v1/public/val/aimlab/workshop";
 const SCENE_PREFIX = "/prod-api/api/v1/public/val/aimlab/scenes/";
 const COMMUNITY_ITEMS = "/prod-api/api/v1/public/val/aimlab/pw/items";
-// The local workshop service runs separately during development. A deployed
-// endpoint can be supplied with AIM_WORKSHOP_API; failure always falls back to
-// the library bundled with this test copy.
-// workshop-online-default-v1: installed and source copies both use the public service.
-// For a local workshop service set AIM_WORKSHOP_API=http://127.0.0.1:8138 before npm start.
-const WORKSHOP_API_ONLINE = "https://aimtrainer-workshop.aimtw-hub.workers.dev";
-const WORKSHOP_API_BASE = (process.env.AIM_WORKSHOP_API || WORKSHOP_API_ONLINE).replace(/\/$/, "");
+// The workshop service is optional and supplied with AIM_WORKSHOP_API. Without it the
+// app runs offline and uses the library bundled with this copy.
+const WORKSHOP_API_BASE = String(process.env.AIM_WORKSHOP_API || "").replace(/\/$/, "");
 const WORKSHOP_READ_TIMEOUT = /^http:\/\/(?:127\.0\.0\.1|localhost)(?::|\/|$)/i.test(WORKSHOP_API_BASE) ? 650 : 5000;
-const DISCORD_CLIENT_ID = "1569347030931738865";
-// Discord returns to this game's own local server, whichever port it runs on (8000 in
-// the release, 8137 in the test copy). Both are registered with the service and Discord.
-const WORKSHOP_REDIRECT = `http://127.0.0.1:${PORT}/api/local/workshop/oauth/callback`;
 // An upload the moderator is trying out before deciding: listed in VALORANT Training and
 // served like a drill of their own until it is decided or the game closes.
 let reviewPreview = null;
 const WORKSHOP_SESSION_FILE = path.join(app.getPath("userData"), "workshop-session.json");
-let oauthPending = null;
 // A session is only ever sent to the service that issued it: switching between the
 // local and online launchers must not hand one service's token to the other.
 function savedWorkshopSession() {
@@ -440,7 +427,7 @@ function forgetWorkshopSession() {
 // and always a message that can be shown to the player as is.
 async function workshopRequest(route, { method = "GET", body, authorized = false } = {}) {
   const saved = authorized ? savedWorkshopSession() : null;
-  if (authorized && !saved?.token) throw new Error("Sign in with Discord first.");
+  if (authorized && !saved?.token) throw new Error("Sign in to the workshop first.");
   let response;
   try {
     response = await fetch(WORKSHOP_API_BASE + route, {
@@ -466,66 +453,6 @@ async function workshopRequest(route, { method = "GET", body, authorized = false
     throw failure;
   }
   return result;
-}
-function notifyWorkshopAuth(message) {
-  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("aim:workshop:auth", message);
-}
-
-// The page Discord sign-in returns to in the player's browser: a small dark card in the game's
-// style (fixed wording only, nothing from the request is shown). Removes the one-time code from
-// the address bar once it has been used.
-function signInPage(ok, title, text) {
-  const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>openVaim sign-in</title><style>
-html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#0b0d12;color:#d6d9df;font:15px/1.5 "Bahnschrift","Segoe UI",system-ui,sans-serif}
-.card{width:min(400px,calc(100% - 40px));box-sizing:border-box;padding:30px 32px 28px;text-align:center;background:#12151c;border:1px solid #262b36;border-top:3px solid ${ok ? "#ff4655" : "#9aa1ae"};border-radius:10px;box-shadow:0 18px 50px #0008}
-.mark{display:inline-grid;place-items:center;width:42px;height:42px;margin-bottom:14px;border-radius:50%;background:${ok ? "#ff465522" : "#9aa1ae22"};color:${ok ? "#ff4655" : "#c2c7d0"};font-size:22px;font-weight:800}
-h1{margin:0 0 6px;font-size:22px;font-weight:800;color:${ok ? "#ff5a67" : "#ffffff"}}p{margin:0;color:#a7adb9}
-.brand{margin-top:18px;font-size:11px;font-weight:700;letter-spacing:.18em;color:#5d6472}
-</style><div class="card"><div class="mark">${ok ? "&#10003;" : "!"}</div><h1>${esc(title)}</h1><p>${esc(text)}</p><div class="brand">OPENVAIM</div></div>
-<script>history.replaceState(null,"",location.pathname)</script></html>`;
-}
-async function finishWorkshopLogin(url, res) {
-  const pending = oauthPending;
-  // Only the request carrying this sign-in's own state may use it up. Anything else that
-  // reaches this address (another web page, a stale tab) is answered without touching the
-  // sign-in in progress and without a message in the game.
-  const given = Buffer.from(String(url.searchParams.get("state") || ""));
-  const expected = Buffer.from(pending ? pending.state : "");
-  const matches = !!pending && given.length === expected.length && crypto.timingSafeEqual(given, expected);
-  if (matches) oauthPending = null; // an authorization code can be submitted only once
-  const fail = (message) => {
-    if (matches) notifyWorkshopAuth({ ok: false, message });
-    res.writeHead(400, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-    const safe = message.includes("cancelled")
-      ? "Sign-in was cancelled. You can close this tab."
-      : message.includes("outdated") || message.includes("Not found")
-      ? "The workshop service is outdated. Restart it, then try Publish again."
-      : message.includes("Discord rejected")
-      ? "Discord rejected the sign-in code. Start a new sign-in from openVaim."
-      : message.includes("expired") || message.includes("security check")
-      ? "This sign-in expired or failed the security check. Start again from openVaim."
-      : "The workshop service could not finish sign-in. Check the connection, then try again.";
-    res.end(signInPage(false, "Sign-in didn't finish", safe));
-  };
-  if (!matches || Date.now() - pending.started > 300000) {
-    return fail("Discord sign-in expired or the security check failed.");
-  }
-  if (!url.searchParams.get("code")) {
-    return fail(url.searchParams.get("error") ? "Discord sign-in was cancelled." : "Discord sign-in expired or the security check failed.");
-  }
-  try {
-    const result = await workshopRequest("/v1/auth/discord/exchange", { method: "POST",
-      body: { code: url.searchParams.get("code"), verifier: pending.verifier, redirectUri: WORKSHOP_REDIRECT } });
-    const temp = WORKSHOP_SESSION_FILE + ".tmp";
-    fs.mkdirSync(path.dirname(WORKSHOP_SESSION_FILE), { recursive: true });
-    fs.writeFileSync(temp, JSON.stringify({ api: WORKSHOP_API_BASE, token: result.token, user: result.user }));
-    fs.renameSync(temp, WORKSHOP_SESSION_FILE);
-    notifyWorkshopAuth({ ok: true, user: result.user });
-    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-    res.end(signInPage(true, "Signed in!", "You can close this tab and return to openVaim."));
-  } catch (error) { fail(error.message); }
 }
 async function workshopRead(route) {
   try {
@@ -734,7 +661,7 @@ if (!app.requestSingleInstanceLock()) {
   process.exit(0);
 }
 
-// Desktop shell settings saved on this PC (Discord status). video-rows-v1 (15 Dec 2026): the VSync (desktop) row is
+// Desktop shell settings saved on this PC. video-rows-v1 (15 Dec 2026): the VSync (desktop) row is
 // gone (it only changed how the menus are drawn, never native rounds); VSync is always off, old saves are ignored.
 const SHELL_FILE = path.join(app.getPath("userData"), "shell-settings.json");
 let shellSettings = {};
@@ -742,16 +669,6 @@ try {
   shellSettings = { ...shellSettings, ...JSON.parse(fs.readFileSync(SHELL_FILE, "utf-8")) };
 } catch {}
 const VSYNC = false;
-// discord-status-v1 (discord-status.js): Discord status with Join/Download buttons; on unless the player turned it off.
-const discordStatus = require("./discord-status");
-const discordStatusOn = () => shellSettings.discordStatus !== false;
-ipcMain.on("aim:discord:get", (event) => { event.returnValue = discordStatusOn(); });
-ipcMain.on("aim:discord:set", (_event, on) => {
-  shellSettings.discordStatus = on === true;
-  try { fs.writeFileSync(SHELL_FILE, JSON.stringify(shellSettings, null, 2)); } catch (err) { console.log(`SHELL SETTINGS: ${err}`); }
-  discordStatus.setEnabled(discordStatusOn());
-});
-
 // display-mode-v1 (15 Dec 2026): Settings > Video > Display mode. 0 Fullscreen, 1 Windowed fullscreen, 2 Windowed.
 // The menu window is fullscreen for 0/1 and a normal maximized window for 2; native rounds read the same choice
 // from aim-native-video-v1 "display" (exclusive fullscreen for 0, the menu window's area for 2).
@@ -982,10 +899,6 @@ async function handle(req, res) {
     res.writeHead(302, { Location: "/local/training-range-thumb.png" }).end();
     return;
   }
-  if (requested === "/api/local/workshop/oauth/callback") {
-    await finishWorkshopLogin(url, res);
-    return;
-  }
 
   // Polls are an online lobby feature; the offline game has no active polls.
   if (requested === "/prod-api/api/v1/public/val/aimlab/polls") {
@@ -1044,9 +957,9 @@ async function handle(req, res) {
   const mine = [reviewPreview, rec, ...studio.all(), ...downloadedList()].filter(Boolean); // workshop-download-v1: downloads last
   // Community pictures from the workshop service: a cover the moderator set
   // (/pw/covers/<code>-<version>[-s].jpg, the address the page builds from coverCode)
-  // and a creator's Discord picture (/api/local/workshop/avatar/<code>).
-  // player-avatar-v1: a leaderboard player's Discord picture by the handle the board sent
-  // (/api/local/workshop/player/<av_key>); the service looks the account up, we never see a Discord ID.
+  // and a creator's workshop picture (/api/local/workshop/avatar/<code>).
+  // player-avatar-v1: a leaderboard player's picture by the handle the board sent
+  // (/api/local/workshop/player/<av_key>); the service looks the account up.
   const picture = /^\/prod-api\/api\/v1\/public\/val\/aimlab\/pw\/covers\/([a-f0-9]{16})-(\d{1,16})(?:-s)?\.jpg$/.exec(requested) ||
     /^\/api\/local\/workshop\/(avatar)\/([a-f0-9]{16})$/.exec(requested) ||
     /^\/api\/local\/workshop\/(player)\/([a-f0-9]{20})$/.exec(requested);
@@ -1585,49 +1498,10 @@ ipcMain.handle("aim:analysis:export", async (_event, filename, text) => {
 });
 studio.register(ipcMain);
 ipcMain.handle("aim:workshop:login", async () => {
-  const health = await workshopRequest("/v1/health");
-  if (health.mode !== "auth-gated") {
-    throw new Error("The workshop service is outdated. Restart or redeploy it first.");
-  }
-  const state = crypto.randomBytes(24).toString("base64url");
-  const verifier = crypto.randomBytes(32).toString("base64url");
-  const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
-  oauthPending = { state, verifier, started: Date.now() };
-  const url = new URL("https://discord.com/oauth2/authorize");
-  for (const [key, value] of Object.entries({
-    response_type: "code", client_id: DISCORD_CLIENT_ID, scope: "identify",
-    redirect_uri: WORKSHOP_REDIRECT, state, code_challenge: challenge, code_challenge_method: "S256",
-  })) url.searchParams.set(key, value);
-  await shell.openExternal(url.toString());
-  return { opened: true };
+  throw new Error("Signing in is not available in this offline build.");
 });
-ipcMain.handle("aim:workshop:status", async () => {
-  try { return await workshopRequest("/v1/me", { authorized: true }); }
-  catch (error) {
-    // Expired or refused: the saved session is useless, remove it.
-    if (error.status === 401) { try { forgetWorkshopSession(); } catch {} return { user: null }; }
-    // Service not reached: still signed in on this machine, so Sign out stays available
-    // and Publish reports the connection instead of opening Discord again.
-    const saved = savedWorkshopSession();
-    return saved?.user ? { user: saved.user, offline: true } : { user: null };
-  }
-});
-// supporter-perks-v1 (15 Dec 2026): a supporter picks the colour their name, ring and row bar are drawn in.
-// The service refuses the call for everyone else, so this only passes the key through.
-ipcMain.handle("aim:workshop:setPerk", async (_event, perk) => {
-  if (typeof perk !== "string" || !/^[a-z]{3,12}$/.test(perk)) throw new Error("Unknown colour.");
-  return workshopRequest("/v1/me/perk", { method: "POST", body: { perk }, authorized: true });
-});
-// supporter-title-v1: the supporter's title ("" = none); the service checks it against its fixed list.
-ipcMain.handle("aim:workshop:setTitle", async (_event, title) => {
-  if (typeof title !== "string" || title.length > 40) throw new Error("Unknown title.");
-  return workshopRequest("/v1/me/title", { method: "POST", body: { title }, authorized: true });
-});
-ipcMain.handle("aim:workshop:logout", () => {
-  oauthPending = null;
-  forgetWorkshopSession();
-  return { user: null };
-});
+ipcMain.handle("aim:workshop:status", () => ({ user: null }));
+ipcMain.handle("aim:workshop:logout", () => ({ user: null }));
 // Hit sound: the player's own file. Copied into the profile so moving the original doesn't break it.
 const HIT_SOUND_DIR = path.join(app.getPath("userData"), "custom-sounds");
 const HIT_SOUND_META = path.join(HIT_SOUND_DIR, "hit.json");
@@ -1658,25 +1532,8 @@ ipcMain.handle("aim:hitsound:read", () => {
     return { name: String(meta.name || meta.file).slice(0, 120), data: bytes.toString("base64") };
   } catch { return null; }
 });
-// The player's Discord picture. The game window may not load web images (every
-// non-local request is blocked), so the picture is fetched here and handed over
-// as a small data URL. One picture is kept for the session.
-let workshopAvatarCache = null;
-ipcMain.handle("aim:workshop:avatar", async () => {
-  const user = savedWorkshopSession()?.user;
-  if (!user || !/^\d{16,22}$/.test(user.id || "") || !/^[a-z0-9_]{1,40}$/i.test(user.avatar || "")) return { data: null };
-  const key = user.id + "/" + user.avatar;
-  if (workshopAvatarCache?.key === key) return { data: workshopAvatarCache.data };
-  try {
-    const response = await fetch(`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`,
-      { signal: AbortSignal.timeout(10000) });
-    if (!response.ok || !(response.headers.get("content-type") || "").startsWith("image/")) return { data: null };
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.length === 0 || bytes.length > 300000) return { data: null };
-    workshopAvatarCache = { key, data: "data:image/png;base64," + bytes.toString("base64") };
-    return { data: workshopAvatarCache.data };
-  } catch { return { data: null }; }
-});
+// Player pictures are not downloaded from third-party services in this build.
+ipcMain.handle("aim:workshop:avatar", () => ({ data: null }));
 // Pictures (covers, creator avatars) fetched from the workshop service and kept for a while;
 // a missing picture is remembered too, so a card without one costs one request.
 const workshopPictures = new Map();
@@ -2162,7 +2019,7 @@ ipcMain.handle("aim:workshop:setSettings", (_event, value) => workshopRequest("/
   body: { autoApprove: value?.autoApprove === true, approveWaiting: value?.approveWaiting === true } })
   .catch(oldServiceForAuto)
   .finally(() => { communityCache = { at: 0, promise: null }; }));
-// unban-v1: banned accounts (moderator only, checked by the service) and unbanning one by its Discord ID.
+// unban-v1: banned accounts (moderator only, checked by the service) and unbanning one by its account ID.
 const oldServiceForBan = (error) => {
   if (/^not found.?$/i.test(error.message || "")) throw new Error("The workshop server has not been updated for Unban yet. Deploy the new worker first.");
   throw error;
@@ -2242,7 +2099,7 @@ app.whenReady().then(async () => {
     await startServer();
   } catch (err) {
     const msg = err && err.code === "EADDRINUSE"
-      ? `Port ${PORT} is already in use by another program.\n\nClose it (for example a running aim_offline.py) and start AimTrainer again, or start it on another port with --port=<number> (for example --port=8001). Settings and training history are saved per port, and Discord sign-in for the Community Workshop only works on the usual port.`
+      ? `Port ${PORT} is already in use by another program.\n\nClose it (for example a running aim_offline.py) and start openVaim again, or start it on another port with --port=<number> (for example --port=8001). Settings and training history are saved per port.`
       : err && err.code === "EACCES"
       ? `Linux does not let openVaim use port ${PORT}. Start it on another port with --port=<number> (for example --port=8001).`
       : `Could not start the local game server on port ${PORT}:\n${err && err.message}`;
@@ -2253,7 +2110,6 @@ app.whenReady().then(async () => {
   registerSkinLibrary();
   mainWindow = createWindow(ORIGIN + START_PATH);
   mainWindow.on("closed", () => app.quit());
-  discordStatus.setEnabled(discordStatusOn());
 });
 
 app.on("window-all-closed", () => app.quit());

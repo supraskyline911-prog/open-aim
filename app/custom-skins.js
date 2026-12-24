@@ -30,7 +30,7 @@ function checkPack(p,id,partial=false) {
       pos+=n; return b;
     }
     const header=take(76);
-    if(header.subarray(0,8).toString()==="AIMVALZ1") {
+    if(header.subarray(0,8).toString()==="OPENVAIZ") {
       const raw=header.readUInt32LE(8), n=header.readUInt32LE(12);
       ensure(raw>=84 && raw<=512*1024*1024 && n>=2 && n<=65536 && size>20+n,
         "invalid compressed viewmodel header");
@@ -44,7 +44,7 @@ function checkPack(p,id,partial=false) {
         ensure(blobs.has("aim-viewmodel/"+id+ext),"missing internal model data: "+id+ext);
       return blobs;
     }
-    ensure(header.subarray(0,8).toString()==="AIMVALPK" && header.readUInt32LE(8)===1 &&
+    ensure(header.subarray(0,8).toString()==="OPENVAIP" && header.readUInt32LE(8)===1 &&
       header.readBigUInt64LE(20)===BigInt(size-36) && header.subarray(36).equals(Buffer.alloc(40)),
       "expected native viewmodel pack v1");
     const number=()=>Number(take(8).readBigUInt64LE());
@@ -296,7 +296,7 @@ function scan(root, reserved) {
     ...(family ? {family,variant,...(swatch ? {swatch} : {})} : {})}));
   const thumbs=new Map(skins.map(s=>["/aim-ui/collection/"+s.weapon+"--"+s.id+".png",s.thumbnail]));
   return {list,errors,warnings,thumbnail:url=>thumbs.get(url),
-    env:{AIMVAL_SKIN_ROOT:root,AIMVAL_SKIN_LIST:skins.map(s=>[s.id,s.weapon,s.flags].join(":")).join(";")}};
+    env:{OPENVAIM_SKIN_ROOT:root,OPENVAIM_SKIN_LIST:skins.map(s=>[s.id,s.weapon,s.flags].join(":")).join(";")}};
 }
 // Keep installed skins outside resources. The patch updater manages that entire tree.
 function reservedIds(appDir, nativeDir) {
@@ -308,7 +308,7 @@ function reservedIds(appDir, nativeDir) {
 }
 function discover(appDir, home=path.resolve(appDir,".."), nativeDir=path.join(home,"native")) {
   const result=scan(path.join(home,"CustomSkins"),reservedIds(appDir, nativeDir));
-  const report={loaded:result.list,skipped:result.errors,warnings:result.warnings,features:result.env.AIMVAL_SKIN_LIST};
+  const report={loaded:result.list,skipped:result.errors,warnings:result.warnings,features:result.env.OPENVAIM_SKIN_LIST};
   try {fs.writeFileSync(path.join(home,"skin-loader-report.json"),JSON.stringify(report,null,2)+"\n");}
   catch(e) {console.warn("Skin report:",e.message);}
   if(result.errors.length) console.warn("Skipped skin packages:",result.errors);

@@ -36,7 +36,7 @@
         "text": "Sensitivity Finder",
         "w": 108
       },
-      "bodyStart": "VALORANT TRAINING | TARGET WORKSHOP | COMMUNITY WORKSHOP | TRAINING HISTORY | COLLECTION | SETTINGS | BUY ME A KO-FI | Tools | Sensitivity Finder | Sign in | ▲ | ▼ | Exit | ALL MAPS | 96 d"
+      "bodyStart": "VALORANT TRAINING | TARGET WORKSHOP | COMMUNITY WORKSHOP | TRAINING HISTORY | COLLECTION | SETTINGS | Tools | Sensitivity Finder | ▲ | ▼ | Exit | ALL MAPS | 96 d"
     },
     "workerPacing": {
       "pacing": "unlimited",
@@ -273,7 +273,7 @@
       "name": "finished normal drill is recorded in Training history",
       "ok": true,
       "detail": {
-        "excerpt": "VALORANT TRAINING | TARGET WORKSHOP | COMMUNITY WORKSHOP | TRAINING HISTORY | COLLECTION | SETTINGS | BUY ME A KO-FI | Tools | Sensitivity Finder | Sign in | ▲ | ▼ | Exit | LATEST RUN · TODAY 08:54 | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Pre-aim · Ascent | 0PTS | HIT RATE | 0% | AVG. KILL TIME | — | FIRST-SHOT HITS | 0% | TIME | 60.0sec | Records for this t"
+        "excerpt": "VALORANT TRAINING | TARGET WORKSHOP | COMMUNITY WORKSHOP | TRAINING HISTORY | COLLECTION | SETTINGS | Tools | Sensitivity Finder | ▲ | ▼ | Exit | LATEST RUN · TODAY 08:54 | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Pre-aim · Ascent | 0PTS | HIT RATE | 0% | AVG. KILL TIME | — | FIRST-SHOT HITS | 0% | TIME | 60.0sec | Records for this t"
       }
     },
     {

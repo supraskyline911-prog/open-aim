@@ -1,4 +1,4 @@
-// Buddy Collection (unkwsr/open-aim PR 50, rank buddies only): the "Buddies" tab inside Collection
+// Buddy Collection (rank buddies only): the "Buddies" tab inside Collection
 // (collection.js calls window.__aimBuddyPanel). Pick a gun, then a buddy, with a live 3D preview of
 // that gun (current skin) + buddy. Equip writes localStorage "es-gun-buddy-<weapon>", read by the
 // web 3D (site/aim-viewmodel/gun-buddy.mjs) and passed to the native engine with the round settings.
@@ -140,7 +140,7 @@
     const days = iso => Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 86400000));
     const standing = () => {
       if (!status) return "Checking your Leaderboards status…";
-      if (!status.signedIn) return "Sign in with Discord on the Leaderboards to earn buddies.";
+      if (!status.signedIn) return "Sign in on the Leaderboards to earn buddies.";
       const s = status.season;
       if (!s) return status.offline ? "Offline: showing the buddies you earned last time." : "Seasons are not live on the Leaderboards service yet.";
       if (s.index < 0) return `The first season starts ${new Date(s.startsAt).toLocaleDateString()}.`;

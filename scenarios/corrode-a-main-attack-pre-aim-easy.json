@@ -16,8 +16,8 @@
   "updateTime": "2026-12-01 12:00:00"
  },
  "scene": {
-  "authorNickname": "uncs",
-  "authorUid": "uncs",
+  "authorNickname": "openVaim",
+  "authorUid": "openvaim",
   "blockCount": 4,
   "createTime": "2026-12-01 12:00:00",
   "description": "Enter the corner from A Main, without going through A Short. Always spawns 15 bots at random positions.",

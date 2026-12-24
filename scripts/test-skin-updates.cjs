@@ -29,7 +29,7 @@ function fixture(t) {
   // Only the native index is read by the desktop loader.
   const names=json(["bin","json"].map(ext=>"aim-viewmodel/"+key+"."+ext));
   const pack=Buffer.alloc(16+names.length+64);
-  pack.write("AIMVALZ1");
+  pack.write("OPENVAIZ");
   pack.writeUInt32LE(100,8);
   pack.writeUInt32LE(names.length,12);
   names.copy(pack,16);

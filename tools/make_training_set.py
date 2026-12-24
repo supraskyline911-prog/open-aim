@@ -217,7 +217,7 @@ for i, (fields, doc) in enumerate(entries):
     items.append({"createTime": STAMP, "description": fields["description"], "docBytes": len(text.encode()), "featured": False,
                   "mapId": fields["mapId"], "name": fields["name"], "parSeconds": None, "playCount": 0,
                   "sceneKey": "set-" + share, "shareCode": share, "sort": 100 + i, "status": 1, "type": fields["type"], "updateTime": STAMP})
-    scenes[share] = {"authorNickname": "open-aim", "authorUid": "local", "blockCount": len(doc["blocks"]), "createTime": STAMP,
+    scenes[share] = {"authorNickname": "openVaim", "authorUid": "local", "blockCount": len(doc["blocks"]), "createTime": STAMP,
                      "description": fields["description"], "docBytes": len(text.encode()), "name": fields["name"], "playCount": 0,
                      "sceneHash": share, "sceneKey": "set-" + share, "schemaVersion": 2, "shareCode": share, "updateTime": STAMP, "doc": text}
 

@@ -9,7 +9,7 @@
     "held": []
   },
   "measureMs": 15000,
-  "session": "/home/jan/Games/system/t3/scratch/2026-12-23-goal-fork-unkwsr-open-aim-369c9c19/open-aim/test-data/performance-runs/2026-12-23T23-11-23-406Z-28bc2a",
+  "session": "test-data/performance-runs/2026-12-23T23-11-23-406Z-28bc2a",
   "app": {
     "testMode": true,
     "rawAvailable": true,

@@ -16,8 +16,8 @@
   "updateTime": "2026-12-01 12:00:00"
  },
  "scene": {
-  "authorNickname": "uncs",
-  "authorUid": "uncs",
+  "authorNickname": "openVaim",
+  "authorUid": "openvaim",
   "blockCount": 3,
   "createTime": "2026-12-01 12:00:00",
   "description": "15 bots at random spots. Route from Heaven to site, dead ends included; clear carefully. Bots shoot back.",

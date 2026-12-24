@@ -56,10 +56,6 @@
       "reason": "batch backups, evidence, reference captures"
     },
     {
-      "glob": "docs/**",
-      "reason": "documentation and reference quotes, not application code"
-    },
-    {
       "glob": "handoff.md",
       "reason": "documentation"
     },

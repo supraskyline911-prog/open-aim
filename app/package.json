@@ -6,6 +6,7 @@
   "main": "linux-main.cjs",
   "private": true,
   "license": "MIT",
+  "openVaimReleaseRepository": "supraskyline911-prog/openVaim",
   "scripts": {
     "prestart": "node ../scripts/build-scenarios.mjs",
     "start": "electron .",

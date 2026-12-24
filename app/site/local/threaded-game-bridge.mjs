@@ -14,7 +14,7 @@ const outputs=['playerPose','soundRings','botMarkers','botOrder','preaimHud','ad
 const inputs=['phase','duration','timerPaused','sensitivity','zoomSensitivity','renderScale','renderResolution','aspectRatio','renderEveryNthFrame','frameMode','maxFps','lowLatency','shadows','viewModel','viewModelFov','viewModelHand','viewModelGun','adsMode','keybinds','defaultToWalk','crouchToggle','autoRestartOnDeath','autoRestartOnWin','invertMouseY','tracers','flashLook','showPerformance','bulletHoles','rankedTicket','audio','preaimAssist','preaimReport','botOrderWanted','botOrderParts'];
 const methods=['rebuildScene','setRenderScale','setRenderResolution','setAspectRatio','setLowLatencyMode','setShadowsMode','setViewModelEnabled','setViewModelFov','setViewModelGun','setTracersEnabled','setFlashLook','setAdsMode','setKeybinds','setDefaultToWalk','setCrouchToggle','setInvertMouseY','setViewModelHand','releaseCursorWhenIdle','quit'];
 export function createThreadedGame(host,settings,callbacks,options,runtimeURL){
- /* native-engine-v1: Video > 3D engine Native plays the round in aimval-engine.exe (native-game-bridge.mjs); its fallback is this Worker engine */
+ /* native-engine-v1: Video > 3D engine Native plays the round in the native desktop engine (native-game-bridge.mjs); its fallback is this Worker engine */
  if(!options?.__aimWeb&&nativeEngineWanted())return createNativeGame(host,settings,callbacks,options,()=>createThreadedGame(host,settings,callbacks,{...options,__aimWeb:true},runtimeURL));
  let storageFromWorker=false;
  configureRecordingKey(settings.keybinds?.current);

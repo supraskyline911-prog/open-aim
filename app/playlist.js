@@ -380,7 +380,7 @@
       say(tip, (await copy(r.code)) ? `Copied ${r.code}` : "Copy failed", 3000);
     } catch (e) {
       const m = errText(e);
-      if (/sign in/i.test(m)) say(tip, (await copy(enc(p))) ? "Copied long code · sign in to Discord for a short code with your own drills" : "Copy failed", 4500);
+      if (/sign in/i.test(m)) say(tip, (await copy(enc(p))) ? "Copied long code · sign in to share a short code with your own drills" : "Copy failed", 4500);
       else say(tip, m || "Could not share", 4500);
     }
   }

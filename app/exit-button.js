@@ -1,5 +1,5 @@
 // Exit button (exit-button-v2, 18 Nov 2026): "Exit" at the right end of the lobby's top bar, closes the app.
-// From open-aim PR 11 by s-bawaskar (https://github.com/unkwsr/open-aim/pull/11): the window has no frame or menu,
+// The window has no frame or menu,
 // so the only ways out were Alt+F4 or the taskbar. Changes here:
 //  - v1 added a confirm step (one click on the X quit at once, and it sat above every lobby panel);
 //  - v2 (user screenshot: the bare X floated at the window edge, over the page's scroll bar column, and didn't look

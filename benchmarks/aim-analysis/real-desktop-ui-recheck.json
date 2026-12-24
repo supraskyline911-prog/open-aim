@@ -122,12 +122,5 @@
       "toolsButton": true
     },
     "conclusion": "No broken Finder/sensitivity UI reproduced in the installed build either: intro, start, real trial, pause/resume, Sens tools panel and ADS & scope mode selection all worked."
-  },
-  "screenshots": [
-    "benchmarks/aim-analysis/real-desktop/01-finder-intro.png",
-    "benchmarks/aim-analysis/real-desktop/02-finder-paused.png",
-    "benchmarks/aim-analysis/real-desktop/03-finder-results.png",
-    "benchmarks/aim-analysis/real-desktop/04-sens-tools.png",
-    "benchmarks/aim-analysis/real-desktop/05-finder-intro-ads.png"
-  ]
+  }
 }

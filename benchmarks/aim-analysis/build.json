@@ -1,10 +1,10 @@
 {
-  "when": "2026-12-24T15:20:07.128Z",
+  "when": "2026-12-24T16:17:42.985Z",
   "appImage": {
     "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-    "bytes": 2052176423,
-    "mib": 1957.1,
-    "sha256": "b630f80800d46978d2e452389775dd89c180755e15792398d2d46642d62523aa"
+    "bytes": 2051422161,
+    "mib": 1956.4,
+    "sha256": "ded31f37b2f2f31723423212ae6873d751642cbaa3963e51e7c359d4001407aa"
   },
   "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths (LINUX.md §9)",
   "codeChanges": [
@@ -14,12 +14,13 @@
     "export/copy IPC aim:analysis:export / aim:analysis:copy"
   ],
   "feelParity": "No changes to movement, weapon handling, recoil/spread, abilities, scenarios or rendering; worker only observes existing snapshots/events. Existing lives shape unchanged; shotAnalysis added alongside.",
+  "cleanup": "Removed legacy third-party social, donation and supporter UI, old-owner branding/links, bundled docs/changelog and the old workshop backend URL; rebuilt and revalidated on the cleanup build.",
   "checks": {
     "unitAndStatic": {
       "command": "cd app && npm test",
-      "result": "77/77 tests passed",
-      "tests": 77,
-      "passed": 77,
+      "result": "78/78 tests passed",
+      "tests": 78,
+      "passed": 78,
       "failed": 0
     },
     "headlessFunctional": {
@@ -34,9 +35,9 @@
       "file": "benchmarks/linux-aim-analysis-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2052176423,
-        "mib": 1957.1,
-        "sha256": "b630f80800d46978d2e452389775dd89c180755e15792398d2d46642d62523aa"
+        "bytes": 2051422161,
+        "mib": 1956.4,
+        "sha256": "ded31f37b2f2f31723423212ae6873d751642cbaa3963e51e7c359d4001407aa"
       }
     },
     "finderE2E": {
@@ -46,9 +47,9 @@
       "file": "benchmarks/linux-finder-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2052176423,
-        "mib": 1957.1,
-        "sha256": "b630f80800d46978d2e452389775dd89c180755e15792398d2d46642d62523aa"
+        "bytes": 2051422161,
+        "mib": 1956.4,
+        "sha256": "ded31f37b2f2f31723423212ae6873d751642cbaa3963e51e7c359d4001407aa"
       }
     },
     "realDesktopFinderUiRecheck": {
@@ -59,8 +60,8 @@
     }
   },
   "carriedForwardEvidence": {
-    "benchmarks/desktop-real/desktop-real-validation.json": "42/42 real KDE Wayland validation on prior accepted build 3ca2ab42 (sha 5ce7a96b…); kept untouched; new build was rechecked on the real desktop for Finder UI flows and validated headless for the feature.",
-    "benchmarks/whole-app-polish-audit.json": "31/31 whole-app fresh-player audit on prior accepted build 42c5bf9d…",
-    "benchmarks/finder/recovery-summary.json": "76/76 8-session closed-loop recovery suite on prior accepted build 42c5bf9d…"
+    "benchmarks/desktop-real/desktop-real-validation.json": "42/42 real KDE Wayland validation on prior accepted build 3ca2ab42 (sha 5ce7a96b…); kept as carried-forward evidence, legacy UI screenshots/snapshots removed in cleanup; new builds validated headless for the feature.",
+    "benchmarks/whole-app-polish-audit.json": "31/31 whole-app fresh-player audit on prior accepted build 42c5bf9d…; legacy UI screenshots removed in cleanup",
+    "benchmarks/finder/recovery-summary.json": "76/76 8-session closed-loop recovery suite on prior accepted build 42c5bf9d…; legacy UI screenshots removed in cleanup"
   }
 }

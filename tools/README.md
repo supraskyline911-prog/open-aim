@@ -1,7 +1,7 @@
 # Maintainer tools
 
 Python scripts used to build parts of the app. They read the game files in `base/`, so they
-only work on a PC that has them (see [docs/game-files.md](../docs/game-files.md)).
+only work on a PC that has them.
 Run them from the repository root with Python 3.
 
 | Script | What it does |

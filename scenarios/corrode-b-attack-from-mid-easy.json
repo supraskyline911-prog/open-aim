@@ -16,8 +16,8 @@
   "updateTime": "2026-12-01 12:00:00"
  },
  "scene": {
-  "authorNickname": "uncs",
-  "authorUid": "uncs",
+  "authorNickname": "openVaim",
+  "authorUid": "openvaim",
   "blockCount": 5,
   "createTime": "2026-12-01 12:00:00",
   "description": "19 bots at randomized positions to help you learn the route.",

@@ -14,7 +14,7 @@
     "held": []
   },
   "measureMs": 15000,
-  "session": "/home/jan/Games/system/t3/scratch/2026-12-23-goal-fork-unkwsr-open-aim-369c9c19/open-aim/test-data/performance-runs/2026-12-23T23-38-24-022Z-f509cf",
+  "session": "test-data/performance-runs/2026-12-23T23-38-24-022Z-f509cf",
   "app": {
     "testMode": true,
     "rawAvailable": true,

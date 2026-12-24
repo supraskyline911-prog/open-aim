@@ -1,11 +1,11 @@
 {
-  "when": "2026-12-24T15:19:06.796Z",
+  "when": "2026-12-24T16:04:09.497Z",
   "port": 9234,
   "appImage": {
     "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-    "bytes": 2052176423,
-    "mib": 1957.1,
-    "sha256": "b630f80800d46978d2e452389775dd89c180755e15792398d2d46642d62523aa"
+    "bytes": 2051422161,
+    "mib": 1956.4,
+    "sha256": "ded31f37b2f2f31723423212ae6873d751642cbaa3963e51e7c359d4001407aa"
   },
   "checks": [
     {
@@ -25,10 +25,10 @@
         "visible": true,
         "empty": true,
         "box": [
-          659.8515625,
-          279.7510681152344,
-          1900.1484375,
-          1159.9616394042969
+          659.8468017578125,
+          279.74298095703125,
+          1900.1531982421875,
+          1159.96044921875
         ],
         "vw": 2560,
         "vh": 1440
@@ -39,7 +39,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "sessionId": "finder-1q5vce5-my1piy9n"
+        "sessionId": "finder-1i836tq-my1r4vpc"
       }
     },
     {
@@ -114,7 +114,7 @@
       "ok": true,
       "detail": {
         "targetId": 1,
-        "afterKillMs": 227,
+        "afterKillMs": 234,
         "window": 462
       }
     },
@@ -124,24 +124,24 @@
       "detail": [
         {
           "dir": "right",
-          "h": 0.755,
+          "h": 1.21,
           "v": 0,
-          "total": 0.755,
-          "gap": 0.755,
+          "total": 1.21,
+          "gap": 1.21,
           "aim": [
-            0.755,
+            1.21,
             0
           ],
           "part": "body"
         },
         {
           "dir": "left",
-          "h": -1.119,
+          "h": -1.536,
           "v": 0,
-          "total": 1.119,
-          "gap": 1.119,
+          "total": 1.536,
+          "gap": 1.536,
           "aim": [
-            -1.119,
+            -1.536,
             0
           ],
           "part": "body"
@@ -149,24 +149,24 @@
         {
           "dir": "above",
           "h": 0,
-          "v": 4.363,
-          "total": 4.363,
-          "gap": 4.363,
+          "v": 4.239,
+          "total": 4.239,
+          "gap": 4.239,
           "aim": [
             0,
-            4.363
+            4.239
           ],
           "part": "head"
         },
         {
           "dir": "below",
           "h": 0,
-          "v": -1.553,
-          "total": 1.553,
-          "gap": 1.553,
+          "v": -1.411,
+          "total": 1.411,
+          "gap": 1.411,
           "aim": [
             0,
-            -1.553
+            -1.411
           ],
           "part": "legs"
         }
@@ -178,23 +178,23 @@
       "detail": [
         [
           "right",
-          0.755,
+          1.21,
           0
         ],
         [
           "left",
-          -1.119,
+          -1.536,
           0
         ],
         [
           "above",
           0,
-          4.363
+          4.239
         ],
         [
           "below",
           0,
-          -1.553
+          -1.411
         ]
       ]
     },
@@ -235,15 +235,15 @@
         },
         "bias": {
           "bullet": {
-            "meanH": -0.091,
-            "meanV": 0.703,
-            "meanTotal": 1.948,
+            "meanH": -0.082,
+            "meanV": 0.707,
+            "meanTotal": 2.099,
             "count": 4
           },
           "aim": {
-            "meanH": -0.091,
-            "meanV": 0.703,
-            "meanTotal": 1.948,
+            "meanH": -0.082,
+            "meanV": 0.707,
+            "meanTotal": 2.099,
             "count": 4
           }
         }
@@ -257,14 +257,14 @@
           "id": 1,
           "actorId": 1,
           "shots": 1,
-          "trail": 26,
+          "trail": 23,
           "approach": {
-            "pathDeg": 11.074,
+            "pathDeg": 27.133,
             "straightnessPct": 99.8,
             "corrections": 0,
             "overshootDeg": 0,
-            "settleMs": 31.3,
-            "peakSpeed": 471.4,
+            "settleMs": 23.4,
+            "peakSpeed": 1154.6,
             "stop": "on"
           }
         },
@@ -274,12 +274,12 @@
           "shots": 5,
           "trail": 40,
           "approach": {
-            "pathDeg": 62.868,
-            "straightnessPct": 25,
+            "pathDeg": 45.194,
+            "straightnessPct": 0,
             "corrections": 4,
-            "overshootDeg": 4.183,
-            "settleMs": 23.4,
-            "peakSpeed": 688.4,
+            "overshootDeg": 0,
+            "settleMs": 39.1,
+            "peakSpeed": 636.2,
             "stop": "on"
           }
         }
@@ -310,20 +310,20 @@
         "count": 2,
         "withPath": 2,
         "avgShotsToKill": 3,
-        "avgTimeToKillMs": 589.9,
-        "avgAcquisitionMs": 1003.9,
-        "avgDurationMs": 1003.9,
-        "avgPathDeg": 36.971,
-        "totalPathDeg": 73.94,
-        "avgStraightnessPct": 62.4,
+        "avgTimeToKillMs": 593.8,
+        "avgAcquisitionMs": 722.7,
+        "avgDurationMs": 722.65,
+        "avgPathDeg": 36.164,
+        "totalPathDeg": 72.33,
+        "avgStraightnessPct": 49.9,
         "avgCorrections": 2,
         "totalCorrections": 4,
-        "avgOvershootDeg": 2.092,
+        "avgOvershootDeg": 0,
         "avgUndershootDeg": 0,
-        "avgFinalErrorDeg": 0.825,
-        "avgSettleMs": 27.4,
-        "avgPeakSpeedDegPerSec": 579.9,
-        "avgMeanSpeedDegPerSec": 45.7,
+        "avgFinalErrorDeg": 0.799,
+        "avgSettleMs": 31.3,
+        "avgPeakSpeedDegPerSec": 895.4,
+        "avgMeanSpeedDegPerSec": 96.7,
         "overshootCount": 0,
         "undershootCount": 0,
         "onTargetCount": 2,
@@ -343,8 +343,8 @@
       "name": "round session is persisted in localStorage (es-aim-analysis-v1)",
       "ok": true,
       "detail": {
-        "id": "sa-my1pj5e6",
-        "at": 1798125559566,
+        "id": "sa-my1r52fo",
+        "at": 1798128261780,
         "name": "Sensitivity Finder — Flick",
         "shots": 7,
         "kills": 2,
@@ -426,7 +426,7 @@
       "detail": {
         "killCount": 2,
         "svgCount": 2,
-        "svgPolyline": 26
+        "svgPolyline": 23
       }
     },
     {
@@ -517,9 +517,9 @@
       "name": "Export JSON writes a readable session file through the desktop bridge",
       "ok": true,
       "detail": {
-        "path": "/tmp/opencode/prof-aa/AimTrainer/analysis-exports/openvaim-aim-sensitivity-finder-flick-sa-my1pj5e6.json",
-        "status": "Exported /tmp/opencode/prof-aa/AimTrainer/analysis-exports/openvaim-aim-sensitivity-finder-flick-sa-my1pj5e6.json",
-        "id": "sa-my1pj5e6"
+        "path": "/tmp/opencode/cleanup-prof/AimTrainer/analysis-exports/openvaim-aim-sensitivity-finder-flick-sa-my1r52fo.json",
+        "status": "Exported /tmp/opencode/cleanup-prof/AimTrainer/analysis-exports/openvaim-aim-sensitivity-finder-flick-sa-my1r52fo.json",
+        "id": "sa-my1r52fo"
       }
     },
     {
@@ -542,12 +542,12 @@
       "detail": {
         "count": 1,
         "found": true,
-        "id": "sa-my1pj5e6",
+        "id": "sa-my1r52fo",
         "misses": 4,
         "kills": 2,
         "saved": {
           "ok": true,
-          "bytes": 24320,
+          "bytes": 24117,
           "dropped": 0,
           "error": null,
           "at": 0
@@ -570,10 +570,10 @@
         "w": 1366,
         "h": 768,
         "box": [
-          62.843994140625,
-          19.757415771484375,
-          1303.156005859375,
-          747.9406433105469
+          62.84417724609375,
+          19.75775146484375,
+          1303.1557006835938,
+          747.940673828125
         ],
         "sw": 1240,
         "cw": 1240
@@ -584,16 +584,16 @@
     {
       "phase": "aim-first-bot",
       "botId": 359,
-      "botX": -2.3504911658819765,
-      "botY": 6.885256984084845,
-      "botZ": -8.110051160864533
+      "botX": 5.804217004682869,
+      "botY": 8.305792219750582,
+      "botZ": -7.667251351010054
     },
     {
       "phase": "aim-second-bot",
-      "botId": 1925,
-      "botX": -0.1818819937761873,
-      "botY": 9.468361686728894,
-      "botZ": -7.6380040780175475
+      "botId": 1936,
+      "botX": -6.667785873636603,
+      "botY": 6.9547638239339,
+      "botZ": -7.516884188586846
     },
     {
       "phase": "miss-right"
@@ -603,13 +603,13 @@
     },
     {
       "phase": "miss-above",
-      "botId": 1925,
-      "y": 20.580000000000002
+      "botId": 1936,
+      "y": 8.155
     },
     {
       "phase": "miss-below",
-      "botId": 1925,
-      "y": 4.445000000000002
+      "botId": 1936,
+      "y": -6.755
     }
   ],
   "summary": {
@@ -617,7 +617,7 @@
       "meta": {
         "name": "Sensitivity Finder — Flick",
         "id": "set-ed634cf3296fb71b",
-        "seed": 128137654,
+        "seed": 442002232,
         "map": null,
         "weapon": "vandal",
         "scoring": "clicking",
@@ -702,9 +702,9 @@
             "above": {
               "count": 1,
               "pct": 25,
-              "meanDeg": 4.363,
+              "meanDeg": 4.239,
               "meanH": 0,
-              "meanV": 4.363
+              "meanV": 4.239
             },
             "above-right": {
               "count": 0,
@@ -716,8 +716,8 @@
             "left": {
               "count": 1,
               "pct": 25,
-              "meanDeg": 1.119,
-              "meanH": -1.119,
+              "meanDeg": 1.536,
+              "meanH": -1.536,
               "meanV": 0
             },
             "center": {
@@ -730,8 +730,8 @@
             "right": {
               "count": 1,
               "pct": 25,
-              "meanDeg": 0.755,
-              "meanH": 0.755,
+              "meanDeg": 1.21,
+              "meanH": 1.21,
               "meanV": 0
             },
             "below-left": {
@@ -744,9 +744,9 @@
             "below": {
               "count": 1,
               "pct": 25,
-              "meanDeg": 1.553,
+              "meanDeg": 1.411,
               "meanH": 0,
-              "meanV": -1.553
+              "meanV": -1.411
             },
             "below-right": {
               "count": 0,
@@ -757,13 +757,13 @@
             }
           },
           "dominant": "above",
-          "meanH": -0.091,
-          "meanV": 0.703,
-          "meanAbsH": 0.469,
-          "meanAbsV": 1.479,
-          "meanTotal": 1.948,
-          "medianTotal": 1.336,
-          "maxTotal": 4.363
+          "meanH": -0.082,
+          "meanV": 0.707,
+          "meanAbsH": 0.687,
+          "meanAbsV": 1.413,
+          "meanTotal": 2.099,
+          "medianTotal": 1.474,
+          "maxTotal": 4.239
         },
         "aimDirections": {
           "count": 4,
@@ -807,9 +807,9 @@
             "above": {
               "count": 1,
               "pct": 25,
-              "meanDeg": 4.363,
+              "meanDeg": 4.239,
               "meanH": 0,
-              "meanV": 4.363
+              "meanV": 4.239
             },
             "above-right": {
               "count": 0,
@@ -821,8 +821,8 @@
             "left": {
               "count": 1,
               "pct": 25,
-              "meanDeg": 1.119,
-              "meanH": -1.119,
+              "meanDeg": 1.536,
+              "meanH": -1.536,
               "meanV": 0
             },
             "center": {
@@ -835,8 +835,8 @@
             "right": {
               "count": 1,
               "pct": 25,
-              "meanDeg": 0.755,
-              "meanH": 0.755,
+              "meanDeg": 1.21,
+              "meanH": 1.21,
               "meanV": 0
             },
             "below-left": {
@@ -849,9 +849,9 @@
             "below": {
               "count": 1,
               "pct": 25,
-              "meanDeg": 1.553,
+              "meanDeg": 1.411,
               "meanH": 0,
-              "meanV": -1.553
+              "meanV": -1.411
             },
             "below-right": {
               "count": 0,
@@ -862,13 +862,13 @@
             }
           },
           "dominant": "above",
-          "meanH": -0.091,
-          "meanV": 0.703,
-          "meanAbsH": 0.469,
-          "meanAbsV": 1.479,
-          "meanTotal": 1.948,
-          "medianTotal": 1.336,
-          "maxTotal": 4.363
+          "meanH": -0.082,
+          "meanV": 0.707,
+          "meanAbsH": 0.687,
+          "meanAbsV": 1.413,
+          "meanTotal": 2.099,
+          "medianTotal": 1.474,
+          "maxTotal": 4.239
         },
         "firstShotDirections": {
           "count": 1,
@@ -940,8 +940,8 @@
             "right": {
               "count": 1,
               "pct": 100,
-              "meanDeg": 0.755,
-              "meanH": 0.755,
+              "meanDeg": 1.21,
+              "meanH": 1.21,
               "meanV": 0
             },
             "below-left": {
@@ -967,13 +967,13 @@
             }
           },
           "dominant": "right",
-          "meanH": 0.755,
+          "meanH": 1.21,
           "meanV": 0,
-          "meanAbsH": 0.755,
+          "meanAbsH": 1.21,
           "meanAbsV": 0,
-          "meanTotal": 0.755,
-          "medianTotal": 0.755,
-          "maxTotal": 0.755
+          "meanTotal": 1.21,
+          "medianTotal": 1.21,
+          "maxTotal": 1.21
         },
         "firstShotAimDirections": {
           "count": 1,
@@ -1045,8 +1045,8 @@
             "right": {
               "count": 1,
               "pct": 100,
-              "meanDeg": 0.755,
-              "meanH": 0.755,
+              "meanDeg": 1.21,
+              "meanH": 1.21,
               "meanV": 0
             },
             "below-left": {
@@ -1072,13 +1072,13 @@
             }
           },
           "dominant": "right",
-          "meanH": 0.755,
+          "meanH": 1.21,
           "meanV": 0,
-          "meanAbsH": 0.755,
+          "meanAbsH": 1.21,
           "meanAbsV": 0,
-          "meanTotal": 0.755,
-          "medianTotal": 0.755,
-          "maxTotal": 0.755
+          "meanTotal": 1.21,
+          "medianTotal": 1.21,
+          "maxTotal": 1.21
         },
         "cleanAimDirections": {
           "count": 1,
@@ -1150,8 +1150,8 @@
             "right": {
               "count": 1,
               "pct": 100,
-              "meanDeg": 0.755,
-              "meanH": 0.755,
+              "meanDeg": 1.21,
+              "meanH": 1.21,
               "meanV": 0
             },
             "below-left": {
@@ -1177,25 +1177,25 @@
             }
           },
           "dominant": "right",
-          "meanH": 0.755,
+          "meanH": 1.21,
           "meanV": 0,
-          "meanAbsH": 0.755,
+          "meanAbsH": 1.21,
           "meanAbsV": 0,
-          "meanTotal": 0.755,
-          "medianTotal": 0.755,
-          "maxTotal": 0.755
+          "meanTotal": 1.21,
+          "medianTotal": 1.21,
+          "maxTotal": 1.21
         },
         "bias": {
           "bullet": {
-            "meanH": -0.091,
-            "meanV": 0.703,
-            "meanTotal": 1.948,
+            "meanH": -0.082,
+            "meanV": 0.707,
+            "meanTotal": 2.099,
             "count": 4
           },
           "aim": {
-            "meanH": -0.091,
-            "meanV": 0.703,
-            "meanTotal": 1.948,
+            "meanH": -0.082,
+            "meanV": 0.707,
+            "meanTotal": 2.099,
             "count": 4
           }
         },
@@ -1237,7 +1237,7 @@
           },
           {
             "targetId": 2,
-            "targetBorn": 28,
+            "targetBorn": 25,
             "templateId": "target",
             "shots": 5,
             "hits": 1,
@@ -1247,9 +1247,9 @@
             "firstShots": 1,
             "firstHits": 0,
             "accuracyPct": 20,
-            "meanH": -0.091,
-            "meanV": 0.703,
-            "meanTotal": 1.948,
+            "meanH": -0.082,
+            "meanV": 0.707,
+            "meanTotal": 2.099,
             "directions": {
               "above-left": 0,
               "above": 1,
@@ -1267,20 +1267,20 @@
           "count": 2,
           "withPath": 2,
           "avgShotsToKill": 3,
-          "avgTimeToKillMs": 589.9,
-          "avgAcquisitionMs": 1003.9,
-          "avgDurationMs": 1003.9,
-          "avgPathDeg": 36.971,
-          "totalPathDeg": 73.94,
-          "avgStraightnessPct": 62.4,
+          "avgTimeToKillMs": 593.8,
+          "avgAcquisitionMs": 722.7,
+          "avgDurationMs": 722.65,
+          "avgPathDeg": 36.164,
+          "totalPathDeg": 72.33,
+          "avgStraightnessPct": 49.9,
           "avgCorrections": 2,
           "totalCorrections": 4,
-          "avgOvershootDeg": 2.092,
+          "avgOvershootDeg": 0,
           "avgUndershootDeg": 0,
-          "avgFinalErrorDeg": 0.825,
-          "avgSettleMs": 27.4,
-          "avgPeakSpeedDegPerSec": 579.9,
-          "avgMeanSpeedDegPerSec": 45.7,
+          "avgFinalErrorDeg": 0.799,
+          "avgSettleMs": 31.3,
+          "avgPeakSpeedDegPerSec": 895.4,
+          "avgMeanSpeedDegPerSec": 96.7,
           "overshootCount": 0,
           "undershootCount": 0,
           "onTargetCount": 2,
@@ -1300,32 +1300,32 @@
         {
           "id": 1,
           "actorId": 1,
-          "killTick": 26,
+          "killTick": 23,
           "shots": 1,
           "hits": 1,
           "firstShotKill": true,
-          "trail": 26,
-          "trailStartMs": -195,
+          "trail": 23,
+          "trailStartMs": -172,
           "approach": {
             "valid": true,
-            "samples": 26,
-            "durationMs": 195.3,
-            "pathDeg": 11.074,
-            "netDeg": 11.054,
+            "samples": 23,
+            "durationMs": 171.9,
+            "pathDeg": 27.133,
+            "netDeg": 27.078,
             "straightness": 0.998,
             "straightnessPct": 99.8,
-            "startErrorDeg": 11.275,
-            "finalErrorDeg": 0.894,
-            "minErrorDeg": 0.894,
-            "meanErrorDeg": 9.274,
-            "entryX": 10.792,
-            "entryY": -3.263,
-            "endX": -0.005,
-            "endY": -0.894,
-            "entryDirection": "right",
-            "targetRadiusDeg": 9.416,
+            "startErrorDeg": 27.318,
+            "finalErrorDeg": 0.778,
+            "minErrorDeg": 0.778,
+            "meanErrorDeg": 22.689,
+            "entryX": -25.729,
+            "entryY": -9.181,
+            "endX": 0.012,
+            "endY": -0.778,
+            "entryDirection": "left",
+            "targetRadiusDeg": 8.693,
             "stop": "on",
-            "stopProjectionDeg": -0.254,
+            "stopProjectionDeg": -0.25,
             "overshootDeg": 0,
             "overshootRatio": 0,
             "undershootDeg": 0,
@@ -1334,56 +1334,56 @@
             "xCorrections": 0,
             "yCorrections": 0,
             "correctionAxis": "none",
-            "peakSpeedDegPerSec": 471.4,
-            "peakSpeedBeforeEndMs": 39.1,
-            "meanSpeedDegPerSec": 56.7,
-            "settleMs": 31.3,
-            "firstOnTargetMs": 164.1,
-            "timeWithinMs": 39.1
+            "peakSpeedDegPerSec": 1154.6,
+            "peakSpeedBeforeEndMs": 31.3,
+            "meanSpeedDegPerSec": 157.9,
+            "settleMs": 23.4,
+            "firstOnTargetMs": 148.4,
+            "timeWithinMs": 31.3
           }
         },
         {
           "id": 2,
           "actorId": 2,
-          "killTick": 260,
+          "killTick": 259,
           "shots": 5,
           "hits": 1,
           "firstShotKill": false,
           "trail": 40,
-          "trailStartMs": -1812,
+          "trailStartMs": -1273,
           "approach": {
             "valid": true,
-            "samples": 233,
-            "durationMs": 1812.5,
-            "pathDeg": 62.868,
-            "netDeg": 15.718,
-            "straightness": 0.25,
-            "straightnessPct": 25,
-            "startErrorDeg": 16.32,
-            "finalErrorDeg": 0.755,
-            "minErrorDeg": 0.755,
-            "meanErrorDeg": 8.565,
-            "entryX": -9.57,
-            "entryY": -13.219,
-            "endX": 0.005,
-            "endY": -0.755,
-            "entryDirection": "below-left",
-            "targetRadiusDeg": 9.498,
+            "samples": 164,
+            "durationMs": 1273.4,
+            "pathDeg": 45.194,
+            "netDeg": 0,
+            "straightness": 0,
+            "straightnessPct": 0,
+            "startErrorDeg": 0.82,
+            "finalErrorDeg": 0.82,
+            "minErrorDeg": 0.82,
+            "meanErrorDeg": 5.085,
+            "entryX": -0.002,
+            "entryY": -0.82,
+            "endX": -0.002,
+            "endY": -0.82,
+            "entryDirection": "below",
+            "targetRadiusDeg": 8.742,
             "stop": "on",
-            "stopProjectionDeg": -0.608,
-            "overshootDeg": 4.183,
-            "overshootRatio": 0.44,
+            "stopProjectionDeg": 0,
+            "overshootDeg": 0,
+            "overshootRatio": 0,
             "undershootDeg": 0,
             "undershootRatio": 0,
             "corrections": 4,
             "xCorrections": 2,
             "yCorrections": 2,
             "correctionAxis": "both",
-            "peakSpeedDegPerSec": 688.4,
-            "peakSpeedBeforeEndMs": 304.7,
-            "meanSpeedDegPerSec": 34.7,
-            "settleMs": 23.4,
-            "firstOnTargetMs": 539.1,
+            "peakSpeedDegPerSec": 636.2,
+            "peakSpeedBeforeEndMs": 328.1,
+            "meanSpeedDegPerSec": 35.5,
+            "settleMs": 39.1,
+            "firstOnTargetMs": 0,
             "timeWithinMs": 1000
           }
         }
@@ -1391,8 +1391,8 @@
       "shots": [
         {
           "index": 0,
-          "tick": 26,
-          "timeSec": 0.203,
+          "tick": 23,
+          "timeSec": 0.18,
           "kind": "hit",
           "hit": true,
           "spare": false,
@@ -1403,20 +1403,20 @@
           "templateId": "target",
           "targetShotIndex": 0,
           "isFirstShot": true,
-          "h": -0.004,
-          "v": 0.081,
-          "total": 0.081,
+          "h": -0.016,
+          "v": -0.11,
+          "total": 0.111,
           "direction": "hit",
-          "aimH": -0.004,
-          "aimV": 0.081,
-          "aimTotal": 0.081,
-          "aimDirection": "above",
-          "gapDeg": 0.081,
-          "part": "body",
-          "bone": "Spine3",
+          "aimH": -0.016,
+          "aimV": -0.11,
+          "aimTotal": 0.111,
+          "aimDirection": "below",
+          "gapDeg": 0.111,
+          "part": "head",
+          "bone": "Head",
           "hitPart": "body",
-          "distanceM": 12.552,
-          "targetRadiusDeg": 0.548,
+          "distanceM": 13.379,
+          "targetRadiusDeg": 0.514,
           "targetSpeedMps": 0,
           "targetMoving": false,
           "playerMoving": false,
@@ -1431,8 +1431,8 @@
         },
         {
           "index": 1,
-          "tick": 55,
-          "timeSec": 0.43,
+          "tick": 53,
+          "timeSec": 0.414,
           "kind": "spare",
           "hit": false,
           "spare": true,
@@ -1443,20 +1443,20 @@
           "templateId": "target",
           "targetShotIndex": null,
           "isFirstShot": false,
-          "h": -0.004,
-          "v": 0.081,
-          "total": 0.081,
-          "direction": "above",
-          "aimH": -0.004,
-          "aimV": 0.081,
-          "aimTotal": 0.081,
-          "aimDirection": "above",
-          "gapDeg": 0.081,
-          "part": "body",
-          "bone": "Spine3",
+          "h": -0.016,
+          "v": -0.11,
+          "total": 0.111,
+          "direction": "below",
+          "aimH": -0.016,
+          "aimV": -0.11,
+          "aimTotal": 0.111,
+          "aimDirection": "below",
+          "gapDeg": 0.111,
+          "part": "head",
+          "bone": "Head",
           "hitPart": null,
-          "distanceM": 12.552,
-          "targetRadiusDeg": 0.548,
+          "distanceM": 13.379,
+          "targetRadiusDeg": 0.514,
           "targetSpeedMps": 0,
           "targetMoving": false,
           "playerMoving": false,
@@ -1465,38 +1465,38 @@
           "spreadDeg": 0,
           "firingDeg": 0,
           "recoilSpreadDeg": 0,
-          "afterKillMs": 227,
+          "afterKillMs": 234,
           "killShot": false,
           "killId": null
         },
         {
           "index": 2,
-          "tick": 109,
-          "timeSec": 0.852,
+          "tick": 107,
+          "timeSec": 0.836,
           "kind": "miss",
           "hit": false,
           "spare": false,
           "spareReason": null,
           "targetId": 2,
-          "targetBorn": 28,
-          "targetKey": "2:28",
+          "targetBorn": 25,
+          "targetKey": "2:25",
           "templateId": "target",
           "targetShotIndex": 0,
           "isFirstShot": true,
-          "h": 0.755,
+          "h": 1.21,
           "v": 0,
-          "total": 0.755,
+          "total": 1.21,
           "direction": "right",
-          "aimH": 0.755,
+          "aimH": 1.21,
           "aimV": 0,
-          "aimTotal": 0.755,
+          "aimTotal": 1.21,
           "aimDirection": "right",
-          "gapDeg": 0.755,
+          "gapDeg": 1.21,
           "part": "body",
           "bone": "L_Shoulder",
           "hitPart": null,
-          "distanceM": 12.281,
-          "targetRadiusDeg": 0.56,
+          "distanceM": 13.504,
+          "targetRadiusDeg": 0.509,
           "targetSpeedMps": 0,
           "targetMoving": false,
           "playerMoving": false,
@@ -1511,32 +1511,32 @@
         },
         {
           "index": 3,
-          "tick": 149,
-          "timeSec": 1.164,
+          "tick": 147,
+          "timeSec": 1.148,
           "kind": "miss",
           "hit": false,
           "spare": false,
           "spareReason": null,
           "targetId": 2,
-          "targetBorn": 28,
-          "targetKey": "2:28",
+          "targetBorn": 25,
+          "targetKey": "2:25",
           "templateId": "target",
           "targetShotIndex": 1,
           "isFirstShot": false,
-          "h": -1.119,
+          "h": -1.536,
           "v": 0,
-          "total": 1.119,
+          "total": 1.536,
           "direction": "left",
-          "aimH": -1.119,
+          "aimH": -1.536,
           "aimV": 0,
-          "aimTotal": 1.119,
+          "aimTotal": 1.536,
           "aimDirection": "left",
-          "gapDeg": 1.119,
+          "gapDeg": 1.536,
           "part": "body",
           "bone": "R_Shoulder",
           "hitPart": null,
-          "distanceM": 12.281,
-          "targetRadiusDeg": 0.56,
+          "distanceM": 13.504,
+          "targetRadiusDeg": 0.509,
           "targetSpeedMps": 0,
           "targetMoving": false,
           "playerMoving": false,
@@ -1551,32 +1551,32 @@
         },
         {
           "index": 4,
-          "tick": 191,
-          "timeSec": 1.492,
+          "tick": 189,
+          "timeSec": 1.477,
           "kind": "miss",
           "hit": false,
           "spare": false,
           "spareReason": null,
           "targetId": 2,
-          "targetBorn": 28,
-          "targetKey": "2:28",
+          "targetBorn": 25,
+          "targetKey": "2:25",
           "templateId": "target",
           "targetShotIndex": 2,
           "isFirstShot": false,
           "h": 0,
-          "v": 4.363,
-          "total": 4.363,
+          "v": 4.239,
+          "total": 4.239,
           "direction": "above",
           "aimH": 0,
-          "aimV": 4.363,
-          "aimTotal": 4.363,
+          "aimV": 4.239,
+          "aimTotal": 4.239,
           "aimDirection": "above",
-          "gapDeg": 4.363,
+          "gapDeg": 4.239,
           "part": "head",
           "bone": "Head",
           "hitPart": null,
-          "distanceM": 12.281,
-          "targetRadiusDeg": 0.56,
+          "distanceM": 13.504,
+          "targetRadiusDeg": 0.509,
           "targetSpeedMps": 0,
           "targetMoving": false,
           "playerMoving": false,
@@ -1591,32 +1591,32 @@
         },
         {
           "index": 5,
-          "tick": 228,
-          "timeSec": 1.781,
+          "tick": 226,
+          "timeSec": 1.766,
           "kind": "miss",
           "hit": false,
           "spare": false,
           "spareReason": null,
           "targetId": 2,
-          "targetBorn": 28,
-          "targetKey": "2:28",
+          "targetBorn": 25,
+          "targetKey": "2:25",
           "templateId": "target",
           "targetShotIndex": 3,
           "isFirstShot": false,
           "h": 0,
-          "v": -1.553,
-          "total": 1.553,
+          "v": -1.411,
+          "total": 1.411,
           "direction": "below",
           "aimH": 0,
-          "aimV": -1.553,
-          "aimTotal": 1.553,
+          "aimV": -1.411,
+          "aimTotal": 1.411,
           "aimDirection": "below",
-          "gapDeg": 1.553,
+          "gapDeg": 1.411,
           "part": "legs",
-          "bone": "R_Foot",
+          "bone": "L_Foot",
           "hitPart": null,
-          "distanceM": 12.281,
-          "targetRadiusDeg": 0.56,
+          "distanceM": 13.504,
+          "targetRadiusDeg": 0.509,
           "targetSpeedMps": 0,
           "targetMoving": false,
           "playerMoving": false,
@@ -1631,32 +1631,32 @@
         },
         {
           "index": 6,
-          "tick": 260,
-          "timeSec": 2.031,
+          "tick": 259,
+          "timeSec": 2.023,
           "kind": "hit",
           "hit": true,
           "spare": false,
           "spareReason": null,
           "targetId": 2,
-          "targetBorn": 28,
-          "targetKey": "2:28",
+          "targetBorn": 25,
+          "targetKey": "2:25",
           "templateId": "target",
           "targetShotIndex": 4,
           "isFirstShot": false,
-          "h": -0.017,
-          "v": -0.106,
-          "total": 0.107,
+          "h": -0.004,
+          "v": 0.086,
+          "total": 0.086,
           "direction": "hit",
-          "aimH": -0.017,
-          "aimV": -0.106,
-          "aimTotal": 0.107,
-          "aimDirection": "below",
-          "gapDeg": 0.107,
-          "part": "head",
-          "bone": "Head",
+          "aimH": -0.004,
+          "aimV": 0.086,
+          "aimTotal": 0.086,
+          "aimDirection": "above",
+          "gapDeg": 0.086,
+          "part": "body",
+          "bone": "Spine3",
           "hitPart": "body",
-          "distanceM": 12.281,
-          "targetRadiusDeg": 0.56,
+          "distanceM": 13.504,
+          "targetRadiusDeg": 0.509,
           "targetSpeedMps": 0,
           "targetMoving": false,
           "playerMoving": false,
@@ -1726,11 +1726,11 @@
     ],
     "killCount": 2,
     "svgCount": 2,
-    "svgPolyline": 26,
+    "svgPolyline": 23,
     "rows": 7,
     "statAcc": "33.3%",
     "statSpare": "1",
-    "text": "SENSITIVITY FINDER — FLICK\n\nToday 04:19 PM · VANDAL · clicking · 6s\n\nExport JSON\nCopy JSON\nDelete\n\nHIT RATE (SPARES EXCLUDED)\n33.3%\n2 hits / 6 aimed shots\nRAW HIT RATE\n28.6%\n2 / 7 raw shots\nSPARE SHOTS\n1\n1 after kill · 0 no target\nREAL MISSES\n4\n0 on moving · 4 on still targets\nKILLS\n2\n50% first-shot · 0% headshot\nAVG SHOT → KILL\n590 ms\n3 shots / kill\nAVG PATH EFFICIENCY\n62.4%\n37° avg path\nAVG READ",
+    "text": "SENSITIVITY FINDER — FLICK\n\nToday 05:04 PM · VANDAL · clicking · 6s\n\nExport JSON\nCopy JSON\nDelete\n\nHIT RATE (SPARES EXCLUDED)\n33.3%\n2 hits / 6 aimed shots\nRAW HIT RATE\n28.6%\n2 / 7 raw shots\nSPARE SHOTS\n1\n1 after kill · 0 no target\nREAL MISSES\n4\n0 on moving · 4 on still targets\nKILLS\n2\n50% first-shot · 0% headshot\nAVG SHOT → KILL\n594 ms\n3 shots / kill\nAVG PATH EFFICIENCY\n49.9%\n36.2° avg path\nAVG RE",
     "filters": {
       "misses": {
         "rows": 4,
@@ -1767,12 +1767,12 @@
     "persisted": {
       "count": 1,
       "found": true,
-      "id": "sa-my1pj5e6",
+      "id": "sa-my1r52fo",
       "misses": 4,
       "kills": 2,
       "saved": {
         "ok": true,
-        "bytes": 24320,
+        "bytes": 24117,
         "dropped": 0,
         "error": null,
         "at": 0
@@ -1781,12 +1781,12 @@
   },
   "export": {
     "ok": true,
-    "path": "/tmp/opencode/prof-aa/AimTrainer/analysis-exports/openvaim-aim-sensitivity-finder-flick-sa-my1pj5e6.json",
+    "path": "/tmp/opencode/cleanup-prof/AimTrainer/analysis-exports/openvaim-aim-sensitivity-finder-flick-sa-my1r52fo.json",
     "test": true,
-    "filename": "openvaim-aim-sensitivity-finder-flick-sa-my1pj5e6.json",
-    "at": 1798125561686
+    "filename": "openvaim-aim-sensitivity-finder-flick-sa-my1r52fo.json",
+    "at": 1798128263815
   },
-  "sessionId": "sa-my1pj5e6",
+  "sessionId": "sa-my1r52fo",
   "ok": true,
   "passed": 31,
   "total": 31

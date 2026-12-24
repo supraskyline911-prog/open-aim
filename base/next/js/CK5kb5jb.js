@@ -1,7 +1,7 @@
 // Local resource adapter. Plain buffers captured through the normal original-origin loader.
 import { performanceDiagnostics } from './performance-diagnostics.mjs';
-const origin = 'https://static.open-aim.invalid';
-const local = value => typeof value === 'string' && (value.startsWith(origin + '/') || value.startsWith('https://open-aim.invalid/')) ? new URL(value).pathname : value;
+const origin = 'https://static.openVaim.invalid';
+const local = value => typeof value === 'string' && (value.startsWith(origin + '/') || value.startsWith('https://openVaim.invalid/')) ? new URL(value).pathname : value;
 const cache = new Map();
 const pending = new Map();
 const maxCacheBytes = 16 * 1024 * 1024;

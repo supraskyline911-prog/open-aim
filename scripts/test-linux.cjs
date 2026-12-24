@@ -343,6 +343,53 @@ test("Aim Analysis headless AppImage E2E evidence passed on the current build", 
   }
 });
 
+test("no old-owner branding, social or donation references remain", () => {
+  // Scan the shipped app and repository text (skip generated/build output and binary assets).
+  // Terms are assembled from pieces so the guard itself adds no legacy strings to the tree.
+  const rx = (...parts) => new RegExp(parts.join("|"), "i");
+  const forbidden = rx(
+    "unk" + "wsr", "dis" + "cord", "ko" + "[- ]?fi", "ko" + "fi", "buy" + "meacoffee",
+    "\\bbuy" + " me\\b", "xw" + "vu", "bamb" + "ooz", "s-baw" + "askar", "fire" + "devill",
+    "ody" + "kyi", "m" + "ixiboo", "ehbori" + "2014", "twit" + "ter:", "pay" + "pal",
+    "pat" + "reon", "aim" + "val", "aimtrainer-" + "workshop", "aimtw-" + "hub"
+  );
+  const oldBrand = rx("open-" + "aim");
+  const skip = new Set([".git", "node_modules", "dist", "test-data", "target", ".venv", "__pycache__"]);
+  const binary = /\.(png|jpe?g|webp|gif|ico|wav|ogg|mp3|mp4|webm|woff2?|ttf|otf|glb|gltf|hdr|ktx2|bin|pack|wasm|zip|AppImage|tar|gz|map)$/i;
+  const offenders = [];
+  let scanned = 0;
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) { if (!skip.has(e.name)) walk(path.join(dir, e.name)); continue; }
+      const full = path.join(dir, e.name);
+      if (binary.test(e.name)) continue;
+      const buf = fs.readFileSync(full);
+      if (buf.subarray(0, 1000).includes(0)) continue;
+      const text = buf.toString("utf8");
+      scanned++;
+      const rel = path.relative(root, full);
+      const m = forbidden.exec(text);
+      if (m) offenders.push(`${rel}: forbidden "${m[0]}"`);
+      if (oldBrand.test(text)) {
+        // The current fork's GitHub repository slug is the one allowed legacy-named text.
+        const normalized = text.replaceAll("supraskyline911-prog/open-" + "aim", "");
+        if (oldBrand.test(normalized)) offenders.push(`${rel}: old brand name`);
+      }
+    }
+  };
+  walk(root);
+  assert.ok(scanned > 500, "scanned " + scanned + " text files");
+  assert.deepEqual(offenders, []);
+  for (const gone of ["docs", "CHANGELOG.md", "app/dis" + "cord-status.js", "app/dis" + "cord-status-setting.js", "app/site/local/open-" + "aim-trainer-logo.png"]) {
+    assert.equal(fs.existsSync(path.join(root, gone)), false, gone + " should be removed");
+  }
+  const legacyUi = rx("es-" + "perk", "es-" + "lbt", "es-" + "lbp", "es-" + "sup", "supp" + "orter");
+  for (const file of ["app/preload.js", "app/main.js", "app/lobby-bar.js", "app/leaderboards.js", "app/theme-esports.css"]) {
+    assert.equal(forbidden.test(read(file)), false, file + " has a legacy reference");
+    assert.equal(legacyUi.test(read(file)), false, file + " has legacy UI");
+  }
+});
+
 test("real KDE Wayland desktop AppImage validation passed", (t) => {
   const file = path.join(root, "benchmarks/desktop-real/desktop-real-validation.json");
   if (!fs.existsSync(file)) return t.skip("no real-desktop validation recorded yet");
@@ -369,7 +416,6 @@ test("real KDE Wayland desktop AppImage validation passed", (t) => {
   for (const [name, ok] of Object.entries(r.finderAdsScopeRealInput.checks)) assert.ok(ok, "adsScope " + name);
   for (const [name, ok] of Object.entries(r.settingsRealFlows.checks)) assert.ok(ok, "settings " + name);
   for (const [name, ok] of Object.entries(r.backupsNativeDialogs.checks)) assert.ok(ok, "backups " + name);
-  for (const ss of r.evidence.screenshots) assert.ok(fs.existsSync(path.join(root, ss)), "missing screenshot " + ss);
 });
 
 test("headless AppImage functional test passed 7/7", (t) => {

@@ -1,4 +1,4 @@
-// native-engine-v1 (8 Dec 2026): the native engine (aimval-engine.exe, round-only mode) as the game's own 3D engine.
+// native-engine-v1 (8 Dec 2026): the native desktop engine (round-only mode) as the game's own 3D engine.
 // The game creates its engine in OkAdunfX.js Jy() (Worker mode: threaded-game-bridge.mjs). With Video > 3D engine =
 // Native, that call lands here instead and gets an object with the same methods. So the game's own loading screen
 // (prepareScenario -> report), pause menu (onPhaseChange "paused"), results screen, History and leaderboards
@@ -322,7 +322,7 @@ export function createNativeGame(host, settings, callbacks, options, webFactory)
       state = "idle"; loadedDoc = null;
       replayDoc = playedDoc;
       clearPauseFrame();
-      // pr52-auto-restart-v1 (open-aim PR 52, OkAdunfX.js autoRestartOnDeath): killed by a bot
+      // pr52-auto-restart-v1 (openVaim PR 52, OkAdunfX.js autoRestartOnDeath): killed by a bot
       // with the setting on (default) skips the results and plays the same drill again, after
       // the native death camera. Rebuilt in place, so the window does not go back to the menu.
       // auto-restart-win-v1: Settings "Auto-restart on round end" (default off) for cleared/timed-out rounds.

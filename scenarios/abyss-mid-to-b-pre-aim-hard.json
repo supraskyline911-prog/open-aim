@@ -16,8 +16,8 @@
   "updateTime": "2026-12-01 12:00:00"
  },
  "scene": {
-  "authorNickname": "uncs",
-  "authorUid": "uncs",
+  "authorNickname": "openVaim",
+  "authorUid": "openvaim",
   "blockCount": 3,
   "createTime": "2026-12-01 12:00:00",
   "description": "Bot spots change every round, off-angles included. Bots shoot back.",

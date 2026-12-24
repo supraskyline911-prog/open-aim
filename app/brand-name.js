@@ -5,7 +5,11 @@
   const NAME = "openVaim";
 
   function fix() {
-    if (/open-aim/i.test(document.title)) document.title = document.title.replace(/open-aim/gi, NAME);
+    const current = document.title;
+    if (/openVaim/i.test(current)) {
+      const next = current.replace(/openVaim/gi, NAME);
+      if (next !== current) document.title = next;
+    }
     const brand = document.querySelector(".hall-topnav .hall-brand");
     if (!brand || brand.querySelector(".hall-brand-logo")) return;
 
@@ -15,7 +19,7 @@
     logo.onload = () => {
       if (!brand.querySelector(".hall-brand-logo")) brand.append(logo);
     };
-    logo.src = "/local/openvaim-logo.png"; // openVaim wordmark (14 Nov 2026); old: open-aim-trainer-logo.png
+    logo.src = "/local/openvaim-logo.png"; // openVaim wordmark
   }
 
   fix();

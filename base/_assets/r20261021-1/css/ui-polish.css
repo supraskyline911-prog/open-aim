@@ -1,4 +1,4 @@
-/* open-aim UI polish: high-contrast dark utility, predictable spacing and clear state. */
+/* openVaim UI polish: high-contrast dark utility, predictable spacing and clear state. */
 html[data-aim-local] {
   --aim-radius-sm: 8px;
   --aim-radius-md: 12px;

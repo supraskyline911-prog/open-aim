@@ -1,6 +1,6 @@
 {
-  "name": "open-aim - VALORANT aim training",
-  "short_name": "open-aim",
+  "name": "openVaim - VALORANT aim training",
+  "short_name": "openVaim",
   "description": "Offline aim training on real VALORANT maps",
   "lang": "en",
   "start_url": "/aim",
