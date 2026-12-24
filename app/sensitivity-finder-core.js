@@ -856,6 +856,20 @@
       blindGroups.set(key, g);
     }
     const blindKey = [...blindGroups.values()].map((g) => ({ ...g, meanScore: g.scoreCount ? round3(g.scoreSum / g.scoreCount) : null, scoreSum: undefined, scoreCount: undefined }));
+    // Residual/noise diagnostics: how far each counted trial sits from the fitted curve. Outlier
+    // trials are reported (never hidden) so noise is visible in feedback and exports.
+    const residualById = new Map();
+    let outlierCount = 0, maxAbsResidual = 0;
+    const outlierThreshold = 2.2 * Math.max(0.5, sigma);
+    if (fit && obs.length) {
+      for (const o of obs) {
+        const predicted = fit.predict(Math.log(clampSens(o.sens)), o.taskId);
+        const residual = Number(o.score) - predicted;
+        residualById.set(o.id, { predicted: round3(predicted), residual: round3(residual) });
+        maxAbsResidual = Math.max(maxAbsResidual, Math.abs(residual));
+        if (Math.abs(residual) > outlierThreshold) outlierCount += 1;
+      }
+    }
     // Complete per-trial record for coaching/trends and export (blind code kept; no hidden interpretation).
     const trialMetricKeys = ["duration", "hits", "shots", "kills", "accuracyPct", "rawAccuracyPct", "effectiveShots", "spares", "spareAfterKill",
       "avgKillTime", "avgTimeToFirstHitMs", "avgFirstHitToKillMs", "trueAimAccuracyPct", "trueAimShots", "trueAimMisses", "recoilHeavyMisses", "movingMisses",
@@ -867,15 +881,27 @@
       for (const k of trialMetricKeys) if (m[k] !== undefined) out[k] = typeof m[k] === "number" ? round3(m[k]) : m[k];
       return out;
     };
-    const trials = s.trials.map((t) => ({
-      id: t.id, phase: t.phase, taskId: t.taskId,
-      sens: round3(t.sens), multiplier: Number.isFinite(t.multiplier) ? t.multiplier : null,
-      zoom: t.zoom === true, zoomKind: t.zoomKind ?? null,
-      blindCode: t.blindCode ?? null, candidateRole: t.candidateRole ?? null,
-      counted: t.counted === true, valid: t.valid !== false,
-      score: Number.isFinite(t.score) ? round3(t.score) : null,
-      metrics: compactTrialMetrics(t.metrics),
-    }));
+    const trials = s.trials.map((t) => {
+      const residual = residualById.get(t.id) || null;
+      return {
+        id: t.id, phase: t.phase, taskId: t.taskId,
+        sens: round3(t.sens), multiplier: Number.isFinite(t.multiplier) ? t.multiplier : null,
+        zoom: t.zoom === true, zoomKind: t.zoomKind ?? null,
+        blindCode: t.blindCode ?? null, candidateRole: t.candidateRole ?? null,
+        counted: t.counted === true, valid: t.valid !== false,
+        score: Number.isFinite(t.score) ? round3(t.score) : null,
+        predicted: residual ? residual.predicted : null,
+        residual: residual ? residual.residual : null,
+        noisy: residual ? Math.abs(residual.residual) > outlierThreshold : false,
+        metrics: compactTrialMetrics(t.metrics),
+      };
+    });
+    const noiseSummary = {
+      residualSigma: round3(sigma), r2: round3(fit?.r2 ?? 0), outlierCount,
+      outlierThreshold: round3(outlierThreshold), maxAbsResidual: round3(maxAbsResidual),
+      profileUncertaintyPct: round3(seUi * 100), rangeLowSens: ciLow, rangeHighSens: ciHigh,
+      scoredTrials: obs.length, totalTrials: s.trials.length, confidence, confidenceLabel,
+    };
     return {
       version: VERSION, sessionId: s.id, createdAt: s.createdAt, finishedAt: new Date().toISOString(), goal: s.goal, mode: s.mode,
       dpi: s.dpi, seed: s.seed, startSens: round3(s.startSens), currentAds: s.currentAds, currentScoped: s.currentScoped,
@@ -888,11 +914,18 @@
         action: choseCurrent ? "keep" : confidenceLabel === "Low" ? "test" : "apply",
         strongConfirmation,
         plannedSens: plannedSens === null ? null : round3(plannedSens),
-        note: choseCurrent ? (shifted ? "Kept current sensitivity because the evidence did not justify changing it." : "Kept current sensitivity.") : confidenceLabel === "Low" ? "Low confidence: the blind confirmation favored the tested candidate over current, but the range is wide. Consider retesting or using Undo." : "Apply only if the result feels right; Undo is always available.",
+        note: choseCurrent
+          ? (confidenceLabel === "Low"
+            ? `Kept current sensitivity: the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, ${outlierCount} noisy trial(s)) and confirmation did not show a clear, reliable gain.`
+            : "Kept current sensitivity because the evidence did not justify changing it.")
+          : confidenceLabel === "Low"
+            ? `Low confidence: the blind confirmation favored the tested candidate over current, but the peak is uncertain (profile ±${round3(seUi * 100)}%, 90% range ${ciLow}–${ciHigh}; residual σ ${round3(sigma)} pts, R² ${round3(fit?.r2 ?? 0)}, ${outlierCount} noisy trial(s)). Consider retesting or using Undo.`
+            : "Apply only if the result feels right; Undo is always available.",
       },
       ads: guidance.ads, scoped: guidance.scoped, guidance,
       curve: buildCurve(fit, obs.map((o) => ({ ...o, goal: s.goal })), s.currentSens, recSens),
       perTask, fit: fit ? { n: fit.n, r2: round3(fit.r2), sigma: round3(fit.sigma), peakLog: round3(fit.optimumLog), curvature: round3(fit.a2), flat: !!fit.flat, amplitude: round3(fit.amplitude), taskBias: Object.fromEntries(Object.entries(fit.taskBias).map(([k, v]) => [k, round3(v)])) } : null,
+      noise: noiseSummary,
       trialCount: s.trials.length, countedTrials: obs.length, blindKey, trials,
     };
   }
@@ -911,7 +944,17 @@
       "Scoped: " + Number(result.scoped.multiplier).toFixed(2) + " (" + result.scoped.note + ")",
       "Session " + result.sessionId + " · " + result.trialCount + " trials · goal " + result.goal + " · " + result.mode,
     ];
-    if (result.confidenceLabel === "Low" && !result.choseCurrent) lines.splice(lines.length - 1, 0, "Note: low confidence — the blind confirmation favored this tested value over current; retest or keep current if unsure.");
+    if (result.confidenceLabel === "Low") {
+      const n = result.noise || {};
+      const parts = [];
+      if (Number.isFinite(n.profileUncertaintyPct)) parts.push(`profile ±${Number(n.profileUncertaintyPct).toFixed(1)}%`);
+      if (Number.isFinite(n.residualSigma)) parts.push(`residual σ ${Number(n.residualSigma).toFixed(1)} pts`);
+      if (Number.isFinite(n.outlierCount)) parts.push(`${n.outlierCount} noisy trial(s)`);
+      const detail = parts.length ? ` (${parts.join(", ")})` : "";
+      lines.splice(lines.length - 1, 0, result.choseCurrent
+        ? `Note: low confidence — the peak is uncertain${detail}; kept current instead of chasing noise.`
+        : `Note: low confidence — the blind confirmation favored this tested value over current${detail}; retest or keep current if unsure.`);
+    }
     return lines.join("\n");
   }
 

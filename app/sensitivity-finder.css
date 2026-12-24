@@ -520,3 +520,5 @@
 .es-finder-cta b { font-size: 13px; }
 .es-finder-cta span { font-size: 11.5px; color: #9aa8bd; line-height: 1.4; }
 .es-finder-cta .es-tool-primary { white-space: nowrap; }
+
+.sf-trial-table tr.is-noisy td { color: #ff9aa2; }

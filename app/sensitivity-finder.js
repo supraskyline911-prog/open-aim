@@ -1270,7 +1270,8 @@
         ? `Cov ${m.coveragePct == null ? "–" : Number(m.coveragePct).toFixed(0) + "%"} · Smooth ${m.smoothnessPct == null ? "–" : Number(m.smoothnessPct).toFixed(0) + "%"}`
         : `Acc ${m.accuracyPct == null ? "–" : Number(m.accuracyPct).toFixed(0) + "%"}${m.avgKillTime != null ? ` · Kill ${Number(m.avgKillTime).toFixed(2)}s` : ""}${m.avgTimeToFirstHitMs != null ? ` · 1st hit ${Number(m.avgTimeToFirstHitMs).toFixed(0)}ms` : ""}${m.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(m.avgFirstHitToKillMs).toFixed(0)}ms` : ""}${m.trueAimAccuracyPct != null ? ` · True aim ${Number(m.trueAimAccuracyPct).toFixed(0)}%` : ""}`;
       const mult = t.multiplier != null ? ` ×${Number(t.multiplier).toFixed(2)}` : "";
-      return `<tr><td>${esc(t.phase || "–")}</td><td><span class="sf-mini-code">${esc(t.blindCode || "–")}</span></td><td>${esc(task)}</td><td>${fmtSens(t.sens)}${esc(mult)}</td><td>${fmtScore(t.score)}</td><td>${t.counted ? "counted" : "not counted"}</td><td>${esc(metric)}</td></tr>`;
+      const fitCol = t.predicted != null && t.residual != null ? `${fmtScore(t.predicted)} → ${signed(t.residual)}${t.noisy ? " (!)" : ""}` : "–";
+      return `<tr${t.noisy ? ' class="is-noisy"' : ""}><td>${esc(t.phase || "–")}</td><td><span class="sf-mini-code">${esc(t.blindCode || "–")}</span></td><td>${esc(task)}</td><td>${fmtSens(t.sens)}${esc(mult)}</td><td>${fmtScore(t.score)}</td><td>${esc(fitCol)}</td><td>${t.counted ? "counted" : "not counted"}</td><td>${esc(metric)}</td></tr>`;
     }).join("");
     const conf = r.confirmation ? `<p><b>Blind confirmation:</b> recommended ${fmtSens(r.confirmation.recSens)} scored ${fmtScore(r.confirmation.recScore)} vs ${fmtSens(r.confirmation.challengerSens)}${r.confirmation.challengerIsCurrent ? " (current)" : ""} at ${fmtScore(r.confirmation.challengerScore)} · Δ ${signed(r.confirmation.delta)} pts on ${esc((r.confirmation.tasks || []).map((t) => core.TASKS[t]?.label || t).join(" + "))}.</p>` : "";
     const fit = r.fit ? `<p><b>Fit:</b> ${r.fit.n} hipfire trials · R² ${Number(r.fit.r2).toFixed(3)} · residual σ ${Number(r.fit.sigma).toFixed(2)} pts · peak at log-sens ${Number(r.fit.peakLog).toFixed(3)} · local curvature ${Number(r.fit.curvature).toFixed(1)}.</p>` : "";
@@ -1284,8 +1285,8 @@
           <tbody>${key || `<tr><td colspan="7">No blind key saved in this older result.</td></tr>`}</tbody></table></div>
         <p><b>Per-trial log (${(r.trials || []).length} trials)</b> — phase, blind code, task, sensitivity, score and coaching metrics (accuracy, kill time, first-hit timing, true aim).</p>
         <div class="sf-table-wrap"><table class="sf-key-table sf-trial-table">
-          <thead><tr><th scope="col">Phase</th><th scope="col">Code</th><th scope="col">Task</th><th scope="col">Sens</th><th scope="col">Score</th><th scope="col">Counted</th><th scope="col">Metrics</th></tr></thead>
-          <tbody>${trialRows || `<tr><td colspan="7">No per-trial metrics saved in this older result.</td></tr>`}</tbody></table></div>
+          <thead><tr><th scope="col">Phase</th><th scope="col">Code</th><th scope="col">Task</th><th scope="col">Sens</th><th scope="col">Score</th><th scope="col">Fit residual</th><th scope="col">Counted</th><th scope="col">Metrics</th></tr></thead>
+          <tbody>${trialRows || `<tr><td colspan="8">No per-trial metrics saved in this older result.</td></tr>`}</tbody></table></div>
       </div>
     </details>`;
   }
@@ -1299,6 +1300,10 @@
     const applied = !!st.applied, kept = !!st.kept;
     const outcome = r.outcome === "applied" ? "Applied" : r.outcome === "kept" ? "Kept current" : null;
     const conf = r.confirmation;
+    const noise = r.noise || {};
+    const profilePct = Number(noise.profileUncertaintyPct ?? (Number(r.uncertainty?.seUi ?? r.uncertainty?.seLog ?? 0) * 100));
+    const profileText = `profile ±${profilePct.toFixed(1)}%`;
+    const noiseText = `profile ±${profilePct.toFixed(1)}%${Number.isFinite(Number(noise.residualSigma)) ? `, residual σ ${Number(noise.residualSigma).toFixed(1)} pts across ${noise.scoredTrials ?? r.countedTrials} scored trials${noise.outlierCount ? `, ${noise.outlierCount} noisy trial(s)` : ""}` : ""}`;
     const fittedPeak = conf?.recSens ?? r.recSens;
     const fitGap = r.currentSens > 0 ? Math.abs(Math.log(fittedPeak / r.currentSens)) : 0;
     let leadText;
@@ -1309,9 +1314,9 @@
     } else if (label === "Low") {
       const range = `${fmtSens(r.uncertainty?.lowSens)}–${fmtSens(r.uncertainty?.highSens)}`;
       if (conf && conf.matchesRecommendation && conf.challengerIsCurrent && conf.delta >= 6) {
-        leadText = `Blind confirmation favored ${fmtSens(r.recSens)} over ${fmtSens(r.currentSens)} by ${signed(conf.delta)} pts on ${(conf.tasks || []).map((t) => core.TASKS[t]?.label || t).join(" + ")}, but the overall curve is noisy: confidence is Low (${r.confidence}%) and the 90% range is ${range}. Try it with Undo available, or retest for a firmer read.`;
+        leadText = `Blind confirmation favored ${fmtSens(r.recSens)} over ${fmtSens(r.currentSens)} by ${signed(conf.delta)} pts on ${(conf.tasks || []).map((t) => core.TASKS[t]?.label || t).join(" + ")}, but the peak is uncertain: confidence is Low (${r.confidence}%; ${noiseText}; 90% range ${range}). Try it with Undo available, or retest for a firmer read.`;
       } else {
-        leadText = `The data did not point to a reliable change from ${fmtSens(r.currentSens)} (Low confidence ${r.confidence}%, 90% range ${range}) — keeping your current sensitivity is the safer choice.`;
+        leadText = `The data did not pin down a reliable change from ${fmtSens(r.currentSens)} (Low confidence ${r.confidence}%; ${noiseText}; 90% range ${range}) — keeping your current sensitivity is the safer choice.`;
       }
     } else {
       leadText = `Best overall fit across ${r.countedTrials} scored hipfire trials: ${fmtSens(r.recSens)} instead of ${fmtSens(r.currentSens)}.`;
@@ -1378,6 +1383,7 @@
           <p class="sf-small">${r.choseCurrent ? (fitGap < 0.035 ? "The blind confirmation compared the fitted peak with your current sensitivity; they are effectively the same." : "The blind confirmation and curve did not show a reliable enough gain to justify changing your sensitivity — keeping the current value avoids chasing noise.") : imp.measured ? "Before and after were both played blind on your two confirmation tasks." : "Model prediction on your goal tasks. The blind confirmation compared the recommended and challenger sensitivities directly."}</p>
           ${conf ? `<div class="sf-confirm-box"><b>Blind confirmation</b><div class="sf-confirm-cols"><span>${r.choseCurrent ? "Fitted peak" : "Recommended"} ${fmtSens(conf.recSens)}<strong>${fmtScore(conf.recScore)}</strong></span><span>${conf.challengerIsCurrent ? "Current" : "Challenger"} ${fmtSens(conf.challengerSens)}<strong>${fmtScore(conf.challengerScore)}</strong></span></div><small>Δ ${signed(conf.delta)} pts on ${esc((conf.tasks || []).map((t) => core.TASKS[t]?.label || t).join(" + "))} · 2 trials each, blind codes.</small></div>` : ""}
           <p class="sf-small sf-uncertainty">90% range ${fmtSens(r.uncertainty?.lowSens)}–${fmtSens(r.uncertainty?.highSens)} · profile uncertainty ±${(Number(r.uncertainty?.seUi ?? r.uncertainty?.seLog ?? 0) * 100).toFixed(1)}% · fit R² ${Number(r.fit?.r2 ?? 0).toFixed(2)}.</p>
+          <p class="sf-small sf-noise-check" data-sf-noise>Noise check: ${profileText} · residual scatter σ ${Number(noise.residualSigma ?? r.fit?.sigma ?? 0).toFixed(2)} pts · R² ${Number(noise.r2 ?? r.fit?.r2 ?? 0).toFixed(2)} · ${noise.outlierCount ?? 0} noisy trial(s)${noise.outlierThreshold ? ` outside ${Number(noise.outlierThreshold).toFixed(1)} pts` : ""} · ${r.countedTrials ?? 0}/${r.trialCount ?? 0} trials scored.${label === "Low" ? " Low confidence reflects wide peak uncertainty and/or noisy scatter — retest before trusting a small gain." : " Lower uncertainty and scatter mean a sharper, more trustworthy curve."}</p>
         </aside>
       </div>
       ${zoomBlock(r)}

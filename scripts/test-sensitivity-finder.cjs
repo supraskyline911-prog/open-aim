@@ -464,6 +464,12 @@ test("FinderEngine resumes exactly from serialized state and builds a complete s
   // Synthetic submissions carry no metrics; real engine trials do (checked through scoreTrial tests).
   assert.ok(recB.trials.every((t) => "metrics" in t));
   assert.ok(recB.trials.every((t) => t.taskId && Number.isFinite(t.sens) && Number.isFinite(t.score)));
+  // Noise diagnostics: residual scatter/outlier summary and per-trial fit residual are exported.
+  assert.ok(recB.noise && Number.isFinite(recB.noise.residualSigma) && Number.isFinite(recB.noise.r2));
+  assert.equal(recB.noise.scoredTrials, recB.countedTrials);
+  assert.equal(recB.noise.totalTrials, recB.trialCount);
+  assert.ok(recB.trials.every((t) => "predicted" in t && "residual" in t && "noisy" in t));
+  assert.ok(recB.trials.some((t) => Number.isFinite(t.predicted) && Number.isFinite(t.residual)));
   JSON.stringify(recB); // serializable for localStorage history
   const text = core.formatShareText(recB);
   assert.match(text, /openVaim Sensitivity Finder/);
@@ -554,6 +560,14 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   const share = core.formatShareText(strong);
   assert.match(share, /0\.600 \(blind-confirmed candidate\)/);
   if (strong.confidenceLabel === "Low") assert.match(share, /Note: low confidence/);
+
+  // A blatant outlier trial is visible in the noise diagnostics (not hidden by the robust fit).
+  const outlierState = stateFor(80, 50);
+  outlierState.trials[4].score = Math.max(0, outlierState.trials[4].score - 45);
+  const outlierRec = core.buildRecommendation(outlierState);
+  assert.ok(outlierRec.noise.outlierCount >= 1, "outlier count " + outlierRec.noise.outlierCount);
+  assert.ok(outlierRec.noise.maxAbsResidual > outlierRec.noise.outlierThreshold);
+  assert.ok(outlierRec.trials.some((t) => t.noisy === true && Number.isFinite(t.residual)));
 
   // Weak confirmation cannot support a drifted fit: keep the current sensitivity and say so.
   const weak = core.buildRecommendation(stateFor(52, 50));
