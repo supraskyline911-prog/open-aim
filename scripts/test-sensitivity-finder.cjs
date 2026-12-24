@@ -472,7 +472,7 @@ test("FinderEngine resumes exactly from serialized state and builds a complete s
   assert.equal(recB.noise.scoredTrials, recB.countedTrials);
   assert.equal(recB.noise.totalTrials, recB.trialCount);
   assert.ok(Number.isFinite(recB.noise.driftPoints) && typeof recB.noise.driftFlag === "boolean");
-  assert.ok(recB.trials.every((t) => "predicted" in t && "residual" in t && "noisy" in t && "weight" in t && "reliability" in t && "noiseFactor" in t));
+  assert.ok(recB.trials.every((t) => "predicted" in t && "residual" in t && "noisy" in t && "weight" in t && "reliability" in t && "noiseFactor" in t && "components" in t));
   assert.equal(recB.noise.downweightedTrials, 0);
   assert.ok(recB.trials.some((t) => Number.isFinite(t.predicted) && Number.isFinite(t.residual)));
   JSON.stringify(recB); // serializable for localStorage history
@@ -552,6 +552,9 @@ test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
   assert.equal(timed.metrics.targetsHit, 2);
   assert.equal(timed.metrics.targetsKilled, 2);
   assert.equal(timed.metrics.targetsUnhit, 1);
+  // Score components (why the trial scored what it did) are exported for coaching.
+  assert.ok(["accuracy", "speed", "time", "precision", "consistency"].every((k) => Number.isFinite(timed.components[k])));
+  assert.equal(timed.components.reliability, 1);
   assert.equal(timed.score, withAnalysis.score); // telemetry only; scoring unchanged
   assert.equal(withAnalysis.metrics.avgTimeToFirstHitMs, null);
   assert.equal(withAnalysis.metrics.trueAimAccuracyPct, null);
@@ -699,6 +702,8 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.equal(baseDiag.noise.trials, 0);
   assert.equal(baseDiag.noise.affected, false);
   assert.equal(baseDiag.noise.downweightedTrials, 0);
+  assert.equal(baseDiag.components.click.trials, 0);
+  assert.equal(baseDiag.components.click.weakest, null);
   assert.equal(baseDiag.advice.length, 0);
   assert.ok(baseDiag.habits.clickTrials > 0);
 
@@ -706,7 +711,8 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   const diagState = stateFor(80, 50);
   for (const t of diagState.trials) {
     if (!t.counted) continue;
-    if (t.taskId !== "tracking") t.noiseFactor = 0.75;
+    if (t.taskId !== "tracking") { t.noiseFactor = 0.75; t.components = { accuracy: 80, speed: 40, time: 65, precision: 60, consistency: 75, reliability: 1 }; }
+    else t.components = { accuracy: 70, speed: 70, time: 0, precision: 60, consistency: 60, reliability: 1 };
     t.metrics = {
       kills: 2, approaches: 4, effectiveShots: 6, hits: 2, misses: 4, spares: 1,
       trueAimShots: 3, trueAimHits: 2, trueAimMisses: 1, trueAimAccuracyPct: 66.67,
@@ -744,14 +750,36 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.equal(diagRec.diagnostics.habits.targetsHit, clickCount * 2);
   assert.equal(diagRec.diagnostics.habits.targetsKilled, clickCount * 2);
   assert.equal(diagRec.diagnostics.habits.targetsUnhit, clickCount);
+  assert.equal(diagRec.diagnostics.components.click.trials, clickCount);
+  assert.equal(diagRec.diagnostics.components.click.accuracy, 80);
+  assert.equal(diagRec.diagnostics.components.click.speed, 40);
+  assert.equal(diagRec.diagnostics.components.click.time, 65);
+  assert.equal(diagRec.diagnostics.components.click.precision, 60);
+  assert.equal(diagRec.diagnostics.components.click.consistency, 75);
+  assert.equal(diagRec.diagnostics.components.click.weakest, "speed");
+  assert.equal(diagRec.diagnostics.components.click.weakestValue, 40);
+  assert.equal(diagRec.diagnostics.components.click.strongest, "accuracy");
+  assert.equal(diagRec.diagnostics.components.click.strongestValue, 80);
+  assert.ok(diagRec.trials.filter((t) => t.counted).every((t) => t.components && Number.isFinite(t.components.accuracy)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Shot noise/.test(a) && /recoil\/spread/.test(a) && /moving-target/.test(a) && /True-aim accuracy was 66\.7% vs 33\.3%/.test(a) && /not sensitivity error/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Flick finish/.test(a) && /40% of approaches overshot/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Crosshair finish/.test(a) && /right horizontal/.test(a) && /not a sensitivity fix/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Acquisition/.test(a) && /first sight/.test(a) && /held 180 ms before moving/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Fit weighting/.test(a) && new RegExp(clickCount + " noisy trial\\(s\\) carried reduced weight").test(a) && /cannot dominate the sensitivity curve/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Targets:/.test(a) && new RegExp(clickCount + " of " + clickCount * 3 + " visible enemies").test(a) && /never hit/.test(a) && /not a sensitivity verdict/.test(a)));
+  assert.ok(diagRec.diagnostics.advice.some((a) => /Score mix: your weakest click component is speed \(40\/100/.test(a) && /accuracy 80, speed 40, kill time 65, precision 60, consistency 75/.test(a) && /faster target acquisition/.test(a)));
   assert.match(core.formatShareText(diagRec), /Shot noise: true-aim accuracy 66\.7% vs 33\.3% all aimed shots/);
   assert.match(core.formatShareText(diagRec), /noisy trial\(s\) down-weighted/);
+  assert.match(core.formatShareText(diagRec), /Score mix \(click\): accuracy 80 · speed 40 · kill time 65 · precision 60 · consistency 75 \(weakest: speed\)/);
+  // Balanced components with no meaningful gap or low value do not add a misleading score-mix note.
+  const balanced = core.buildCoachingDiagnostics([{ taskId: "flick", components: { accuracy: 72, speed: 72, time: 72, precision: 72, consistency: 72 }, metrics: {} }]);
+  assert.equal(balanced.components.click.trials, 1);
+  assert.equal(balanced.components.click.weakestValue, 72);
+  assert.ok(!balanced.advice.some((a) => /Score mix/.test(a)));
+  // Low weakest value (even with small gap) still coaches the weak component.
+  const lowBalanced = core.buildCoachingDiagnostics([{ taskId: "flick", components: { accuracy: 55, speed: 50, time: 52, precision: 48, consistency: 53 }, metrics: {} }]);
+  assert.ok(lowBalanced.advice.some((a) => /Score mix/.test(a) && /precision \(48\/100/.test(a)));
+  assert.equal(core.buildCoachingDiagnostics([{ taskId: "tracking", components: { accuracy: 70, speed: 70, time: 0, precision: 60, consistency: 60 }, metrics: {} }]).components.click.trials, 0);
   assert.equal(diagRec.countedTrials, strong.countedTrials);
 
   // History comparison: same goal+mode sessions, within-3% agreement, honest change/mixed framing.

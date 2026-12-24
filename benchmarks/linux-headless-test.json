@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T22:45:47.290Z",
-  "port": 9290,
+  "when": "2026-12-24T23:14:55.726Z",
+  "port": 9296,
   "passed": 7,
   "total": 7,
   "results": [
@@ -51,30 +51,30 @@
       "ok": true,
       "detail": {
         "from": [
-          9.14,
-          -15.04
+          2.64,
+          -10.57
         ],
         "to": [
-          8.77129779369069,
-          -14.23770025024414
+          2.222178994259799,
+          -9.120208902585713
         ],
-        "meters": 0.8829644417504403
+        "meters": 1.5087970768063803
       }
     },
     {
       "name": "shooting: aiming at the bot and firing registers hits",
       "ok": true,
       "detail": {
-        "attempt": 0,
-        "before": "SCORE | 0 | TIME | 4:56 | HIT RATE | — | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 504 | FPS",
-        "after": "SCORE | 0 | TIME | 4:56 | HIT RATE | 50% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 490 | FPS",
+        "attempt": 1,
+        "before": "SCORE | 0 | TIME | 4:54 | HIT RATE | 0% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 423 | FPS",
+        "after": "SCORE | 0 | TIME | 4:54 | HIT RATE | 50% | Reloading | ∞ | 50 | Q | X | C | E | N CHANGE AGENT · B BUY MENU | WAVE | 1/1 | 425 | FPS",
         "hitRatePct": 50,
         "aim": {
-          "botId": 3928,
-          "bx": 0.011252975755417886,
-          "by": 0.018146904832928246,
-          "yaw": 157.17533923010464,
-          "pitch": -3.416
+          "botId": 3680,
+          "bx": -0.15807324536125625,
+          "by": -0.05458149609397394,
+          "yaw": -146.5726607698954,
+          "pitch": -11.480000000000006
         }
       }
     },
@@ -83,7 +83,7 @@
       "ok": true,
       "detail": {
         "preCard": "A Main attackAscentPre-aim",
-        "excerpt": "SCORE | 0 | TIME | 0:00 | HIT RATE | — | Reloading | ∞ | 50 | 50 | 100 | N CHANGE AGENT · B BUY MENU | VALORANT TRAINING · COMPLETE | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Time 60.0s · No shots fired this run | TIME'S UP | Time ran out · 14 left standing | 0 pts | Your first time on this task | New personal best | 0% | You just set a new record. | Last 1 runs | Play two more runs to see your trend. | Pre-aim score |"
+        "excerpt": "SCORE | 0 | TIME | 0:00 | HIT RATE | — | Reloading | ∞ | 50 | 50 | 100 | N CHANGE AGENT · B BUY MENU | TIME'S UP | TIME RAN OUT · 14 LEFT STANDING | VALORANT TRAINING · COMPLETE | EASY-ASCENT — A MAIN ATTACK, PRE-AIM | Time 60.0s · No shots fired this run | TIME'S UP | Time ran out · 14 left standing | 0 pts | Your first time on this task | New personal best | 0% | You just set a new record. | Last 1 runs | Play two "
       }
     }
   ]

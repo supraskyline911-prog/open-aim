@@ -865,6 +865,28 @@
     const trueW = (o) => { const m = metricsOf(o); return hasNum(m.trueAimShots) && Number(m.trueAimShots) > 0 ? Number(m.trueAimShots) : 0; };
     const holdW = (o) => { const m = metricsOf(o); return hasNum(m.preAimHoldKills) && Number(m.preAimHoldKills) > 0 ? Number(m.preAimHoldKills) : 0; };
     const preAimHoldKills = Math.round(sumList(clickObs, (o) => metricsOf(o).preAimHoldKills));
+    const compKeys = ["accuracy", "speed", "time", "precision", "consistency"];
+    const compMeans = {};
+    for (const k of compKeys) {
+      const vals = clickObs.map((o) => (o.components && typeof o.components === "object" ? o.components[k] : null)).map((v) => (hasNum(v) ? Number(v) : NaN)).filter(Number.isFinite);
+      compMeans[k] = vals.length ? r3(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+    }
+    const compTrials = clickObs.filter((o) => o.components && typeof o.components === "object" && compKeys.some((k) => hasNum(o.components[k]))).length;
+    let weakestComp = null, weakestCompValue = null, strongestComp = null, strongestCompValue = null;
+    if (compTrials > 0) {
+      let minV = Infinity, maxV = -Infinity;
+      for (const k of compKeys) {
+        const v = compMeans[k]; if (v === null) continue;
+        if (v < minV) { minV = v; weakestComp = k; weakestCompValue = v; }
+        if (v > maxV) { maxV = v; strongestComp = k; strongestCompValue = v; }
+      }
+    }
+    const components = {
+      click: {
+        trials: compTrials, accuracy: compMeans.accuracy, speed: compMeans.speed, time: compMeans.time, precision: compMeans.precision, consistency: compMeans.consistency,
+        weakest: weakestComp, weakestValue: weakestCompValue, strongest: strongestComp, strongestValue: strongestCompValue,
+      },
+    };
     const habits = {
       clickTrials: clickObs.length, trackingTrials: trackObs.length,
       kills: Math.round(sumList(clickObs, (o) => metricsOf(o).kills)),
@@ -927,7 +949,13 @@
       if (preAimHoldKills > 0 && habits.avgPreAimHoldMs !== null) bits.push(`held ${Math.round(habits.avgPreAimHoldMs)} ms before moving on ${preAimHoldKills} kill(s)`);
       advice.push(`Acquisition: ${bits.join("; ")}.`);
     }
-    return { noise, habits, advice };
+    const compLabels = { accuracy: ["accuracy", "Focus on hit rate and stopping on target — accuracy carries the largest goal weight, and misses pull the fit's accuracy term down."], speed: ["speed", "Work on faster target acquisition and pacing — your kill rate is below par, which costs the speed component."], time: ["kill time", "Work on decisive first shots — each kill is taking longer than the task par time."], precision: ["precision", "Work on stopping on target — approach overshoot/undershoot is costing the precision component."], consistency: ["consistency", "Work on repeating the same clean path — path straightness and kill-time variance are costing the consistency component."] };
+    if (compTrials > 0 && weakestComp && weakestCompValue !== null && ((strongestCompValue - weakestCompValue) >= 8 || weakestCompValue < 60)) {
+      const c = components.click;
+      const f0 = (v) => (hasNum(v) ? Number(v).toFixed(0) : "–");
+      advice.push(`Score mix: your weakest click component is ${compLabels[weakestComp][0]} (${weakestCompValue.toFixed(0)}/100; accuracy ${f0(c.accuracy)}, speed ${f0(c.speed)}, kill time ${f0(c.time)}, precision ${f0(c.precision)}, consistency ${f0(c.consistency)}). ${compLabels[weakestComp][1]}`);
+    }
+    return { noise, habits, components, advice };
   }
   function buildRecommendation(s) {
     const goalCfg = GOALS[s.goal]; const obs = countedHipTrials(s);
@@ -1150,6 +1178,7 @@
         predicted: residual ? residual.predicted : null,
         residual: residual ? residual.residual : null,
         noisy: residual ? Math.abs(residual.residual) > outlierThreshold : false,
+        components: t.components && typeof t.components === "object" ? Object.fromEntries(["accuracy", "speed", "time", "precision", "consistency", "reliability"].filter((k) => t.components[k] !== undefined).map((k) => [k, typeof t.components[k] === "number" ? round3(t.components[k]) : t.components[k]])) : null,
         metrics: compactTrialMetrics(t.metrics),
       };
     });
@@ -1271,6 +1300,11 @@
     if (Array.isArray(result.confirmation?.taskDeltas) && result.confirmation.taskDeltas.length >= 2) {
       const td = result.confirmation.taskDeltas.map((t) => `${TASKS[t.taskId]?.short || t.taskId} ${t.delta >= 0 ? "+" : ""}${Number(t.delta).toFixed(1)}`).join(" · ");
       lines.splice(lines.length - 1, 0, "Blind tasks: " + td + (result.confirmation.consistent === false ? " (split across tasks — inconclusive)" : " (tasks agree)"));
+    }
+    const comp = result.diagnostics?.components?.click;
+    if (comp && comp.trials > 0 && comp.weakest) {
+      const f0 = (v) => (Number.isFinite(Number(v)) ? Number(v).toFixed(0) : "–");
+      lines.splice(lines.length - 1, 0, `Score mix (click): accuracy ${f0(comp.accuracy)} · speed ${f0(comp.speed)} · kill time ${f0(comp.time)} · precision ${f0(comp.precision)} · consistency ${f0(comp.consistency)} (weakest: ${comp.weakest})`);
     }
     if (result.historyComparison && result.historyComparison.sessions > 0) {
       lines.splice(lines.length - 1, 0, "Trend: " + result.historyComparison.note);
