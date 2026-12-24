@@ -89,6 +89,20 @@
   // Evidence weight for a valid trial: trials with more kills/shots (or tracking frames) carry more
   // information about the sensitivity curve than thin, noisy samples. Legacy/synthetic payloads without
   // metrics keep weight 1 so existing scores and tests are unchanged.
+  // Worker-observed straight-aim evidence vs all aimed shots. Click trials where recoil/spread,
+  // moving targets or blinding took shots out of true aim carry less fit weight (0.50-1.00 clean-aim
+  // factor), so mechanical noise can never dominate the sensitivity curve. Legacy/synthetic payloads
+  // without worker true-aim fields keep factor 1.
+  function trialNoiseFactor(taskId, metrics) {
+    const task = TASKS[taskId];
+    if (!task || task.kind !== "click") return 1;
+    const m = metrics || {};
+    const clean = Number(m.trueAimShots);
+    if (!Number.isFinite(clean) || m.trueAimShots === null || m.trueAimShots === "") return 1;
+    const aimed = Number(m.effectiveShots ?? m.shots);
+    if (!Number.isFinite(aimed) || aimed <= 0) return 1;
+    return clamp(0.5 + 0.5 * clamp(clean / aimed, 0, 1), 0.5, 1);
+  }
   function trialReliability(taskId, metrics) {
     const m = metrics || {};
     const task = TASKS[taskId];
@@ -98,10 +112,11 @@
       if (!Number.isFinite(frames) || frames <= 0) return 1;
       return clamp(0.7 + 0.3 * Math.min(1, frames / 600), 0.7, 1);
     }
+    const noise = trialNoiseFactor(taskId, m);
     const kills = Number(m.kills), shots = Number(m.shots);
-    if (Number.isFinite(kills) && kills > 0) return clamp(0.65 + 0.35 * Math.min(1, kills / 4), 0.65, 1);
-    if (Number.isFinite(shots) && shots > 0) return clamp(0.55 + 0.25 * Math.min(1, shots / 8), 0.55, 0.8);
-    return 1;
+    if (Number.isFinite(kills) && kills > 0) return clamp(0.65 + 0.35 * Math.min(1, kills / 4), 0.65, 1) * noise;
+    if (Number.isFinite(shots) && shots > 0) return clamp(0.55 + 0.25 * Math.min(1, shots / 8), 0.55, 0.8) * noise;
+    return noise;
   }
   function scoreTrial(taskId, roundInput, goalId = "experienced") {
     const task = TASKS[taskId]; if (!task) throw new Error("Unknown Finder task: " + taskId);
@@ -589,10 +604,11 @@
       s.queue.shift();
       const phaseWeight = trial.phase === "warmup" ? 0 : trial.phase === "confirm" ? 1.25 : trial.phase === "fine" ? 1.15 : trial.phase === "refine" ? 1.1 : 1;
       const reliabilityWeight = trial.phase === "warmup" ? 1 : trialReliability(trial.taskId, scored.metrics);
+      const noiseFactor = trial.phase === "warmup" ? 1 : trialNoiseFactor(trial.taskId, scored.metrics);
       const result = {
         ...trial, seq, score: scored.score, valid: scored.valid, taskKind: scored.kind,
         metrics: scored.metrics || {}, components: scored.components || {},
-        weight: phaseWeight * reliabilityWeight, reliabilityWeight: round3(reliabilityWeight),
+        weight: phaseWeight * reliabilityWeight, reliabilityWeight: round3(reliabilityWeight), noiseFactor: round3(noiseFactor),
         at: options.at || new Date().toISOString(),
       };
       s.trials.push(result); s.updatedAt = new Date().toISOString();
@@ -822,6 +838,7 @@
       blindedMisses: noiseObs.length ? blindedMisses : null,
       spares: noiseObs.length ? spares : null,
       affected: noiseObs.length > 0 && (recoilHeavyMisses + movingMisses + blindedMisses) > 0,
+      downweightedTrials: obs.filter((o) => Number.isFinite(Number(o.noiseFactor)) && Number(o.noiseFactor) < 0.995).length,
     };
     const approachW = (o) => { const m = metricsOf(o); if (hasNum(m.approaches) && Number(m.approaches) > 0) return Number(m.approaches); return hasNum(m.kills) && Number(m.kills) > 0 ? Number(m.kills) : 0; };
     const killW = (o) => { const m = metricsOf(o); return hasNum(m.kills) && Number(m.kills) > 0 ? Number(m.kills) : 0; };
@@ -862,6 +879,9 @@
       const acc = noise.trueAimAccuracyPct !== null && noise.accuracyPct !== null
         ? ` True-aim accuracy was ${noise.trueAimAccuracyPct.toFixed(1)}% vs ${noise.accuracyPct.toFixed(1)}% on all aimed shots.` : "";
       advice.push(`Shot noise: ${parts.join(", ")} miss(es) across the scored trials were not pure still-target aim.${acc} Those misses reflect spray, target motion or visibility, not sensitivity error.`);
+    }
+    if (noise.downweightedTrials > 0) {
+      advice.push(`Fit weighting: ${noise.downweightedTrials} noisy trial(s) carried reduced weight (x0.50-1.00 clean-aim factor), so recoil/spread or moving-target noise cannot dominate the sensitivity curve.`);
     }
     if (habits.overshootPct !== null && habits.undershootPct !== null && (habits.overshootPct >= 15 || habits.undershootPct >= 15)) {
       if (habits.overshootPct >= habits.undershootPct + 8) advice.push(`Flick finish: ${habits.overshootPct.toFixed(0)}% of approaches overshot past the target vs ${habits.undershootPct.toFixed(0)}% stopping short. Overshoot is already penalised in the fit's precision term; practice stopping on target in Micro Precision / Flick drills.`);
@@ -1071,6 +1091,7 @@
         id: t.id, phase: t.phase, taskId: t.taskId,
         sens: round3(t.sens), multiplier: Number.isFinite(t.multiplier) ? t.multiplier : null,
         weight: round3(Number.isFinite(Number(t.weight)) ? Number(t.weight) : 1), reliability: round3(Number.isFinite(Number(t.reliabilityWeight)) ? Number(t.reliabilityWeight) : 1),
+        noiseFactor: round3(Number.isFinite(Number(t.noiseFactor)) ? Number(t.noiseFactor) : 1),
         zoom: t.zoom === true, zoomKind: t.zoomKind ?? null,
         blindCode: t.blindCode ?? null, candidateRole: t.candidateRole ?? null,
         counted: t.counted === true, valid: t.valid !== false,
@@ -1086,6 +1107,7 @@
       outlierThreshold: round3(outlierThreshold), maxAbsResidual: round3(maxAbsResidual),
       profileUncertaintyPct: round3(seUi * 100), rangeLowSens: ciLow, rangeHighSens: ciHigh,
       driftPoints, driftFlag, driftThreshold: round3(driftThreshold), driftFactor: round3(driftFactor),
+      downweightedTrials: diagnostics.noise.downweightedTrials,
       scoredTrials: obs.length, totalTrials: s.trials.length, confidence, confidenceLabel,
     };
     return {
@@ -1148,6 +1170,7 @@
       const bits = [];
       if (Number.isFinite(n.trueAimAccuracyPct)) bits.push(`true-aim accuracy ${Number(n.trueAimAccuracyPct).toFixed(1)}%${Number.isFinite(n.accuracyPct) ? ` vs ${Number(n.accuracyPct).toFixed(1)}% all aimed shots` : ""}`);
       if (Number(n.recoilHeavyMisses) > 0 || Number(n.movingMisses) > 0 || Number(n.blindedMisses) > 0) bits.push(`${n.recoilHeavyMisses || 0} recoil/spread, ${n.movingMisses || 0} moving-target, ${n.blindedMisses || 0} blinded miss(es)`);
+      if (n.downweightedTrials > 0) bits.push(`${n.downweightedTrials} noisy trial(s) down-weighted`);
       if (bits.length) lines.splice(lines.length - 1, 0, "Shot noise: " + bits.join(" · ") + (n.affected ? " (shown separately from sensitivity error)" : ""));
     }
     return lines.join("\n");
@@ -1156,7 +1179,7 @@
   return {
     VERSION, YAW_PER_COUNT, SENS_MIN, SENS_MAX, DPI_MIN, DPI_MAX, DPI_DEFAULT, TICK_SECONDS, BOUNDS, SCENARIOS, TASKS, HIP_TASKS, GOALS, MODES,
     clamp, clampSens, round3, counts360, cm360, edpi, effectiveSens, yawDegForCounts, validateDpi, validateSens, guidanceFor,
-    scoreTrial, trialReliability, fitPerformanceModel, coarseBracket, coarseSensList, refineSensList, logsAround, learningPenalty, multiplierChoice,
+    scoreTrial, trialReliability, trialNoiseFactor, fitPerformanceModel, coarseBracket, coarseSensList, refineSensList, logsAround, learningPenalty, multiplierChoice,
     FinderEngine, createEngine: (opts) => new FinderEngine(opts), buildRecommendation, buildCoachingDiagnostics, formatShareText,
   };
 });

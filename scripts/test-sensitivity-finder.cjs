@@ -469,7 +469,8 @@ test("FinderEngine resumes exactly from serialized state and builds a complete s
   assert.equal(recB.noise.scoredTrials, recB.countedTrials);
   assert.equal(recB.noise.totalTrials, recB.trialCount);
   assert.ok(Number.isFinite(recB.noise.driftPoints) && typeof recB.noise.driftFlag === "boolean");
-  assert.ok(recB.trials.every((t) => "predicted" in t && "residual" in t && "noisy" in t && "weight" in t && "reliability" in t));
+  assert.ok(recB.trials.every((t) => "predicted" in t && "residual" in t && "noisy" in t && "weight" in t && "reliability" in t && "noiseFactor" in t));
+  assert.equal(recB.noise.downweightedTrials, 0);
   assert.ok(recB.trials.some((t) => Number.isFinite(t.predicted) && Number.isFinite(t.residual)));
   JSON.stringify(recB); // serializable for localStorage history
   const text = core.formatShareText(recB);
@@ -599,6 +600,31 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.equal(core.trialReliability("flick", { kills: 8, shots: 8 }), 1);
   assert.ok(core.trialReliability("tracking", { frames: 200 }) < core.trialReliability("tracking", { frames: 900 }));
   assert.equal(core.trialReliability("tracking", { frames: 900 }), 1);
+  // Noise-gated evidence: click trials where recoil/spread, moving targets or blinding took shots out
+  // of true aim carry a reduced clean-aim factor (0.50-1.00); clean/legacy/tracking payloads keep 1.
+  const cleanPayload = { kills: 4, shots: 4, effectiveShots: 4, trueAimShots: 4 };
+  const halfNoisyPayload = { kills: 4, shots: 4, effectiveShots: 4, trueAimShots: 2 };
+  const allNoisyPayload = { kills: 4, shots: 4, effectiveShots: 4, trueAimShots: 0 };
+  assert.equal(core.trialNoiseFactor("flick", cleanPayload), 1);
+  assert.equal(core.trialNoiseFactor("flick", halfNoisyPayload), 0.75);
+  assert.equal(core.trialNoiseFactor("flick", allNoisyPayload), 0.5);
+  assert.equal(core.trialNoiseFactor("flick", { effectiveShots: 4 }), 1);
+  assert.equal(core.trialNoiseFactor("tracking", { frames: 900, trueAimShots: 0, effectiveShots: 10 }), 1);
+  assert.equal(core.trialReliability("flick", cleanPayload), 1);
+  assert.equal(core.trialReliability("flick", halfNoisyPayload), 0.75);
+  assert.equal(core.trialReliability("flick", allNoisyPayload), 0.5);
+  // Trial submission records noiseFactor and multiplies it into the fit weight.
+  const eNoise = new core.FinderEngine({ currentSens: 0.5, dpi: 800, goal: "experienced", mode: "hipfire", seed: 7 });
+  eNoise.submitTrial({ score: 50 }, { synthetic: true });
+  const noisyTrial = eNoise.submitTrial({ score: 60, metrics: halfNoisyPayload }, { synthetic: true });
+  assert.equal(noisyTrial.noiseFactor, 0.75);
+  assert.equal(noisyTrial.reliabilityWeight, 0.75);
+  const eClean = new core.FinderEngine({ currentSens: 0.5, dpi: 800, goal: "experienced", mode: "hipfire", seed: 7 });
+  eClean.submitTrial({ score: 50 }, { synthetic: true });
+  const cleanTrial = eClean.submitTrial({ score: 60, metrics: cleanPayload }, { synthetic: true });
+  assert.equal(cleanTrial.noiseFactor, 1);
+  assert.equal(cleanTrial.reliabilityWeight, 1);
+  assert.ok(noisyTrial.weight < cleanTrial.weight);
 
   // When the fit peak already equals the planned blind candidate, strong confirmation labels the
   // recommendation as confirmation-sourced (blind-tested chip) rather than generic fit.
@@ -629,6 +655,7 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   const baseDiag = core.buildCoachingDiagnostics(strong.trials);
   assert.equal(baseDiag.noise.trials, 0);
   assert.equal(baseDiag.noise.affected, false);
+  assert.equal(baseDiag.noise.downweightedTrials, 0);
   assert.equal(baseDiag.advice.length, 0);
   assert.ok(baseDiag.habits.clickTrials > 0);
 
@@ -636,6 +663,7 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   const diagState = stateFor(80, 50);
   for (const t of diagState.trials) {
     if (!t.counted) continue;
+    if (t.taskId !== "tracking") t.noiseFactor = 0.75;
     t.metrics = {
       kills: 2, approaches: 4, effectiveShots: 6, hits: 2, misses: 4, spares: 1,
       trueAimShots: 3, trueAimHits: 2, trueAimMisses: 1, trueAimAccuracyPct: 66.67,
@@ -658,6 +686,7 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.equal(diagRec.diagnostics.noise.recoilHeavyMisses, clickCount);
   assert.equal(diagRec.diagnostics.noise.movingMisses, clickCount);
   assert.equal(diagRec.diagnostics.noise.affected, true);
+  assert.equal(diagRec.diagnostics.noise.downweightedTrials, clickCount);
   assert.equal(diagRec.diagnostics.habits.overshootPct, 40);
   assert.equal(diagRec.diagnostics.habits.undershootPct, 10);
   assert.equal(diagRec.diagnostics.habits.avgSettleMs, 120);
@@ -671,7 +700,9 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.ok(diagRec.diagnostics.advice.some((a) => /Flick finish/.test(a) && /40% of approaches overshot/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Crosshair finish/.test(a) && /right horizontal/.test(a) && /not a sensitivity fix/.test(a)));
   assert.ok(diagRec.diagnostics.advice.some((a) => /Acquisition/.test(a) && /first sight/.test(a) && /held 180 ms before moving/.test(a)));
+  assert.ok(diagRec.diagnostics.advice.some((a) => /Fit weighting/.test(a) && new RegExp(clickCount + " noisy trial\\(s\\) carried reduced weight").test(a) && /cannot dominate the sensitivity curve/.test(a)));
   assert.match(core.formatShareText(diagRec), /Shot noise: true-aim accuracy 66\.7% vs 33\.3% all aimed shots/);
+  assert.match(core.formatShareText(diagRec), /noisy trial\(s\) down-weighted/);
   assert.equal(diagRec.countedTrials, strong.countedTrials);
 
   // Weak confirmation cannot support a drifted fit: keep the current sensitivity and say so.
