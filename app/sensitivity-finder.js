@@ -1247,7 +1247,7 @@
       const delta = (p.predictedAtRec ?? 0) - (p.predictedAtCurrent ?? 0);
       const metrics = p.taskId === "tracking"
         ? `Coverage ${p.coveragePct == null ? "–" : Number(p.coveragePct).toFixed(0) + "%"} · Smoothness ${p.smoothnessPct == null ? "–" : Number(p.smoothnessPct).toFixed(0) + "%"}`
-        : `Accuracy ${p.accuracyPct == null ? "–" : Number(p.accuracyPct).toFixed(0) + "%"} · Kill ${p.avgKillTime == null ? "–" : Number(p.avgKillTime).toFixed(2) + "s"}${p.avgTimeToFirstHitMs != null ? ` · Seen→1st hit ${Number(p.avgTimeToFirstHitMs).toFixed(0)} ms` : ""}${p.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(p.avgFirstHitToKillMs).toFixed(0)} ms` : ""}${p.trueAimCenterMeanTotalDeg != null ? ` · Center ${Number(p.trueAimCenterMeanTotalDeg).toFixed(2)}°` : ""} · Over ${p.overshootPct == null ? "–" : Number(p.overshootPct).toFixed(0) + "%"}`;
+        : `Accuracy ${p.accuracyPct == null ? "–" : Number(p.accuracyPct).toFixed(0) + "%"} · Kill ${p.avgKillTime == null ? "–" : Number(p.avgKillTime).toFixed(2) + "s"}${p.avgTimeToFirstHitMs != null ? ` · Seen→1st hit ${Number(p.avgTimeToFirstHitMs).toFixed(0)} ms` : ""}${p.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(p.avgFirstHitToKillMs).toFixed(0)} ms` : ""}${p.trueAimCenterMeanTotalDeg != null ? ` · Center ${Number(p.trueAimCenterMeanTotalDeg).toFixed(2)}°` : ""}${p.avgFirstSeenErrorDeg != null ? ` · 1st-seen ${Number(p.avgFirstSeenErrorDeg).toFixed(1)}°` : ""}${p.avgSettleMs != null ? ` · Settle ${Math.round(p.avgSettleMs)}ms` : ""} · Over ${p.overshootPct == null ? "–" : Number(p.overshootPct).toFixed(0) + "%"}`;
       return `<tr>
         <th scope="row"><b>${esc(task.label)}</b><small>${esc(metrics)}</small></th>
         <td>${p.trials}</td><td>${fmtScore(p.observedMean)}</td>
@@ -1268,7 +1268,7 @@
       const task = core.TASKS[t.taskId]?.label || t.taskId || "Trial";
       const metric = t.taskId === "tracking"
         ? `Cov ${m.coveragePct == null ? "–" : Number(m.coveragePct).toFixed(0) + "%"} · Smooth ${m.smoothnessPct == null ? "–" : Number(m.smoothnessPct).toFixed(0) + "%"}`
-        : `Acc ${m.accuracyPct == null ? "–" : Number(m.accuracyPct).toFixed(0) + "%"}${m.avgKillTime != null ? ` · Kill ${Number(m.avgKillTime).toFixed(2)}s` : ""}${m.avgTimeToFirstHitMs != null ? ` · 1st hit ${Number(m.avgTimeToFirstHitMs).toFixed(0)}ms` : ""}${m.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(m.avgFirstHitToKillMs).toFixed(0)}ms` : ""}${m.trueAimAccuracyPct != null ? ` · True aim ${Number(m.trueAimAccuracyPct).toFixed(0)}%` : ""}${m.trueAimCenterMeanTotalDeg != null ? ` · Center ${Number(m.trueAimCenterMeanTotalDeg).toFixed(2)}°` : ""}`;
+        : `Acc ${m.accuracyPct == null ? "–" : Number(m.accuracyPct).toFixed(0) + "%"}${m.avgKillTime != null ? ` · Kill ${Number(m.avgKillTime).toFixed(2)}s` : ""}${m.avgTimeToFirstHitMs != null ? ` · 1st hit ${Number(m.avgTimeToFirstHitMs).toFixed(0)}ms` : ""}${m.avgFirstHitToKillMs != null ? ` · Hit→kill ${Number(m.avgFirstHitToKillMs).toFixed(0)}ms` : ""}${m.trueAimAccuracyPct != null ? ` · True aim ${Number(m.trueAimAccuracyPct).toFixed(0)}%` : ""}${m.trueAimCenterMeanTotalDeg != null ? ` · Center ${Number(m.trueAimCenterMeanTotalDeg).toFixed(2)}°` : ""}${Number(m.recoilHeavyMisses) > 0 ? ` · Recoil ${Number(m.recoilHeavyMisses)}` : ""}${Number(m.movingMisses) > 0 ? ` · Moving ${Number(m.movingMisses)}` : ""}${Number(m.blindedMisses) > 0 ? ` · Blinded ${Number(m.blindedMisses)}` : ""}${m.avgFirstSeenErrorDeg != null ? ` · 1st-seen ${Number(m.avgFirstSeenErrorDeg).toFixed(1)}°` : ""}${Number(m.preAimHoldKills) > 0 && m.avgPreAimHoldMs != null ? ` · Hold ${Math.round(Number(m.avgPreAimHoldMs))}ms` : ""}`;
       const mult = t.multiplier != null ? ` ×${Number(t.multiplier).toFixed(2)}` : "";
       const fitCol = t.predicted != null && t.residual != null ? `${fmtScore(t.predicted)} → ${signed(t.residual)}${t.noisy ? " (!)" : ""}` : "–";
       return `<tr${t.noisy ? ' class="is-noisy"' : ""}><td>${esc(t.phase || "–")}</td><td><span class="sf-mini-code">${esc(t.blindCode || "–")}</span></td><td>${esc(task)}</td><td>${fmtSens(t.sens)}${esc(mult)}</td><td>${fmtScore(t.score)}</td><td>${esc(fitCol)}</td><td>${t.counted ? "counted" : "not counted"}</td><td>${esc(metric)}</td></tr>`;
@@ -1289,6 +1289,39 @@
           <tbody>${trialRows || `<tr><td colspan="8">No per-trial metrics saved in this older result.</td></tr>`}</tbody></table></div>
       </div>
     </details>`;
+  }
+
+  function coachingBlock(r) {
+    const d = r.diagnostics || {};
+    const n = d.noise || {}, h = d.habits || {};
+    if (!r.diagnostics) return "";
+    const hasN = Number(n.trials) > 0;
+    const hasClick = Number(h.clickTrials) > 0;
+    const hasTrack = Number(h.trackingTrials) > 0;
+    const num = (v, digits = 1) => Number.isFinite(Number(v)) ? Number(v).toFixed(digits) : "–";
+    const tile = (label, value, sub = "") => `<div class="sf-diag-tile"><span>${esc(label)}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+    const tiles = [];
+    if (hasN) {
+      tiles.push(tile("True-aim accuracy", n.trueAimAccuracyPct == null ? "–" : num(n.trueAimAccuracyPct, 1) + "%", `${n.trueAimHits ?? 0}/${n.trueAimShots ?? 0} clean shots · ${n.accuracyPct == null ? "–" : num(n.accuracyPct, 1) + "%"} all aimed`));
+      tiles.push(tile("Noise misses", String((Number(n.recoilHeavyMisses) || 0) + (Number(n.movingMisses) || 0) + (Number(n.blindedMisses) || 0)), `${n.recoilHeavyMisses ?? 0} recoil/spread · ${n.movingMisses ?? 0} moving · ${n.blindedMisses ?? 0} blinded`));
+    }
+    if (hasClick) {
+      tiles.push(tile("Flick finish", h.overshootPct == null || h.undershootPct == null ? "–" : `${num(h.overshootPct, 0)}% over / ${num(h.undershootPct, 0)}% under`, `${h.approaches ?? 0} approaches · ${h.onTargetPct == null ? "–" : num(h.onTargetPct, 0) + "%"} on target`));
+      tiles.push(tile("Path & settle", h.avgCorrections == null && h.avgSettleMs == null ? "–" : `${h.avgCorrections == null ? "–" : num(h.avgCorrections, 2)} corr · ${h.avgSettleMs == null ? "–" : Math.round(h.avgSettleMs) + " ms"}`, `${h.avgPathDeg == null ? "–" : num(h.avgPathDeg, 1) + "°"} avg path${h.avgStraightnessPct == null ? "" : ` · ${num(h.avgStraightnessPct, 0)}% straight`}`));
+      tiles.push(tile("Timing", h.avgTimeToFirstHitMs == null ? "–" : `${Math.round(h.avgTimeToFirstHitMs)} ms`, `seen→1st hit${h.avgFirstHitToKillMs == null ? "" : ` · hit→kill ${Math.round(h.avgFirstHitToKillMs)} ms`}`));
+      tiles.push(tile("Crosshair centre", h.avgCenterErrorDeg == null ? "–" : `±${num(h.avgCenterErrorDeg, 2)}°`, h.centerBiasHDeg == null ? "" : `bias ${signed(h.centerBiasHDeg, 2)}° H / ${signed(h.centerBiasVDeg ?? 0, 2)}° V`));
+      tiles.push(tile("Acquisition", h.avgFirstSeenErrorDeg == null ? "–" : `${num(h.avgFirstSeenErrorDeg, 1)}° off at sight`, Number(h.preAimHoldKills) > 0 && h.avgPreAimHoldMs != null ? `held ${Math.round(h.avgPreAimHoldMs)} ms before moving (${h.preAimHoldKills} kills)` : "pre-aim hold: none detected"));
+    }
+    if (hasTrack) {
+      tiles.push(tile("Strafe tracking", h.trackingCoveragePct == null ? "–" : num(h.trackingCoveragePct, 0) + "% coverage", `${h.trackingSmoothnessPct == null ? "–" : num(h.trackingSmoothnessPct, 0) + "% smooth"} · ${h.trackingHeadSharePct == null ? "–" : num(h.trackingHeadSharePct, 0) + "% head"}`));
+    }
+    const advice = Array.isArray(d.advice) ? d.advice : [];
+    return `<section class="sf-card sf-coach-card" data-sf-diagnostics>
+      <div class="sf-card-head"><h2>Coaching diagnostics</h2><span>From ${r.countedTrials ?? 0} scored hipfire trials · shot noise shown separately from sensitivity</span></div>
+      <div class="sf-diag-grid">${tiles.join("")}</div>
+      <p class="sf-small sf-noise-note" data-sf-noise-note>Recoil/spread, moving-target and blinded misses are excluded from true-aim accuracy and listed above so mechanical noise never reads as a sensitivity error. Overshoot/undershoot and centre bias are coaching habits, not proof to change sensitivity on their own.</p>
+      ${advice.length ? `<ul class="sf-advice-list">${advice.map((a) => `<li data-sf-advice>${esc(a)}</li>`).join("")}</ul>` : ""}
+    </section>`;
   }
 
   function renderResults() {
@@ -1392,6 +1425,7 @@
         <div class="sf-card-head"><h2>Per-task breakdown</h2><span>Observed means across all trials · predicted at current vs recommended</span></div>
         ${taskTable(r)}
       </section>
+      ${coachingBlock(r)}
       ${detailsHtml(r)}
       <footer class="sf-footer">Your settings are only changed by Apply. Keep leaves hipfire, ADS and Scoped untouched. Data stays on this device; the app's Backups include Finder history and paused sessions.</footer>
     </div>`;

@@ -1,12 +1,12 @@
 {
-  "when": "2026-12-24T20:00:01.132Z",
+  "when": "2026-12-24T20:37:28.958Z",
   "appImage": {
     "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-    "bytes": 2051430316,
+    "bytes": 2051442776,
     "mib": 1956.4,
-    "sha256": "5eb9bb3b5818db02df6ed6ad2301939b1e536dc9be8bb5e62b7fe9304029e31f"
+    "sha256": "d7bc3e70c8e2b30f64d01a981d87e5838132e495956c9c58721b766e27960c20"
   },
-  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation, per-trial log, noise/drift diagnostics, drift-aware confidence, evidence-weighted trials and centre-aim precision data (LINUX.md §8-§9)",
+  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths, first-seen/first-hit timing, true-aim separation and moving-target lead/lag data; Finder coaching-safe recommendation, per-trial log, noise/drift diagnostics, drift-aware confidence, evidence-weighted trials, centre-aim precision and coaching diagnostics (noise separation + aim habits) data (LINUX.md §8-§9)",
   "codeChanges": [
     "worker shot analysis: app/site/local/aim-analysis-core.js + aim-shot-analysis.mjs wired via app/linux-main.cjs",
     "persistence/UI: app/aim-analysis.js + aim-analysis.css (Tools > Aim Analysis, results card, es-aim-analysis-v1)",
@@ -19,7 +19,8 @@
     "Centre-relative crosshair aim error on every aimed shot (hits included), true-aim precision summary (mean/median error, bias, first-shot), surfaced in Aim Analysis and Finder trial/per-task metrics",
     "Evidence-weighted trial fit (kills/shots/frames reliability x phase weight) and residual session-drift diagnostic (driftPoints/driftFlag) with honest low-confidence explanations; blind-tested chip source fix",
     "First-seen error (crosshair-to-target angle at first sight) and pre-aim hold (quiet time before the approach moves) per kill and aggregated on all-kill/true-aim summaries, surfaced in Aim Analysis kill cards",
-    "Drift-aware Finder confidence: flagged residual session drift applies a bounded driftFactor (0.70-0.86) to confidence, exported with driftThreshold and explained in UI/share coaching text"
+    "Drift-aware Finder confidence: flagged residual session drift applies a bounded driftFactor (0.70-0.86) to confidence, exported with driftThreshold and explained in UI/share coaching text",
+    "Finder coaching diagnostics across scored hipfire trials: true-aim vs all-aimed accuracy, recoil/moving/blinded miss counts, flick finish overshoot/undershoot, path straightness/corrections/settle, timing, crosshair centre bias, first-seen error/pre-aim hold and strafe tracking, with honest coaching advice in results UI, result JSON and share text; per-trial/task metrics extended (telemetry only, fit/score unchanged)"
   ],
   "feelParity": "No changes to movement, weapon handling, recoil/spread, abilities, scenarios or rendering; worker only observes existing snapshots/events. Existing lives shape unchanged; shotAnalysis added alongside.",
   "cleanup": "Removed legacy third-party social, donation and supporter UI, old-owner branding/links, bundled docs/changelog and the old workshop backend URL; rebuilt and revalidated on the cleanup build.",
@@ -43,21 +44,21 @@
       "file": "benchmarks/linux-aim-analysis-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051430316,
+        "bytes": 2051442776,
         "mib": 1956.4,
-        "sha256": "5eb9bb3b5818db02df6ed6ad2301939b1e536dc9be8bb5e62b7fe9304029e31f"
+        "sha256": "d7bc3e70c8e2b30f64d01a981d87e5838132e495956c9c58721b766e27960c20"
       }
     },
     "finderE2E": {
       "ok": true,
-      "passed": 50,
-      "total": 50,
+      "passed": 52,
+      "total": 52,
       "file": "benchmarks/linux-finder-e2e.json",
       "appImage": {
         "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
-        "bytes": 2051430316,
+        "bytes": 2051442776,
         "mib": 1956.4,
-        "sha256": "5eb9bb3b5818db02df6ed6ad2301939b1e536dc9be8bb5e62b7fe9304029e31f"
+        "sha256": "d7bc3e70c8e2b30f64d01a981d87e5838132e495956c9c58721b766e27960c20"
       }
     },
     "realDesktopFinderUiRecheck": {

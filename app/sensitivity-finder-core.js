@@ -150,6 +150,24 @@
     const avgTimeToFirstHitMs = firstHitTimes.length ? mean(firstHitTimes) : null;
     const avgFirstHitToKillMs = hitToKillTimes.length ? mean(hitToKillTimes) : null;
     const numOrNull = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
+    const hasNum = (v) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+    const finiteNums = (list, fn) => list.map(fn).map((v) => (hasNum(v) ? Number(v) : NaN)).filter(Number.isFinite);
+    const meanOrNull = (list, fn, digits = 3) => {
+      const a = finiteNums(list, fn);
+      if (!a.length) return null;
+      const f = 10 ** digits;
+      return Math.round((a.reduce((x, y) => x + y, 0) / a.length) * f) / f;
+    };
+    const killApproaches = analysisKills.map((k) => k && k.approach).filter((a) => a && a.valid !== false);
+    const firstSeenErrors = finiteNums(analysisKills, (k) => k && k.firstSeenErrorDeg);
+    const preAimHolds = finiteNums(analysisKills, (k) => k && k.preAimHoldMs).filter((v) => v > 0);
+    const avgFirstSeenErrorDeg = firstSeenErrors.length ? meanOrNull(analysisKills, (k) => k && k.firstSeenErrorDeg, 3) : numOrNull(analysis?.summary?.kills?.avgFirstSeenErrorDeg);
+    const avgPreAimHoldMs = preAimHolds.length ? meanOrNull(preAimHolds, (v) => v, 1) : numOrNull(analysis?.summary?.kills?.avgPreAimHoldMs);
+    const preAimHoldKills = preAimHolds.length || (numOrNull(analysis?.summary?.kills?.preAimHoldKills) ?? 0);
+    const avgSettleMs = meanOrNull(killApproaches, (a) => a.settleMs, 1);
+    const avgCorrections = meanOrNull(killApproaches, (a) => a.corrections, 3);
+    const avgPathDeg = meanOrNull(killApproaches, (a) => a.pathDeg, 3);
+    const avgStraightnessPct = meanOrNull(killApproaches, (a) => a.straightnessPct, 1);
     const approaches = lives.map((l) => l && l.approach).filter(Boolean);
     const nA = approaches.length;
     const countStop = (kind) => approaches.filter((a) => a.stop === kind).length;
@@ -172,13 +190,16 @@
     return {
       taskId, kind: "click", score: round3(score), valid: shots > 0,
       metrics: {
-        duration, hits, shots, kills, accuracyPct: round3(accuracy * 100), rawAccuracyPct: round3(rawAccuracy * 100),
+        duration, hits, shots, misses: numOrNull(analysisShotsSummary?.misses) ?? Math.max(0, effectiveShots - effectiveHits), kills,
+        accuracyPct: round3(accuracy * 100), rawAccuracyPct: round3(rawAccuracy * 100),
         effectiveShots, spares: round3(spares), spareAfterKill: Number(analysisShots?.spareAfterKill) || 0, killRate: round3(killRate), avgKillTime: avgKillTime === null ? null : round3(avgKillTime),
         avgTimeToFirstHitMs: avgTimeToFirstHitMs === null ? null : round3(avgTimeToFirstHitMs), avgFirstHitToKillMs: avgFirstHitToKillMs === null ? null : round3(avgFirstHitToKillMs),
-        trueAimAccuracyPct: numOrNull(analysisShotsSummary?.trueAimAccuracyPct), trueAimShots: numOrNull(analysisShotsSummary?.trueAimShots), trueAimMisses: numOrNull(analysisShotsSummary?.trueAimMisses),
+        trueAimAccuracyPct: numOrNull(analysisShotsSummary?.trueAimAccuracyPct), trueAimShots: numOrNull(analysisShotsSummary?.trueAimShots), trueAimHits: numOrNull(analysisShotsSummary?.trueAimHits), trueAimMisses: numOrNull(analysisShotsSummary?.trueAimMisses),
         trueAimCenterMeanTotalDeg: numOrNull(analysisPrecision?.meanTotalDeg), trueAimCenterBiasHDeg: numOrNull(analysisPrecision?.meanH), trueAimCenterBiasVDeg: numOrNull(analysisPrecision?.meanV),
         trueAimFirstShotCenterMeanTotalDeg: numOrNull(analysisPrecision?.firstShotMeanTotalDeg),
-        recoilHeavyMisses: numOrNull(analysisShotsSummary?.recoilHeavyMisses), movingMisses: numOrNull(analysisShotsSummary?.movingMisses),
+        recoilHeavyMisses: numOrNull(analysisShotsSummary?.recoilHeavyMisses), movingMisses: numOrNull(analysisShotsSummary?.movingMisses), blindedMisses: numOrNull(analysisShotsSummary?.blindedMisses),
+        avgFirstSeenErrorDeg: avgFirstSeenErrorDeg === null ? null : round3(avgFirstSeenErrorDeg), preAimHoldKills, avgPreAimHoldMs: avgPreAimHoldMs === null ? null : round3(avgPreAimHoldMs),
+        avgSettleMs, avgCorrections, avgPathDeg, avgStraightnessPct,
         overshootPct: round3(overshoot * 100), undershootPct: round3(undershoot * 100), onTargetPct: round3(onTarget * 100), approaches: nA,
         pathEfficiencyPct: round3(straightness * 100), consistencyPct: round3(consistency * 100), firstShotHits: lives.filter((l) => l && l.firstHit === true).length, firstShotMeasured: lives.filter((l) => l && l.firstHit !== null && l.firstHit !== undefined).length,
         headshots: Number(result.headshots) || 0, humanoidHits: Number(result.humanoidHits) || 0,
@@ -750,6 +771,116 @@
     } else if (!base && tested.length) { chosen = fallback ?? 1.0; }
     return { multiplier: chosen, defaulted: chosen === 1.0, tested, margin: round3(margin), confidence, baseScore, bestAlt: bestAlt ? bestAlt.multiplier : null };
   }
+  // Coaching diagnostics across the scored hipfire trials: shot-noise separation (true aim vs
+  // recoil/spread, moving targets and blinding) plus aim habits (finish overshoot/undershoot, path
+  // corrections/settle, timing, centre bias, first-seen error, pre-aim hold and tracking). These
+  // describe what to practise; they never change the fit or the score.
+  function buildCoachingDiagnostics(observations) {
+    const obs = (Array.isArray(observations) ? observations : []).filter((o) => o && HIP_TASKS.includes(o.taskId));
+    const clickObs = obs.filter((o) => TASKS[o.taskId]?.kind === "click");
+    const trackObs = obs.filter((o) => TASKS[o.taskId]?.kind === "tracking");
+    const metricsOf = (o) => o.metrics || {};
+    const hasNum = (v) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+    const r3 = (v) => Math.round(v * 1000) / 1000;
+    const sumList = (list, fn) => finiteSum(list, fn);
+    function finiteSum(list, fn) { let t = 0; for (const o of list) { const v = fn(o); if (hasNum(v)) t += Number(v); } return t; }
+    function wMean(list, valueFn, weightFn, digits = 3) {
+      let sw = 0, sv = 0;
+      for (const o of list) {
+        const v = valueFn(o); if (!hasNum(v)) continue;
+        const rawW = weightFn(o); const w = hasNum(rawW) && Number(rawW) > 0 ? Number(rawW) : 1;
+        sw += w; sv += Number(v) * w;
+      }
+      if (!sw) return null;
+      const f = 10 ** digits; return Math.round((sv / sw) * f) / f;
+    }
+    const noiseObs = clickObs.filter((o) => { const m = metricsOf(o); return hasNum(m.trueAimAccuracyPct) || hasNum(m.trueAimMisses) || hasNum(m.recoilHeavyMisses) || hasNum(m.movingMisses); });
+    let shots = 0, hits = 0, trueAimShots = 0, trueAimHits = 0, trueAimMisses = 0, recoilHeavyMisses = 0, movingMisses = 0, blindedMisses = 0, spares = 0;
+    let trueAimHitsKnown = true;
+    for (const o of noiseObs) {
+      const m = metricsOf(o);
+      shots += Number(m.effectiveShots ?? m.shots ?? 0) || 0;
+      hits += Number(m.hits ?? 0) || 0;
+      if (hasNum(m.trueAimShots)) trueAimShots += Number(m.trueAimShots);
+      if (hasNum(m.trueAimHits)) trueAimHits += Number(m.trueAimHits);
+      else if (hasNum(m.trueAimShots) && hasNum(m.trueAimMisses)) trueAimHits += Math.max(0, Number(m.trueAimShots) - Number(m.trueAimMisses));
+      else if (hasNum(m.trueAimShots)) trueAimHitsKnown = false;
+      if (hasNum(m.trueAimMisses)) trueAimMisses += Number(m.trueAimMisses);
+      if (hasNum(m.recoilHeavyMisses)) recoilHeavyMisses += Number(m.recoilHeavyMisses);
+      if (hasNum(m.movingMisses)) movingMisses += Number(m.movingMisses);
+      if (hasNum(m.blindedMisses)) blindedMisses += Number(m.blindedMisses);
+      if (hasNum(m.spares)) spares += Number(m.spares);
+    }
+    const trueAimAcc = trueAimShots > 0 ? r3(((trueAimHitsKnown ? trueAimHits : Math.max(0, trueAimShots - trueAimMisses)) / trueAimShots) * 100) : null;
+    const noise = {
+      trials: noiseObs.length, shots, hits,
+      accuracyPct: shots > 0 ? r3((hits / shots) * 100) : null,
+      trueAimShots, trueAimHits: trueAimShots > 0 ? (trueAimHitsKnown ? trueAimHits : Math.max(0, trueAimShots - trueAimMisses)) : null,
+      trueAimMisses: trueAimShots > 0 ? trueAimMisses : null, trueAimAccuracyPct: trueAimAcc,
+      recoilHeavyMisses: noiseObs.length ? recoilHeavyMisses : null,
+      movingMisses: noiseObs.length ? movingMisses : null,
+      blindedMisses: noiseObs.length ? blindedMisses : null,
+      spares: noiseObs.length ? spares : null,
+      affected: noiseObs.length > 0 && (recoilHeavyMisses + movingMisses + blindedMisses) > 0,
+    };
+    const approachW = (o) => { const m = metricsOf(o); if (hasNum(m.approaches) && Number(m.approaches) > 0) return Number(m.approaches); return hasNum(m.kills) && Number(m.kills) > 0 ? Number(m.kills) : 0; };
+    const killW = (o) => { const m = metricsOf(o); return hasNum(m.kills) && Number(m.kills) > 0 ? Number(m.kills) : 0; };
+    const trueW = (o) => { const m = metricsOf(o); return hasNum(m.trueAimShots) && Number(m.trueAimShots) > 0 ? Number(m.trueAimShots) : 0; };
+    const holdW = (o) => { const m = metricsOf(o); return hasNum(m.preAimHoldKills) && Number(m.preAimHoldKills) > 0 ? Number(m.preAimHoldKills) : 0; };
+    const preAimHoldKills = Math.round(sumList(clickObs, (o) => metricsOf(o).preAimHoldKills));
+    const habits = {
+      clickTrials: clickObs.length, trackingTrials: trackObs.length,
+      kills: Math.round(sumList(clickObs, (o) => metricsOf(o).kills)),
+      approaches: Math.round(sumList(clickObs, (o) => metricsOf(o).approaches)),
+      overshootPct: wMean(clickObs, (o) => metricsOf(o).overshootPct, approachW, 1),
+      undershootPct: wMean(clickObs, (o) => metricsOf(o).undershootPct, approachW, 1),
+      onTargetPct: wMean(clickObs, (o) => metricsOf(o).onTargetPct, approachW, 1),
+      pathEfficiencyPct: wMean(clickObs, (o) => metricsOf(o).pathEfficiencyPct, approachW, 1),
+      avgStraightnessPct: wMean(clickObs, (o) => metricsOf(o).avgStraightnessPct, killW, 1),
+      avgCorrections: wMean(clickObs, (o) => metricsOf(o).avgCorrections, killW, 3),
+      avgSettleMs: wMean(clickObs, (o) => metricsOf(o).avgSettleMs, killW, 1),
+      avgPathDeg: wMean(clickObs, (o) => metricsOf(o).avgPathDeg, killW, 3),
+      avgKillTime: wMean(clickObs, (o) => metricsOf(o).avgKillTime, killW, 3),
+      avgTimeToFirstHitMs: wMean(clickObs, (o) => metricsOf(o).avgTimeToFirstHitMs, killW, 1),
+      avgFirstHitToKillMs: wMean(clickObs, (o) => metricsOf(o).avgFirstHitToKillMs, killW, 1),
+      avgFirstSeenErrorDeg: wMean(clickObs, (o) => metricsOf(o).avgFirstSeenErrorDeg, killW, 3),
+      preAimHoldKills,
+      avgPreAimHoldMs: wMean(clickObs, (o) => metricsOf(o).avgPreAimHoldMs, holdW, 1),
+      avgCenterErrorDeg: wMean(clickObs, (o) => metricsOf(o).trueAimCenterMeanTotalDeg, trueW, 3),
+      centerBiasHDeg: wMean(clickObs, (o) => metricsOf(o).trueAimCenterBiasHDeg, trueW, 3),
+      centerBiasVDeg: wMean(clickObs, (o) => metricsOf(o).trueAimCenterBiasVDeg, trueW, 3),
+      trackingCoveragePct: wMean(trackObs, (o) => metricsOf(o).coveragePct, () => 1, 1),
+      trackingSmoothnessPct: wMean(trackObs, (o) => metricsOf(o).smoothnessPct, () => 1, 1),
+      trackingHeadSharePct: wMean(trackObs, (o) => metricsOf(o).headSharePct, () => 1, 1),
+    };
+    const advice = [];
+    if (noise.affected) {
+      const parts = [];
+      if (recoilHeavyMisses > 0) parts.push(recoilHeavyMisses + " recoil/spread");
+      if (movingMisses > 0) parts.push(movingMisses + " moving-target");
+      if (blindedMisses > 0) parts.push(blindedMisses + " blinded");
+      const acc = noise.trueAimAccuracyPct !== null && noise.accuracyPct !== null
+        ? ` True-aim accuracy was ${noise.trueAimAccuracyPct.toFixed(1)}% vs ${noise.accuracyPct.toFixed(1)}% on all aimed shots.` : "";
+      advice.push(`Shot noise: ${parts.join(", ")} miss(es) across the scored trials were not pure still-target aim.${acc} Those misses reflect spray, target motion or visibility, not sensitivity error.`);
+    }
+    if (habits.overshootPct !== null && habits.undershootPct !== null && (habits.overshootPct >= 15 || habits.undershootPct >= 15)) {
+      if (habits.overshootPct >= habits.undershootPct + 8) advice.push(`Flick finish: ${habits.overshootPct.toFixed(0)}% of approaches overshot past the target vs ${habits.undershootPct.toFixed(0)}% stopping short. Overshoot is already penalised in the fit's precision term; practice stopping on target in Micro Precision / Flick drills.`);
+      else if (habits.undershootPct >= habits.overshootPct + 8) advice.push(`Flick finish: ${habits.undershootPct.toFixed(0)}% of approaches stopped short vs ${habits.overshootPct.toFixed(0)}% overshooting. The fit's precision term already accounts for it; practice committing through the target.`);
+    }
+    if ((habits.centerBiasHDeg !== null && Math.abs(habits.centerBiasHDeg) >= 0.25) || (habits.centerBiasVDeg !== null && Math.abs(habits.centerBiasVDeg) >= 0.3)) {
+      const bits = [];
+      if (habits.centerBiasHDeg !== null && Math.abs(habits.centerBiasHDeg) >= 0.25) bits.push(`${Math.abs(habits.centerBiasHDeg).toFixed(2)}° ${habits.centerBiasHDeg > 0 ? "right" : "left"} horizontal`);
+      if (habits.centerBiasVDeg !== null && Math.abs(habits.centerBiasVDeg) >= 0.3) bits.push(`${Math.abs(habits.centerBiasVDeg).toFixed(2)}° ${habits.centerBiasVDeg > 0 ? "above" : "below"} vertical`);
+      advice.push(`Crosshair finish: true-aim centre bias was ${bits.join(", ")} of the enemy centre — a placement habit, not a sensitivity fix.`);
+    }
+    if (habits.avgFirstSeenErrorDeg !== null || (preAimHoldKills > 0 && habits.avgPreAimHoldMs !== null)) {
+      const bits = [];
+      if (habits.avgFirstSeenErrorDeg !== null) bits.push(`crosshair averaged ${habits.avgFirstSeenErrorDeg.toFixed(1)}° from the enemy at first sight`);
+      if (preAimHoldKills > 0 && habits.avgPreAimHoldMs !== null) bits.push(`held ${Math.round(habits.avgPreAimHoldMs)} ms before moving on ${preAimHoldKills} kill(s)`);
+      advice.push(`Acquisition: ${bits.join("; ")}.`);
+    }
+    return { noise, habits, advice };
+  }
   function buildRecommendation(s) {
     const goalCfg = GOALS[s.goal]; const obs = countedHipTrials(s);
     const fit = fitPerformanceModel(obs, s.goal);
@@ -888,14 +1019,20 @@
       const best = trials.slice().sort((a, b) => b.score - a.score)[0] || null;
       const metricRows = trials.map((t) => t.metrics || {});
       const avgMetric = (key) => { const a = metricRows.map((m) => m[key]).filter((v) => Number.isFinite(v)); return a.length ? round3(meanOf(a)) : null; };
+      const sumMetric = (key) => { const a = metricRows.map((m) => m[key]).filter((v) => Number.isFinite(v)); return a.length ? round3(a.reduce((x, y) => x + y, 0)) : null; };
       return {
         taskId, label: TASKS[taskId].label, trials: trials.length,
         observedMean: trials.length ? round3(meanOf(trials.map((t) => t.score))) : null,
         best: best ? { sens: round3(best.sens), score: best.score, blindCode: best.blindCode } : null,
         predictedAtRec: fit ? round3(fit.predict(recLog, taskId)) : null, predictedAtCurrent: fit ? round3(fit.predict(curLog, taskId)) : null,
-        accuracyPct: avgMetric("accuracyPct"), avgKillTime: avgMetric("avgKillTime"), avgTimeToFirstHitMs: avgMetric("avgTimeToFirstHitMs"), avgFirstHitToKillMs: avgMetric("avgFirstHitToKillMs"), trueAimAccuracyPct: avgMetric("trueAimAccuracyPct"), trueAimCenterMeanTotalDeg: avgMetric("trueAimCenterMeanTotalDeg"), overshootPct: avgMetric("overshootPct"), undershootPct: avgMetric("undershootPct"), coveragePct: avgMetric("coveragePct"), smoothnessPct: avgMetric("smoothnessPct"),
+        accuracyPct: avgMetric("accuracyPct"), avgKillTime: avgMetric("avgKillTime"), avgTimeToFirstHitMs: avgMetric("avgTimeToFirstHitMs"), avgFirstHitToKillMs: avgMetric("avgFirstHitToKillMs"), trueAimAccuracyPct: avgMetric("trueAimAccuracyPct"), trueAimCenterMeanTotalDeg: avgMetric("trueAimCenterMeanTotalDeg"), trueAimCenterBiasHDeg: avgMetric("trueAimCenterBiasHDeg"), trueAimCenterBiasVDeg: avgMetric("trueAimCenterBiasVDeg"),
+        avgFirstSeenErrorDeg: avgMetric("avgFirstSeenErrorDeg"), avgPreAimHoldMs: avgMetric("avgPreAimHoldMs"), preAimHoldKills: sumMetric("preAimHoldKills"),
+        avgSettleMs: avgMetric("avgSettleMs"), avgCorrections: avgMetric("avgCorrections"), avgStraightnessPct: avgMetric("avgStraightnessPct"),
+        recoilHeavyMisses: sumMetric("recoilHeavyMisses"), movingMisses: sumMetric("movingMisses"), blindedMisses: sumMetric("blindedMisses"),
+        overshootPct: avgMetric("overshootPct"), undershootPct: avgMetric("undershootPct"), coveragePct: avgMetric("coveragePct"), smoothnessPct: avgMetric("smoothnessPct"),
       };
     });
+    const diagnostics = buildCoachingDiagnostics(obs);
     const adsObs = s.trials.filter((t) => t.phase === "ads").map((t) => ({ multiplier: t.multiplier, score: t.score, blindCode: t.blindCode }));
     const scopeObs = s.trials.filter((t) => t.phase === "scope").map((t) => ({ multiplier: t.multiplier, score: t.score, blindCode: t.blindCode }));
     const guidance = guidanceFor(recSens, adsChoice.multiplier, scopeChoice.multiplier, s.dpi);
@@ -918,7 +1055,8 @@
     const driftText = driftFlag ? `, session drift ${driftPoints > 0 ? "+" : ""}${driftPoints} pts (warm-up/fatigue)` : "";
     // Complete per-trial record for coaching/trends and export (blind code kept; no hidden interpretation).
     const trialMetricKeys = ["duration", "hits", "shots", "kills", "accuracyPct", "rawAccuracyPct", "effectiveShots", "spares", "spareAfterKill",
-      "avgKillTime", "avgTimeToFirstHitMs", "avgFirstHitToKillMs", "trueAimAccuracyPct", "trueAimShots", "trueAimMisses", "recoilHeavyMisses", "movingMisses",
+      "avgKillTime", "avgTimeToFirstHitMs", "avgFirstHitToKillMs", "trueAimAccuracyPct", "trueAimShots", "trueAimHits", "trueAimMisses", "recoilHeavyMisses", "movingMisses", "blindedMisses",
+      "avgFirstSeenErrorDeg", "preAimHoldKills", "avgPreAimHoldMs", "avgSettleMs", "avgCorrections", "avgPathDeg", "avgStraightnessPct",
       "overshootPct", "undershootPct", "onTargetPct", "approaches", "pathEfficiencyPct", "consistencyPct", "firstShotHits", "firstShotMeasured",
       "headshots", "humanoidHits", "coveragePct", "headSharePct", "smoothnessPct", "coveredMs", "trackPct", "frames"];
     const compactTrialMetrics = (m) => {
@@ -974,6 +1112,7 @@
       curve: buildCurve(fit, obs.map((o) => ({ ...o, goal: s.goal })), s.currentSens, recSens),
       perTask, fit: fit ? { n: fit.n, r2: round3(fit.r2), sigma: round3(fit.sigma), peakLog: round3(fit.optimumLog), curvature: round3(fit.a2), flat: !!fit.flat, amplitude: round3(fit.amplitude), taskBias: Object.fromEntries(Object.entries(fit.taskBias).map(([k, v]) => [k, round3(v)])) } : null,
       noise: noiseSummary,
+      diagnostics,
       trialCount: s.trials.length, countedTrials: obs.length, blindKey, trials,
     };
   }
@@ -1004,6 +1143,13 @@
         ? `Note: low confidence — the peak is uncertain${detail}; kept current instead of chasing noise.`
         : `Note: low confidence — the blind confirmation favored this tested value over current${detail}; retest or keep current if unsure.`);
     }
+    if (result.diagnostics?.noise?.trials > 0) {
+      const n = result.diagnostics.noise;
+      const bits = [];
+      if (Number.isFinite(n.trueAimAccuracyPct)) bits.push(`true-aim accuracy ${Number(n.trueAimAccuracyPct).toFixed(1)}%${Number.isFinite(n.accuracyPct) ? ` vs ${Number(n.accuracyPct).toFixed(1)}% all aimed shots` : ""}`);
+      if (Number(n.recoilHeavyMisses) > 0 || Number(n.movingMisses) > 0 || Number(n.blindedMisses) > 0) bits.push(`${n.recoilHeavyMisses || 0} recoil/spread, ${n.movingMisses || 0} moving-target, ${n.blindedMisses || 0} blinded miss(es)`);
+      if (bits.length) lines.splice(lines.length - 1, 0, "Shot noise: " + bits.join(" · ") + (n.affected ? " (shown separately from sensitivity error)" : ""));
+    }
     return lines.join("\n");
   }
 
@@ -1011,6 +1157,6 @@
     VERSION, YAW_PER_COUNT, SENS_MIN, SENS_MAX, DPI_MIN, DPI_MAX, DPI_DEFAULT, TICK_SECONDS, BOUNDS, SCENARIOS, TASKS, HIP_TASKS, GOALS, MODES,
     clamp, clampSens, round3, counts360, cm360, edpi, effectiveSens, yawDegForCounts, validateDpi, validateSens, guidanceFor,
     scoreTrial, trialReliability, fitPerformanceModel, coarseBracket, coarseSensList, refineSensList, logsAround, learningPenalty, multiplierChoice,
-    FinderEngine, createEngine: (opts) => new FinderEngine(opts), buildRecommendation, formatShareText,
+    FinderEngine, createEngine: (opts) => new FinderEngine(opts), buildRecommendation, buildCoachingDiagnostics, formatShareText,
   };
 });

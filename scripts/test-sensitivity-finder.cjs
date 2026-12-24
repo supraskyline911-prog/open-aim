@@ -511,8 +511,11 @@ test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
   // First seen -> first hit -> kill timing and true-aim quality are carried into Finder trial metrics,
   // while legacy payloads keep null values and the score formula stays unchanged.
   const timed = core.scoreTrial("flick", { ...base, livesArg: { lives: [], shotAnalysis: {
-    summary: { shots: { total: 5, hits: 2, misses: 3, spares: 1, spareAfterKill: 1, spareNoTarget: 0, effectiveShots: 4, trueAimAccuracyPct: 66.67, trueAimShots: 3, trueAimMisses: 1, recoilHeavyMisses: 2, movingMisses: 1 }, trueAimPrecision: { meanTotalDeg: 0.42, meanH: 0.12, meanV: -0.05, firstShotMeanTotalDeg: 0.5 } },
-    kills: [{ timeToFirstHitMs: 200, firstHitToKillMs: 50 }, { timeToFirstHitMs: 300, firstHitToKillMs: 150 }],
+    summary: { shots: { total: 5, hits: 2, misses: 2, spares: 1, spareAfterKill: 1, spareNoTarget: 0, effectiveShots: 4, trueAimAccuracyPct: 66.67, trueAimShots: 3, trueAimHits: 2, trueAimMisses: 1, recoilHeavyMisses: 2, movingMisses: 1, blindedMisses: 0 }, trueAimPrecision: { meanTotalDeg: 0.42, meanH: 0.12, meanV: -0.05, firstShotMeanTotalDeg: 0.5 } },
+    kills: [
+      { timeToFirstHitMs: 200, firstHitToKillMs: 50, firstSeenErrorDeg: 4.5, preAimHoldMs: 0, approach: { valid: true, settleMs: 120, corrections: 1, pathDeg: 10, straightnessPct: 80 } },
+      { timeToFirstHitMs: 300, firstHitToKillMs: 150, firstSeenErrorDeg: 2.5, preAimHoldMs: 150, approach: { valid: true, settleMs: 80, corrections: 2, pathDeg: 14, straightnessPct: 70 } },
+    ],
   } } }, "experienced");
   assert.equal(timed.metrics.avgTimeToFirstHitMs, 250);
   assert.equal(timed.metrics.avgFirstHitToKillMs, 100);
@@ -525,9 +528,24 @@ test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
   assert.equal(timed.metrics.trueAimCenterBiasHDeg, 0.12);
   assert.equal(timed.metrics.trueAimCenterBiasVDeg, -0.05);
   assert.equal(timed.metrics.trueAimFirstShotCenterMeanTotalDeg, 0.5);
+  // Extra coaching telemetry: noise split, first-seen error/pre-aim hold and worker kill-path habits.
+  assert.equal(timed.metrics.misses, 2);
+  assert.equal(timed.metrics.trueAimHits, 2);
+  assert.equal(timed.metrics.blindedMisses, 0);
+  assert.equal(timed.metrics.avgFirstSeenErrorDeg, 3.5);
+  assert.equal(timed.metrics.preAimHoldKills, 1);
+  assert.equal(timed.metrics.avgPreAimHoldMs, 150);
+  assert.equal(timed.metrics.avgSettleMs, 100);
+  assert.equal(timed.metrics.avgCorrections, 1.5);
+  assert.equal(timed.metrics.avgPathDeg, 12);
+  assert.equal(timed.metrics.avgStraightnessPct, 75);
   assert.equal(timed.score, withAnalysis.score); // telemetry only; scoring unchanged
   assert.equal(withAnalysis.metrics.avgTimeToFirstHitMs, null);
   assert.equal(withAnalysis.metrics.trueAimAccuracyPct, null);
+  assert.equal(withAnalysis.metrics.avgFirstSeenErrorDeg, null);
+  assert.equal(withAnalysis.metrics.preAimHoldKills, 0);
+  assert.equal(withAnalysis.metrics.avgPreAimHoldMs, null);
+  assert.equal(withAnalysis.metrics.avgSettleMs, null);
 });
 
 test("Finder recommendation stays coherent with the blind-tested candidate and coaching guidance", () => {
@@ -606,6 +624,55 @@ test("Finder recommendation stays coherent with the blind-tested candidate and c
   assert.equal(strong.noise.driftFactor, 1);
   assert.ok(driftRec.confidence < strong.confidence, `drift confidence ${driftRec.confidence} should drop below ${strong.confidence}`);
   assert.equal(driftRec.noise.confidence, driftRec.confidence);
+
+  // Legacy/synthetic trials without worker metrics keep diagnostics valid but empty of noise/habit claims.
+  const baseDiag = core.buildCoachingDiagnostics(strong.trials);
+  assert.equal(baseDiag.noise.trials, 0);
+  assert.equal(baseDiag.noise.affected, false);
+  assert.equal(baseDiag.advice.length, 0);
+  assert.ok(baseDiag.habits.clickTrials > 0);
+
+  // Worker metrics produce honest noise separation + aim-habit advice (telemetry only, fit unchanged).
+  const diagState = stateFor(80, 50);
+  for (const t of diagState.trials) {
+    if (!t.counted) continue;
+    t.metrics = {
+      kills: 2, approaches: 4, effectiveShots: 6, hits: 2, misses: 4, spares: 1,
+      trueAimShots: 3, trueAimHits: 2, trueAimMisses: 1, trueAimAccuracyPct: 66.67,
+      recoilHeavyMisses: 1, movingMisses: 1, blindedMisses: 0,
+      trueAimCenterMeanTotalDeg: 0.5, trueAimCenterBiasHDeg: 0.35, trueAimCenterBiasVDeg: -0.1,
+      avgSettleMs: 120, avgCorrections: 1.5, avgPathDeg: 8, avgStraightnessPct: 70,
+      avgKillTime: 0.9, avgTimeToFirstHitMs: 300, avgFirstHitToKillMs: 100,
+      avgFirstSeenErrorDeg: 5, preAimHoldKills: 1, avgPreAimHoldMs: 180,
+      overshootPct: 40, undershootPct: 10, onTargetPct: 50, pathEfficiencyPct: 72,
+    };
+  }
+  const diagRec = core.buildRecommendation(diagState);
+  const clickCount = diagRec.diagnostics.habits.clickTrials;
+  assert.ok(clickCount > 0 && diagRec.diagnostics.habits.trackingTrials > 0 && clickCount + diagRec.diagnostics.habits.trackingTrials === diagRec.countedTrials);
+  assert.equal(diagRec.diagnostics.noise.trials, clickCount);
+  assert.equal(diagRec.diagnostics.noise.trueAimShots, clickCount * 3);
+  assert.equal(diagRec.diagnostics.noise.trueAimHits, clickCount * 2);
+  assert.equal(diagRec.diagnostics.noise.trueAimAccuracyPct, 66.667);
+  assert.equal(diagRec.diagnostics.noise.accuracyPct, 33.333);
+  assert.equal(diagRec.diagnostics.noise.recoilHeavyMisses, clickCount);
+  assert.equal(diagRec.diagnostics.noise.movingMisses, clickCount);
+  assert.equal(diagRec.diagnostics.noise.affected, true);
+  assert.equal(diagRec.diagnostics.habits.overshootPct, 40);
+  assert.equal(diagRec.diagnostics.habits.undershootPct, 10);
+  assert.equal(diagRec.diagnostics.habits.avgSettleMs, 120);
+  assert.equal(diagRec.diagnostics.habits.avgCorrections, 1.5);
+  assert.equal(diagRec.diagnostics.habits.avgFirstSeenErrorDeg, 5);
+  assert.equal(diagRec.diagnostics.habits.preAimHoldKills, clickCount);
+  assert.equal(diagRec.diagnostics.habits.avgPreAimHoldMs, 180);
+  assert.equal(diagRec.diagnostics.habits.centerBiasHDeg, 0.35);
+  assert.equal(diagRec.diagnostics.habits.centerBiasVDeg, -0.1);
+  assert.ok(diagRec.diagnostics.advice.some((a) => /Shot noise/.test(a) && /recoil\/spread/.test(a) && /moving-target/.test(a) && /True-aim accuracy was 66\.7% vs 33\.3%/.test(a) && /not sensitivity error/.test(a)));
+  assert.ok(diagRec.diagnostics.advice.some((a) => /Flick finish/.test(a) && /40% of approaches overshot/.test(a)));
+  assert.ok(diagRec.diagnostics.advice.some((a) => /Crosshair finish/.test(a) && /right horizontal/.test(a) && /not a sensitivity fix/.test(a)));
+  assert.ok(diagRec.diagnostics.advice.some((a) => /Acquisition/.test(a) && /first sight/.test(a) && /held 180 ms before moving/.test(a)));
+  assert.match(core.formatShareText(diagRec), /Shot noise: true-aim accuracy 66\.7% vs 33\.3% all aimed shots/);
+  assert.equal(diagRec.countedTrials, strong.countedTrials);
 
   // Weak confirmation cannot support a drifted fit: keep the current sensitivity and say so.
   const weak = core.buildRecommendation(stateFor(52, 50));
