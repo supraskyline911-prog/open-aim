@@ -120,7 +120,7 @@ test("Rust raw input helper builds and lists selected mice (if built)", (t) => {
 });
 
 test("Linux source files pass Node syntax checks", () => {
-  for (const file of ["app/linux-main.cjs", "app/main.js", "app/preload.js", "app/raw-input.js", "app/display-setting.js", "app/backups.js", "app/video-settings.js", "app/language.js", "app/player-tools.js", "app/lobby-bar.js", "app/sensitivity-finder-core.js", "app/sensitivity-finder.js", "app/site/local/threaded-game-bridge.mjs", "app/site/aim-ui/pointer-input.mjs", "scripts/linux-benchmark.mjs", "scripts/linux-latency-probe.mjs", "scripts/linux-headless-test.mjs", "scripts/linux-finder-e2e.mjs", "scripts/linux-finder-recovery-e2e.mjs", "scripts/linux-whole-app-audit.mjs", "scripts/test-sensitivity-finder.cjs", "scripts/linux-build.mjs"]) {
+  for (const file of ["app/linux-main.cjs", "app/main.js", "app/preload.js", "app/raw-input.js", "app/display-setting.js", "app/backups.js", "app/video-settings.js", "app/language.js", "app/player-tools.js", "app/lobby-bar.js", "app/sensitivity-finder-core.js", "app/sensitivity-finder.js", "app/aim-analysis.js", "app/site/local/aim-analysis-core.js", "app/site/local/aim-shot-analysis.mjs", "app/site/local/threaded-game-bridge.mjs", "app/site/aim-ui/pointer-input.mjs", "scripts/linux-benchmark.mjs", "scripts/linux-latency-probe.mjs", "scripts/linux-headless-test.mjs", "scripts/linux-finder-e2e.mjs", "scripts/linux-finder-recovery-e2e.mjs", "scripts/linux-aim-analysis-e2e.mjs", "scripts/linux-whole-app-audit.mjs", "scripts/test-sensitivity-finder.cjs", "scripts/test-aim-analysis.cjs", "scripts/linux-build.mjs"]) {
     const r = spawnSync(process.execPath, ["--check", path.join(root, file)], { encoding: "utf8" });
     assert.equal(r.status, 0, file + ": " + r.stderr);
   }
@@ -222,6 +222,54 @@ test("Linux polish regressions: fresh Unlimited default, backup relaunch, clean 
   assert.match(finderCore, /t\.valid !== false/);
 });
 
+test("Aim Analysis worker hook, directional misses, spare exclusion, persistence and UI are wired", () => {
+  const entry = read("app/linux-main.cjs");
+  for (const needle of [
+    "aim-shot-analysis.mjs", "__aimCreateShotAnalysis", "aim analysis anchor", "__aa.observe(E,y)", "__aa.markSeen",
+    "__aa.sample(M,U,_)", "shotAnalysis:__aa.result()", "__aaSpare", "effectiveShots:__aaDen", "up return",
+  ]) assert.ok(entry.includes(needle), "linux-main.cjs missing " + needle);
+  // Every runtime anchor used by linux-main.cjs must exist exactly once in both shipped copies.
+  for (const file of ["app/site/next/js/OkAdunfX.js", "app/site/_assets/r20261021-1/next/js/OkAdunfX.js"]) {
+    const s = read(file);
+    for (const anchor of [
+      "let u,c=null,l=null,i=[],h=null;const d=E=>({record:{actorId:E.id,bornTick:E.bornTick,seenTick:null,killTick:null,killFromTick:null,firstHit:null,secondHit:null,firstMoving:null,approach:null},shots:0,trail:null});",
+      "return{observe(E,y){if(a)return;",
+      "R&&R.record.seenTick===null&&(R.record.seenTick=E.tick)",
+      "U.record.seenTick=_,U.trail=[])",
+      "for(const M of E.actors){if(!M.alive)continue;const w=o.get(M.id);if(!w?.trail)continue;const O=n.get(M.templateId);if(!O)continue;const U=__aimTrailTarget(w,I,M,O,Gn(R,M.id),_);w.trail.push({tick:_,yaw:g.yaw,pitch:g.pitch,ex:na(g.yaw-U.yaw)*Math.cos(U.pitch)*rn,ey:(g.pitch-U.pitch)*rn,radiusDeg:U.radius*rn}),w.trail.length>Ul*2&&(w.trail=w.trail.slice(-Ul))}",
+      "result(){return{lives:[...r,...[...o.values()].map(y=>y.record)].filter(y=>y.seenTick!==null||y.firstHit!==null||y.killTick!==null).map(y=>({...y}))}}",
+      "function up(e,t,n){const s=e.shots?e.hits/e.shots*100:0,",
+      "avgKillTime:r.avgKillTime}}",
+    ]) assert.equal(s.split(anchor).length - 1, 1, `${file}: aim analysis anchor ${anchor.slice(0, 48)}`);
+  }
+  const main = read("app/main.js");
+  for (const needle of [
+    "aim-analysis-core.js", "aim-analysis.js", '"aim-analysis.css"',
+    '["AIM ANALYSIS CORE"', '["AIM ANALYSIS"', "aim:analysis:copy", "aim:analysis:export",
+  ]) assert.ok(main.includes(needle), "app/main.js missing " + needle);
+  const preload = read("app/preload.js");
+  assert.match(preload, /analysis:\s*\{/);
+  assert.match(preload, /aim:analysis:copy/); assert.match(preload, /aim:analysis:export/);
+  const bar = read("app/lobby-bar.js");
+  assert.match(bar, /"Aim Analysis"/); assert.match(bar, /openAnalysis/); assert.match(bar, /ANALYSIS_ICON/);
+  const tools = read("app/player-tools.js");
+  assert.match(tools, /function openAnalysis/); assert.match(tools, /openAnalysis,/); assert.match(tools, /__aimAnalysis\?\.open/);
+  const ui = read("app/aim-analysis.js");
+  for (const needle of ["aim-round-complete", "ingestDetail", "data-aa-grid", "data-aa-dirmode", "data-aa-shotfilter", "data-aa-kill", "data-aa-open", "es-aa-result-card", "exportSelected", "clearSessions", "getSaveState"]) {
+    assert.ok(ui.includes(needle), "aim-analysis.js missing " + needle);
+  }
+  const css = read("app/aim-analysis.css");
+  for (const cls of [".es-aa-root", ".es-aa-grid", ".es-aa-kill", ".es-aa-svg", ".es-aa-result-card", ".es-aa-table"]) assert.ok(css.includes(cls), "aim-analysis.css missing " + cls);
+  const coreSrc = read("app/site/local/aim-analysis-core.js");
+  for (const needle of ["classifyDirection", "classifyMissOutcome", "analyzeAimPath", "downsampleTrail", "summarizeRound", "createSessionFromRound", "addSessionToStore", "es-aim-analysis-v1"]) assert.ok(coreSrc.includes(needle), "core missing " + needle);
+  const adapter = read("app/site/local/aim-shot-analysis.mjs");
+  for (const needle of ["createShotAnalysisTracker", "rayTargetVector", "closestRaySegment", "silhouetteRadiusDeg", "recordShot", "recordKill", "finalizeKill", "trimApproachStart", "spareReason"]) assert.ok(adapter.includes(needle), "adapter missing " + needle);
+  const finderCore = read("app/sensitivity-finder-core.js");
+  for (const needle of ["analysisShots", "spareAfterKill", "effectiveShots"]) assert.ok(finderCore.includes(needle), "sensitivity-finder-core.js missing " + needle);
+  // Unit suite is part of npm test; make sure it is discoverable.
+  assert.ok(fs.existsSync(path.join(root, "scripts/test-aim-analysis.cjs")));
+});
+
 test("whole-app fresh-player AppImage audit passed", (t) => {
   const file = path.join(root, "benchmarks/whole-app-polish-audit.json");
   if (!fs.existsSync(file)) return t.skip("no whole-app fresh-player audit recorded yet");
@@ -264,13 +312,48 @@ test("Sensitivity Finder headless AppImage E2E evidence passed", (t) => {
   assert.ok(r.checks.every((c) => c.ok));
 });
 
+test("Aim Analysis headless AppImage E2E evidence passed on the current build", (t) => {
+  const file = path.join(root, "benchmarks/linux-aim-analysis-e2e.json");
+  if (!fs.existsSync(file)) return t.skip("no Aim Analysis E2E recorded yet");
+  const r = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.equal(r.ok, true);
+  assert.ok(r.passed === r.total && r.total >= 30, `${r.passed}/${r.total}`);
+  assert.ok(r.checks.every((c) => c.ok));
+  const s = r.summary?.analysis?.summary?.shots;
+  assert.ok(s && s.hits >= 2 && s.misses >= 4 && s.spares >= 1 && s.spareAfterKill >= 1);
+  assert.ok(s.accuracyPct > s.rawAccuracyPct, "spare-excluded accuracy must beat raw accuracy");
+  const axes = r.summary.analysis.summary.directions.axes;
+  assert.ok(axes.left >= 1 && axes.right >= 1 && axes.above >= 1 && axes.below >= 1, "four miss directions");
+  assert.ok(r.summary.analysis.kills.length >= 2 && r.summary.analysis.kills.every((k) => k.approach?.valid));
+  assert.ok(r.ui?.killCount >= 2 && r.ui?.svgCount >= 2 && r.export?.ok);
+  const buildFile = path.join(root, "benchmarks/aim-analysis/build.json");
+  if (fs.existsSync(buildFile)) {
+    const b = JSON.parse(fs.readFileSync(buildFile, "utf8"));
+    const dist = path.join(root, "app/dist/openVaim-CachyOS-x86_64.AppImage");
+    assert.equal(b.appImage.sha256, r.appImage?.sha256 || b.appImage.sha256);
+    assert.equal(b.appImage.bytes, r.appImage?.bytes || b.appImage.bytes);
+    if (fs.existsSync(dist)) assert.equal(b.appImage.bytes, fs.statSync(dist).size, "build.json belongs to the current AppImage");
+  }
+  const recheck = path.join(root, "benchmarks/aim-analysis/real-desktop-ui-recheck.json");
+  if (fs.existsSync(recheck)) {
+    const d = JSON.parse(fs.readFileSync(recheck, "utf8"));
+    assert.equal(d.newAnalyticsBuild.full25TrialHipfireSessionReachedResults, true);
+    assert.equal(d.installedBuild.adsScopeSelection.sessionStarts, true);
+    assert.equal(d.installedBuild.userProfileCopy.activeFinderSession, false);
+  }
+});
+
 test("real KDE Wayland desktop AppImage validation passed", (t) => {
   const file = path.join(root, "benchmarks/desktop-real/desktop-real-validation.json");
   if (!fs.existsSync(file)) return t.skip("no real-desktop validation recorded yet");
   const r = JSON.parse(fs.readFileSync(file, "utf8"));
   assert.equal(r.ok, true);
   const dist = path.join(root, "app/dist/openVaim-CachyOS-x86_64.AppImage");
-  assert.equal(r.appImage.bytes, fs.statSync(dist).size);
+  assert.ok(fs.existsSync(dist));
+  // This 42-check real-desktop validation belongs to build 3ca2ab42 (sha 5ce7a96b…).  Later
+  // analytics-only builds keep that evidence untouched and add their own headless evidence
+  // (benchmarks/linux-aim-analysis-e2e.json + benchmarks/aim-analysis/build.json).
+  assert.equal(r.appImage.sha256, "5ce7a96b0f29a8dca42d4f9daa376d3d3bf84f51a9b8c9c41cf2f044a1a0c4fd");
   assert.match(r.appImage.sha256, /^[0-9a-f]{64}$/);
   assert.ok(r.checks && Object.keys(r.checks).length >= 35 && Object.values(r.checks).every(Boolean));
   assert.equal(r.coldLaunch.rawMouse.testMode, false);

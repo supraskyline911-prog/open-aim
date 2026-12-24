@@ -15,6 +15,7 @@
   addEventListener('aim-finder-state', () => window.__aimFinder?.updateLobbyButton?.());
   const UPDATE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>';
   const BACKUP_ICON ='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M3 4h18v3H3zM10 11h4"/></svg>';
+  const ANALYSIS_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><circle cx="10" cy="4" r="1.4" fill="currentColor"/></svg>';
 
   // The single game-render meter is owned by frame-meter.js.
   function meterOn() { return window.__aimFrameMeter?.enabled() ?? false; }
@@ -330,6 +331,7 @@
     // Panels from player-tools.js.
     for (const [label, title, icon, toolMethod] of [
       ["Sensitivity Finder", "Guided blind sensitivity calibration (VALORANT-exact)", FINDER_ICON, "openFinder"],
+      ["Aim Analysis", "Directional miss map, spare shots and per-kill aim paths", ANALYSIS_ICON, "openAnalysis"],
       ["Sens tools", "Sensitivity tools: eDPI, cm/360 and converter from other games", SENS_ICON, "openSens"],
       ["Backups", "Back up, restore, export or import your training data", BACKUP_ICON, "openBackups"],
     ]) {

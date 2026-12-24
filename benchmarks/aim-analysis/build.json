@@ -1,0 +1,66 @@
+{
+  "when": "2026-12-24T15:20:07.128Z",
+  "appImage": {
+    "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
+    "bytes": 2052176423,
+    "mib": 1957.1,
+    "sha256": "b630f80800d46978d2e452389775dd89c180755e15792398d2d46642d62523aa"
+  },
+  "feature": "Aim Analysis — directional misses, spare shots, per-kill aim paths (LINUX.md §9)",
+  "codeChanges": [
+    "worker shot analysis: app/site/local/aim-analysis-core.js + aim-shot-analysis.mjs wired via app/linux-main.cjs",
+    "persistence/UI: app/aim-analysis.js + aim-analysis.css (Tools > Aim Analysis, results card, es-aim-analysis-v1)",
+    "spare-excluded accuracy in worker summary, results up() and Sensitivity Finder scoreTrial",
+    "export/copy IPC aim:analysis:export / aim:analysis:copy"
+  ],
+  "feelParity": "No changes to movement, weapon handling, recoil/spread, abilities, scenarios or rendering; worker only observes existing snapshots/events. Existing lives shape unchanged; shotAnalysis added alongside.",
+  "checks": {
+    "unitAndStatic": {
+      "command": "cd app && npm test",
+      "result": "77/77 tests passed",
+      "tests": 77,
+      "passed": 77,
+      "failed": 0
+    },
+    "headlessFunctional": {
+      "passed": 7,
+      "total": 7,
+      "file": "benchmarks/linux-headless-test.json"
+    },
+    "aimAnalysisE2E": {
+      "ok": true,
+      "passed": 31,
+      "total": 31,
+      "file": "benchmarks/linux-aim-analysis-e2e.json",
+      "appImage": {
+        "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
+        "bytes": 2052176423,
+        "mib": 1957.1,
+        "sha256": "b630f80800d46978d2e452389775dd89c180755e15792398d2d46642d62523aa"
+      }
+    },
+    "finderE2E": {
+      "ok": true,
+      "passed": 50,
+      "total": 50,
+      "file": "benchmarks/linux-finder-e2e.json",
+      "appImage": {
+        "file": "app/dist/openVaim-CachyOS-x86_64.AppImage",
+        "bytes": 2052176423,
+        "mib": 1957.1,
+        "sha256": "b630f80800d46978d2e452389775dd89c180755e15792398d2d46642d62523aa"
+      }
+    },
+    "realDesktopFinderUiRecheck": {
+      "file": "benchmarks/aim-analysis/real-desktop-ui-recheck.json",
+      "newBuildFull25TrialResults": true,
+      "installedBuildFlow": true,
+      "brokenUiReproduced": false
+    }
+  },
+  "carriedForwardEvidence": {
+    "benchmarks/desktop-real/desktop-real-validation.json": "42/42 real KDE Wayland validation on prior accepted build 3ca2ab42 (sha 5ce7a96b…); kept untouched; new build was rechecked on the real desktop for Finder UI flows and validated headless for the feature.",
+    "benchmarks/whole-app-polish-audit.json": "31/31 whole-app fresh-player audit on prior accepted build 42c5bf9d…",
+    "benchmarks/finder/recovery-summary.json": "76/76 8-session closed-loop recovery suite on prior accepted build 42c5bf9d…"
+  }
+}

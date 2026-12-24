@@ -3,6 +3,7 @@
 //   restore one, export to a folder, import from a folder (backups.js does the work).
 // - Sens tools: eDPI and cm/360 for your VALORANT sensitivity, and a converter
 //   between VALORANT and other games (same DPI), with a button to use the result here.
+// - Aim Analysis: opens aim-analysis.js (directional misses, spare shots, per-kill aim paths).
 (() => {
   if (window.__aimTools) return;
 
@@ -238,5 +239,12 @@
     updateResults();
   }
 
-  window.__aimTools = { openBackups, openSens, openFinder: () => { closePanel(); window.__aimFinder?.open(); }, close: closePanel };
+  function openAnalysis() {
+    closePanel();
+    if (window.__aimAnalysis?.open) { window.__aimAnalysis.open(); return; }
+    const body = showPanel("Aim Analysis", "Directional misses, spare shots and per-kill aim paths.");
+    body.innerHTML = `<p class="es-tool-note">Aim Analysis is still loading. Finish a round and open it again.</p>`;
+  }
+
+  window.__aimTools = { openBackups, openSens, openAnalysis, openFinder: () => { closePanel(); window.__aimFinder?.open(); }, close: closePanel };
 })();

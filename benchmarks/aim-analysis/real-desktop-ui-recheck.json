@@ -1,0 +1,133 @@
+{
+  "when": "2026-12-24T15:05:55.954Z",
+  "environment": {
+    "desktop": "KDE Plasma / KWin Wayland (real desktop, no headless compositor)",
+    "display": "2560x1440",
+    "input": "real /dev/uinput virtual mouse+keyboard through openvaim-rawinput (OPENVAIM_RAW_TEST unset)"
+  },
+  "question": "User reported that the Sensitivity Finder / sensitivity-calibration UI may be broken; retested the real desktop flow without changing UX code.",
+  "builds": {
+    "newAnalyticsBuild": {
+      "sha256": "b630f80800d46978d2e452389775dd89c180755e15792398d2d46642d62523aa",
+      "file": "app/dist/openVaim-CachyOS-x86_64.AppImage"
+    },
+    "installedBuild": {
+      "sha256": "5ce7a96b0f29a8dca42d4f9daa376d3d3bf84f51a9b8c9c41cf2f044a1a0c4fd",
+      "file": "/home/jan/Applications/openVaim-CachyOS-x86_64.AppImage"
+    }
+  },
+  "newAnalyticsBuild": {
+    "introOpensFromLobbyRealClick": true,
+    "introLayout2560x1440NoOverflow": true,
+    "startCalibrationRealClick": true,
+    "rawPointerLock": true,
+    "firstWarmupTrial": "real input, valid, score 58.333, 7 kills / 15 shots",
+    "pauseDuringTransition": true,
+    "pausedRestoresSensitivity": 0.5,
+    "resumeContinuesAt": "trial 2",
+    "full25TrialHipfireSessionReachedResults": true,
+    "result": {
+      "recSens": 0.316,
+      "choseCurrent": false,
+      "trialCount": 25,
+      "confidence": "Low",
+      "confidencePct": 47,
+      "fitR2": 0.846,
+      "countedTrials": 24,
+      "perTask": [
+        {
+          "task": "tracking",
+          "trials": 3,
+          "observedMean": 76.473,
+          "predictedAtRec": 85.386,
+          "predictedAtCurrent": 74.494
+        },
+        {
+          "task": "flick",
+          "trials": 3,
+          "observedMean": 58.407,
+          "predictedAtRec": 76.748,
+          "predictedAtCurrent": 65.856
+        },
+        {
+          "task": "micro",
+          "trials": 9,
+          "observedMean": 68.63,
+          "predictedAtRec": 83.842,
+          "predictedAtCurrent": 72.95
+        },
+        {
+          "task": "switching",
+          "trials": 9,
+          "observedMean": 57.792,
+          "predictedAtRec": 76.023,
+          "predictedAtCurrent": 65.131
+        }
+      ]
+    },
+    "resultsUi": {
+      "title": "Your sensitivity is ready.",
+      "visible": true,
+      "actions": [
+        "back-intro",
+        "close",
+        "apply",
+        "keep",
+        "retest",
+        "export",
+        "copy-share",
+        "retest-ads"
+      ],
+      "overflow": false
+    },
+    "conclusion": "No broken Finder/sensitivity UI reproduced: intro, start, real trial, pause/resume and complete 25-trial results all worked."
+  },
+  "installedBuild": {
+    "introOpensFromLobbyRealClick": true,
+    "startCalibrationRealClick": true,
+    "realPointerLock": true,
+    "firstWarmupTrial": "real input, valid, score 65.795, 8 kills / 15 shots",
+    "pauseDuringTransition": true,
+    "pausedRestoresSensitivity": 0.5,
+    "resumeContinuesAt": "trial 2",
+    "sensToolsPanel": {
+      "opensFromToolsMenu": true,
+      "title": "Sensitivity tools",
+      "box": [
+        970,
+        260,
+        1590,
+        1180
+      ],
+      "viewport": [
+        2560,
+        1440
+      ],
+      "edpi": "400",
+      "cm360": "32.7",
+      "inputs": 3,
+      "finderCta": true
+    },
+    "adsScopeSelection": {
+      "radioRealClick": true,
+      "mode": "adsScope",
+      "introText": "43 trials · ~12 min",
+      "sessionStarts": true
+    },
+    "userProfileCopy": {
+      "source": "~/.config/AimTrainer copied read-only to /tmp/opencode/prof-user-copy",
+      "activeFinderSession": false,
+      "finderHistoryCount": 0,
+      "lobbyLoads": true,
+      "toolsButton": true
+    },
+    "conclusion": "No broken Finder/sensitivity UI reproduced in the installed build either: intro, start, real trial, pause/resume, Sens tools panel and ADS & scope mode selection all worked."
+  },
+  "screenshots": [
+    "benchmarks/aim-analysis/real-desktop/01-finder-intro.png",
+    "benchmarks/aim-analysis/real-desktop/02-finder-paused.png",
+    "benchmarks/aim-analysis/real-desktop/03-finder-results.png",
+    "benchmarks/aim-analysis/real-desktop/04-sens-tools.png",
+    "benchmarks/aim-analysis/real-desktop/05-finder-intro-ads.png"
+  ]
+}

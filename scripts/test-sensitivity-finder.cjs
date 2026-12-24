@@ -468,3 +468,28 @@ test("FinderEngine resumes exactly from serialized state and builds a complete s
   // Constructor/id generation are deterministic with a seed.
   assert.equal(new core.FinderEngine({ currentSens: 0.5, dpi: 800, seed: 5 }).state.id, new core.FinderEngine({ currentSens: 0.5, dpi: 800, seed: 5 }).state.id);
 });
+
+test("Aim Analysis spare shots are excluded from Finder trial accuracy", () => {
+  const core = require("../app/sensitivity-finder-core.js");
+  const base = {
+    result: { duration: 6, shots: 5, hits: 2, headshots: 1, humanoidHits: 2 },
+    outcome: { kills: [0, 1], targetsKilled: 2 },
+    livesArg: { lives: [], shotAnalysis: { summary: { shots: { total: 5, hits: 2, misses: 3, spares: 1, spareAfterKill: 1, spareNoTarget: 0, effectiveShots: 4 } } } },
+  };
+  const withAnalysis = core.scoreTrial("flick", base, "experienced");
+  const raw = core.scoreTrial("flick", { ...base, livesArg: null }, "experienced");
+  assert.equal(withAnalysis.metrics.shots, 5);
+  assert.equal(withAnalysis.metrics.hits, 2);
+  assert.equal(withAnalysis.metrics.effectiveShots, 4);
+  assert.equal(withAnalysis.metrics.spares, 1);
+  assert.equal(withAnalysis.metrics.spareAfterKill, 1);
+  assert.equal(withAnalysis.metrics.accuracyPct, 50); // 2 hits / 4 non-spare shots
+  assert.equal(withAnalysis.metrics.rawAccuracyPct, 40); // 2 / 5 raw
+  assert.equal(raw.metrics.accuracyPct, 40); // legacy payloads keep raw accuracy
+  assert.ok(withAnalysis.score > raw.score);
+  assert.equal(withAnalysis.components.accuracy, 50);
+  // All shots spare: accuracy is 0, not NaN.
+  const allSpare = core.scoreTrial("flick", { ...base, livesArg: { lives: [], shotAnalysis: { summary: { shots: { total: 5, hits: 0, misses: 0, spares: 5, effectiveShots: 0 } } } } }, "experienced");
+  assert.equal(allSpare.metrics.accuracyPct, 0);
+  assert.equal(allSpare.metrics.effectiveShots, 0);
+});

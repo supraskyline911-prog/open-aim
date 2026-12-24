@@ -78,6 +78,11 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     copy: (text) => ipcRenderer.invoke("aim:finder:copy", text),
     export: (filename, text) => ipcRenderer.invoke("aim:finder:export", filename, text),
   },
+  // Aim Analysis panel (aim-analysis.js): copy/export the persisted sessions.
+  analysis: {
+    copy: (text) => ipcRenderer.invoke("aim:analysis:copy", text),
+    export: (filename, text) => ipcRenderer.invoke("aim:analysis:export", filename, text),
+  },
   // Backups panel (lobby-bar.js); see backups.js.
   backups: {
     list: () => ipcRenderer.invoke("aim:backups:list"),

@@ -111,7 +111,14 @@
     const shots = Math.max(0, Number(result.shots) || 0);
     const hits = clamp(Number(result.hits) || 0, 0, shots);
     const kills = Math.max(0, Array.isArray(outcome.kills) ? outcome.kills.length : (Number(outcome.targetsKilled) || 0));
-    const accuracy = shots > 0 ? clamp(hits / shots, 0, 1) : 0;
+    // Aim Analysis (linux-aim-analysis-v1): spare shots after a kill (and no-target shots)
+    // are excluded from accuracy. Older payloads without shotAnalysis keep the raw ratio.
+    const analysisShots = livesArg?.shotAnalysis?.summary?.shots || null;
+    const spares = analysisShots && Number.isFinite(Number(analysisShots.spares)) ? Math.max(0, Math.min(shots, Number(analysisShots.spares))) : 0;
+    const effectiveShots = analysisShots && Number.isFinite(Number(analysisShots.effectiveShots)) ? clamp(Number(analysisShots.effectiveShots), 0, shots) : shots;
+    const effectiveHits = analysisShots && Number.isFinite(Number(analysisShots.hits)) ? clamp(Number(analysisShots.hits), 0, effectiveShots) : Math.min(hits, effectiveShots);
+    const accuracy = effectiveShots > 0 ? clamp(effectiveHits / effectiveShots, 0, 1) : 0;
+    const rawAccuracy = shots > 0 ? clamp(hits / shots, 0, 1) : 0;
     const lives = Array.isArray(livesArg?.lives) ? livesArg.lives : (Array.isArray(livesArg) ? livesArg : []);
     const killTimes = lives.filter((l) => l && l.killTick !== null && l.killTick !== undefined && l.killFromTick !== null && l.killFromTick !== undefined && l.killTick >= l.killFromTick).map((l) => (l.killTick - l.killFromTick) * TICK_SECONDS);
     const avgKillTime = killTimes.length ? mean(killTimes) : null;
@@ -137,7 +144,8 @@
     return {
       taskId, kind: "click", score: round3(score), valid: shots > 0,
       metrics: {
-        duration, hits, shots, kills, accuracyPct: round3(accuracy * 100), killRate: round3(killRate), avgKillTime: avgKillTime === null ? null : round3(avgKillTime),
+        duration, hits, shots, kills, accuracyPct: round3(accuracy * 100), rawAccuracyPct: round3(rawAccuracy * 100),
+        effectiveShots, spares: round3(spares), spareAfterKill: Number(analysisShots?.spareAfterKill) || 0, killRate: round3(killRate), avgKillTime: avgKillTime === null ? null : round3(avgKillTime),
         overshootPct: round3(overshoot * 100), undershootPct: round3(undershoot * 100), onTargetPct: round3(onTarget * 100), approaches: nA,
         pathEfficiencyPct: round3(straightness * 100), consistencyPct: round3(consistency * 100), firstShotHits: lives.filter((l) => l && l.firstHit === true).length, firstShotMeasured: lives.filter((l) => l && l.firstHit !== null && l.firstHit !== undefined).length,
         headshots: Number(result.headshots) || 0, humanoidHits: Number(result.humanoidHits) || 0,
